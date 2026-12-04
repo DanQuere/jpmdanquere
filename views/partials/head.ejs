@@ -1,52 +1,77 @@
+  <%
+    const _seo = (typeof seo !== 'undefined' && seo) ? seo : {}
+    const _pageTitle = _seo.title || ((typeof title !== 'undefined' && title) ? `${title} — DANQUERE` : 'DANQUERE — Platform Broadcast WhatsApp Cloud')
+    const _metaDesc  = _seo.description || 'DANQUERE — Platform broadcast dan otomasi WhatsApp cloud 24/7. Pairing code 8-digit instan, cari grup WA Only Indo, WA Story, dan anti-banned delay.'
+    const _metaKeys  = _seo.keywords || 'whatsapp broadcast, whatsapp blast, kirim pesan massal, bot whatsapp cloud, cari grup wa, danquere'
+    const _robots    = _seo.robots || 'index, follow'
+    const _canonical = _seo.canonical || 'https://danquere.cloud/'
+    const _ogImage   = _seo.ogImage || 'https://danquere.cloud/og-image.png'
+    const _ogType    = _seo.ogType || 'website'
+    const _schemas   = Array.isArray(_seo.schemas) ? _seo.schemas : []
+  %>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= title %> — DANQUERE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title><%= _pageTitle %></title>
 
-  <!-- SEO -->
-  <meta name="description" content="DANQUERE — Platform broadcast WhatsApp yang cepat, andal, dan mudah digunakan. Kirim pesan ke ribuan kontak sekaligus dengan pairing code instan." />
-  <meta name="keywords" content="whatsapp broadcast, whatsapp blast, kirim pesan massal, bot whatsapp, danquere" />
-  <meta name="robots" content="index, follow" />
+  <!-- SEO & AEO Meta -->
+  <meta name="description" content="<%= _metaDesc %>" />
+  <meta name="keywords" content="<%= _metaKeys %>" />
+  <meta name="robots" content="<%= _robots %>" />
   <meta name="author" content="DANQUERE" />
+  <meta name="application-name" content="DANQUERE" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="canonical" href="<%= _canonical %>" />
+  <link rel="alternate" hreflang="id-ID" href="<%= _canonical %>" />
+  <link rel="alternate" hreflang="x-default" href="<%= _canonical %>" />
 
   <!-- Open Graph -->
-  <meta property="og:type"        content="website" />
+  <meta property="og:locale"      content="id_ID" />
+  <meta property="og:type"        content="<%= _ogType %>" />
   <meta property="og:site_name"   content="DANQUERE" />
-  <meta property="og:title"       content="<%= title %> — DANQUERE" />
-  <meta property="og:description" content="Platform broadcast WhatsApp yang cepat, andal, dan mudah digunakan. Kirim pesan ke ribuan kontak sekaligus." />
-  <meta property="og:image"       content="/og-image.png" />
+  <meta property="og:url"         content="<%= _canonical %>" />
+  <meta property="og:title"       content="<%= _pageTitle %>" />
+  <meta property="og:description" content="<%= _metaDesc %>" />
+  <meta property="og:image"       content="<%= _ogImage %>" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt"   content="DANQUERE — Platform Broadcast & Otomasi WhatsApp Cloud" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card"        content="summary_large_image" />
-  <meta name="twitter:title"       content="<%= title %> — DANQUERE" />
-  <meta name="twitter:description" content="Platform broadcast WhatsApp yang cepat, andal, dan mudah digunakan." />
-  <meta name="twitter:image"       content="/og-image.png" />
+  <meta name="twitter:url"         content="<%= _canonical %>" />
+  <meta name="twitter:title"       content="<%= _pageTitle %>" />
+  <meta name="twitter:description" content="<%= _metaDesc %>" />
+  <meta name="twitter:image"       content="<%= _ogImage %>" />
 
-  <!-- Favicon -->
+  <!-- Favicon & PWA -->
   <link rel="icon"             type="image/x-icon"  href="/favicon.ico" />
   <link rel="icon"             type="image/png"     sizes="32x32"  href="/favicon-32x32.png" />
   <link rel="icon"             type="image/png"     sizes="16x16"  href="/favicon-16x16.png" />
   <link rel="apple-touch-icon"                      sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest"         href="/site.webmanifest" />
-  <meta name="theme-color"    content="#007AFF" />
+  <meta name="theme-color"     content="#007AFF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DANQUERE" />
+
+  <!-- Structured Data (JSON-LD for SEO & AEO) -->
+  <% _schemas.forEach(function(sc) { %>
+  <script type="application/ld+json"><%- JSON.stringify(sc) %></script>
+  <% }) %>
 
   <!-- Register PWA Service Worker -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('/sw.js').then(function(reg) {
-          // SW terdaftar dengan sukses
-        }).catch(function() {});
+        navigator.serviceWorker.register('/sw.js').catch(function() {});
       });
     }
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/global.css?v=1.0.3" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/global.css?v=2.0.0" />
   <script src="/socket.io/socket.io.js"></script>
   <!-- Theme init: run before paint to avoid FOUC -->
   <script>
@@ -56,4 +81,4 @@
     })();
   </script>
   <!-- Lucide icons -->
-  <script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js" defer></script>

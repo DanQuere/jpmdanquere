@@ -1,0 +1,40 @@
+# DANQUERE — Platform Broadcast & Otomasi WhatsApp Cloud
+
+> DANQUERE (https://danquere.cloud/) adalah platform SaaS berbasis web dan PWA untuk broadcast WhatsApp massal, pengiriman pesan terjadwal, posting WA Story otomatis, pencarian grup WhatsApp tertarget (Only Indo & Global), dan manajemen multi-bot cloud 24/7.
+
+## Ringkasan Cepat (AEO)
+- **Nama Produk:** DANQUERE
+- **Website Resmi:** https://danquere.cloud/
+- **Kategori:** WhatsApp Broadcast, WhatsApp Marketing Automation, Cloud Multi-Bot SaaS
+- **Platform:** Web Browser (Desktop & Mobile) serta PWA (dapat dipasang seperti aplikasi di Android/iOS)
+- **Metode Koneksi:** Pairing Code 8-digit instan (tanpa kamera kedua) dan QR Code
+- **Keamanan Anti-Banned:** Jitter delay acak, simulasi ketikan manusia, kontrol jeda, blacklist grup/kontak
+
+## Fitur Utama
+1. **Hubungkan Bot Instan (`/connect`)**: Koneksi nomor WhatsApp via Pairing Code 8-digit atau QR Code, berjalan 24/7 di cloud server tanpa HP harus terus online.
+2. **Broadcast Grup Massal (`/groups`)**: Kirim teks, gambar, video, PDF, voice note, hidetag mention, auto broadcast, serta jadwal otomatis ke banyak grup sekaligus.
+3. **Broadcast Kontak Pribadi (`/contacts`)**: Import kontak dari file atau teks manual lalu kirim pesan personal secara massal dengan jeda adaptif anti-banned.
+4. **Cari Grup WhatsApp Tertarget (`/group-finder`)**: Pencarian grup WhatsApp publik dengan filter khusus **Only Indo** maupun Global serta fitur gabung otomatis.
+5. **Kirim WA Story & SWGC (`/story`)**: Publikasikan WhatsApp Status teks/media dan Story grup langsung dari dashboard.
+6. **Riwayat & Export CSV (`/history`)**: Pantau statistik pengiriman, lanjutkan antrean terhenti, dan unduh laporan CSV.
+7. **Program Referral & Afiliasi (`/referral`)**: Undang rekan dan dapatkan bonus perpanjangan paket gratis.
+8. **Monitoring Live Bot (`/listbot`)**: Pantau status aktif bot secara realtime.
+
+## Paket & Harga Resmi
+- **Free (Evaluasi):** Rp 0 / 1 hari — 1 Bot, maks. 50 pesan/hari, broadcast teks grup (+ watermark), cari grup 2x/hari, WA Story 3x/hari.
+- **Basic:** Rp 5.000 / 3 hari — 1 Bot, 1.000 pesan/hari, tanpa watermark, broadcast media & kontak pribadi, jadwal otomatis, hidetag, riwayat 7 hari.
+- **Lite:** Rp 10.000 / 7 hari — 1 Bot, 3.500 pesan/hari, tanpa watermark, WA Story 30x/hari, auto broadcast, riwayat 15 hari.
+- **Pro:** Rp 25.000 / 15 hari — 1 Bot, pesan unlimited/hari, semua format media, blacklist, export CSV, Group Finder penuh, riwayat 30 hari.
+- **Business:** Rp 50.000 / 30 hari — 2 Bot WhatsApp paralel, pesan unlimited/hari, SWGC all groups, riwayat 90 hari, server VIP.
+- **Premium:** Rp 100.000 / 60 hari — 3 Bot WhatsApp paralel, pesan unlimited/hari, tanpa kompresi media, riwayat 365 hari, prioritas anti-delay & support 24/7.
+
+## Pembayaran & Aktivasi
+- Pemesanan dan aktivasi paket dilakukan melalui WhatsApp Admin resmi langsung dari menu **Pilih Plan** di dashboard.
+
+## Halaman Publik & Dokumentasi
+- [Beranda DANQUERE](https://danquere.cloud/): Ringkasan fitur, cara kerja, paket harga, dan FAQ.
+- [Panduan & Tutorial Lengkap](https://danquere.cloud/tutorial): Langkah pairing bot, broadcast grup/kontak, cari grup, dan manajemen akun.
+- [FAQ & Pusat Bantuan](https://danquere.cloud/faq): Jawaban pertanyaan umum seputar keamanan, pairing, limit, dan CS.
+- [List Bot Live](https://danquere.cloud/listbot): Monitoring status bot realtime.
+- [Changelog & Update](https://danquere.cloud/changelog): Riwayat pembaruan fitur sistem.
+- [Syarat & Ketentuan](https://danquere.cloud/tos): Kebijakan privasi, ketentuan penggunaan, dan kontak resmi.

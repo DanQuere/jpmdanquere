@@ -11,6 +11,7 @@ router.use(requireAuth)
 router.get('/home', (req, res) => {
   const user      = Users.findById(req.session.userId)
   if (!user) return res.redirect('/login')
+  const allBots   = getAllBotsStatus(req.session.userId)
   const activeBot = Users.getActiveBot(req.session.userId)
   const botStatus = getStatus(req.session.userId)
   const planCfg   = getUserPlanConfig(user)
@@ -19,12 +20,22 @@ router.get('/home', (req, res) => {
   const totalSent = broadcasts.reduce((acc, h) => acc + (Number(h.sent) || 0), 0)
   const contacts   = ContactsDB.getByUserId(req.session.userId) || []
   const contactsCount = contacts.length
+  const connectedBotsCount = allBots.filter(b => b.status === 'connected').length
+  const searchQuota = getDailySearchQuota(user)
+  const referralStats = ReferralsDB.getStats(user.id)
   res.render('home', {
     title: 'Dashboard', user, activeBot, botStatus, page: 'home',
-    planName:      planCfg.name || 'Free',
-    planKey:       planCfg._key || 'free',
-    planExpired:   planCfg._expired || false,
-    planExpiresAt: user?.plan_expires_at || null,
+    planName:           planCfg.name || 'Free',
+    planKey:            planCfg._key || 'free',
+    planExpired:        planCfg._expired || false,
+    planExpiresAt:      user?.plan_expires_at || null,
+    maxBots:            planCfg.maxBots || 1,
+    maxMsgsPerDay:      planCfg.maxMsgsPerDay ?? 50,
+    connectedBotsCount,
+    totalBotsCount:     allBots.length,
+    broadcastRunsCount: broadcasts.length,
+    searchQuota,
+    referralCount:      referralStats?.total || 0,
     ads,
     totalSent,
     contactsCount

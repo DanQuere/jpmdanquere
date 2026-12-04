@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <%- include('partials/head') %>
-  <link rel="stylesheet" href="/css/dashboard.css?v=1.0.2" />
+  <link rel="stylesheet" href="/css/dashboard.css?v=2.0.0" />
   <style>
     .plan-countdown {
       margin-top: 14px;
@@ -23,13 +23,14 @@
       font-size: 10px; font-weight: 700; padding: 2px 9px;
       border-radius: 100px; letter-spacing: .05em; text-transform: uppercase;
     }
-    .plan-countdown-badge.free  { background: rgba(142,142,147,.15); color: var(--text-3); }
-    .plan-countdown-badge.basic { background: rgba(255,204,0,.12);   color: #f0c040; }
-    .plan-countdown-badge.pro   { background: rgba(0,122,255,.12);   color: var(--blue); }
+    .plan-countdown-badge.free     { background: rgba(142,142,147,.15); color: var(--text-3); }
+    .plan-countdown-badge.basic    { background: rgba(0,122,255,.14);   color: var(--blue); }
+    .plan-countdown-badge.lite     { background: rgba(6,182,212,.14);   color: #06b6d4; }
+    .plan-countdown-badge.pro      { background: rgba(175,82,222,.14);  color: #af52de; }
+    .plan-countdown-badge.business { background: rgba(245,158,11,.15);  color: #f59e0b; }
+    .plan-countdown-badge.premium  { background: rgba(16,185,129,.15);  color: #10b981; }
 
-    .countdown-boxes {
-      display: flex; gap: 7px;
-    }
+    .countdown-boxes { display: flex; gap: 7px; }
     .cd-box {
       flex: 1; background: var(--card);
       border: 1px solid var(--card-border);
@@ -37,363 +38,491 @@
       text-align: center;
     }
     .cd-num {
-      font-size: 20px; font-weight: 800; line-height: 1;
+      font-size: 19px; font-weight: 800; line-height: 1;
       font-variant-numeric: tabular-nums;
       color: var(--text);
-      font-family: monospace;
+      font-family: 'JetBrains Mono', monospace;
     }
     .cd-num.urgent { color: var(--red, #ff3b30); }
     .cd-lbl {
-      font-size: 9px; font-weight: 600; color: var(--text-4);
+      font-size: 9px; font-weight: 600; color: var(--text-3);
       text-transform: uppercase; letter-spacing: .06em;
-      margin-top: 3px;
+      margin-top: 4px;
     }
     .plan-countdown-exp {
-      margin-top: 9px;
-      font-size: 11px; color: var(--text-4);
-      text-align: center;
+      margin-top: 9px; font-size: 11px; color: var(--text-3); text-align: center;
     }
-    .plan-countdown-exp strong { color: var(--text-3); }
+    .plan-countdown-exp strong { color: var(--text-2); }
     .plan-expired-notice {
-      margin-top: 14px;
-      background: rgba(255,59,48,.08);
-      border: 1px solid rgba(255,59,48,.2);
-      border-radius: 10px;
-      padding: 10px 14px;
-      display: flex; align-items: center; gap: 8px;
+      margin-top: 12px; background: rgba(255,59,48,.08);
+      border: 1px solid rgba(255,59,48,.22); border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 8px;
       font-size: 12px; color: var(--red, #ff3b30);
     }
-    .plan-expired-notice a { color: var(--blue); font-weight: 600; }
+    .plan-expired-notice a { color: var(--blue); font-weight: 700; text-decoration: none; }
     .plan-unlimited-notice {
-      margin-top: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 14px;
-      display: flex; align-items: center; gap: 8px;
-      font-size: 12px; color: var(--text-3);
+      margin-top: 12px; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--text-2);
     }
 
     /* Banner Ads Horizontal Slider Carousel */
     .user-ads-slider-wrap {
-      position: relative;
-      width: 100%;
-      border-radius: var(--radius-xl, 14px);
-      overflow: hidden;
-      background: var(--card);
+      position: relative; width: 100%; border-radius: 14px;
+      overflow: hidden; background: var(--card);
       border: 1px solid var(--card-border);
     }
     .user-ads-slider {
-      display: flex;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+      scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
-    .user-ads-slider::-webkit-scrollbar {
-      display: none;
-    }
+    .user-ads-slider::-webkit-scrollbar { display: none; }
     .user-ad-slide {
-      flex: 0 0 100%;
-      width: 100%;
-      scroll-snap-align: start;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      min-height: 140px;
+      flex: 0 0 100%; width: 100%; scroll-snap-align: start;
+      display: flex; flex-direction: row; align-items: center; min-height: 136px;
     }
     @media (max-width: 640px) {
-      .user-ad-slide {
-        flex-direction: column;
-        align-items: stretch;
-      }
+      .user-ad-slide { flex-direction: column; align-items: stretch; }
     }
     .user-ad-slide-thumb {
-      position: relative;
-      width: 40%;
-      min-width: 220px;
-      height: 150px;
-      flex-shrink: 0;
-      background: #000;
-      overflow: hidden;
+      position: relative; width: 38%; min-width: 200px; height: 144px;
+      flex-shrink: 0; background: #000; overflow: hidden;
     }
     @media (max-width: 640px) {
-      .user-ad-slide-thumb {
-        width: 100%;
-        height: 130px;
-      }
+      .user-ad-slide-thumb { width: 100%; min-width: unset; height: 130px; }
     }
-    .user-ad-slide-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .user-ad-slide-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .user-ad-badge {
+      position: absolute; top: 8px; left: 8px; font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 100px; background: rgba(0,0,0,0.68);
+      color: #fff; backdrop-filter: blur(6px);
     }
     .user-ad-slide-body {
-      padding: 16px 20px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      min-width: 0;
+      padding: 14px 16px; flex: 1; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 10px; min-width: 0;
     }
     .user-ad-slide-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.35;
-      margin-bottom: 4px;
+      font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.35; margin-bottom: 3px;
     }
     .user-ad-slide-desc {
-      font-size: 12px;
-      color: var(--text-3);
-      line-height: 1.5;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      font-size: 12px; color: var(--text-2); line-height: 1.45;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-
-    /* Slider Dots & Navigation */
-    .ad-dots {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .ad-dots { display: flex; align-items: center; gap: 5px; }
     .ad-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.25);
-      cursor: pointer;
+      width: 6px; height: 6px; border-radius: 10px;
+      background: rgba(142,142,147,0.35); cursor: pointer;
       transition: width 0.25s, background 0.25s;
     }
-    .ad-dot.active {
-      width: 18px;
-      background: var(--blue, #007aff);
-    }
+    .ad-dot.active { width: 18px; background: var(--blue, #007aff); }
     .ad-nav-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2);
+      border: 1px solid var(--border); color: var(--text-2);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .ad-nav-btn:hover {
-      background: var(--surface-3, var(--card));
-      color: var(--text);
-      border-color: var(--blue);
-    }
+    .ad-nav-btn:hover { color: var(--text); border-color: var(--blue); }
     .user-ad-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      background: var(--blue-dim, rgba(0,122,255,0.12));
-      color: var(--blue, #007aff);
-      border: 1px solid rgba(0,122,255,0.2);
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
+      background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(0,122,255,0.22);
+      border-radius: 9px; font-size: 12px; font-weight: 600; text-decoration: none;
     }
-    .user-ad-btn:hover {
-      background: var(--blue, #007aff);
-      color: #ffffff;
-      border-color: var(--blue, #007aff);
-    }
+    .user-ad-btn:hover { background: var(--blue); color: #fff; }
   </style>
 </head>
 <body class="app-body">
 
   <%- include('partials/loader', { storageKey: 'dq-app-loaded' }) %>
-
   <%- include('partials/navbar', { user, page }) %>
 
   <main class="main">
-    <div class="topbar">
+    <header class="topbar">
       <div class="topbar-left">
-        <button class="topbar-menu-btn" aria-label="Menu">
+        <button class="topbar-menu-btn" aria-label="Buka Menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
-        <div>
+        <div style="min-width:0">
           <div class="topbar-title">Dashboard</div>
-          <div class="topbar-sub">Selamat datang, <%= user.username %></div>
+          <div class="topbar-sub">Pusat kendali otomasi WhatsApp</div>
         </div>
       </div>
       <div class="topbar-right">
         <% if (botStatus === 'connected') { %>
-          <span class="badge badge-connected"><span class="dot dot-green"></span> Terhubung</span>
+          <span class="badge badge-connected"><span class="dot dot-green"></span> Online</span>
         <% } else if (botStatus === 'connecting') { %>
-          <span class="badge badge-connecting"><span class="dot dot-yellow"></span> Menghubungkan</span>
+          <span class="badge badge-connecting"><span class="dot dot-yellow"></span> Proses</span>
         <% } else { %>
-          <span class="badge badge-disconnected"><span class="dot dot-gray"></span> Tidak Aktif</span>
+          <span class="badge badge-disconnected"><span class="dot dot-gray"></span> Offline</span>
         <% } %>
       </div>
-    </div>
+    </header>
 
     <div class="page-content fade-in">
 
-      <!-- Free Plan Notice & Upgrade Banner -->
-      <% if (!user.plan || user.plan === 'free') { %>
-        <div style="background:linear-gradient(135deg, rgba(255,149,0,0.14), rgba(255,59,48,0.1)); border:1px solid rgba(255,149,0,0.35); border-radius:14px; padding:16px 20px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; box-shadow:0 8px 24px rgba(255,149,0,0.08);">
-          <div style="display:flex; align-items:center; gap:14px; min-width:280px; flex:1">
-            <div style="width:40px; height:40px; border-radius:10px; background:rgba(255,149,0,0.18); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0;">
-              ⚠️
+      <%
+        const _connectedBots = typeof connectedBotsCount !== 'undefined' ? connectedBotsCount : (botStatus === 'connected' ? 1 : 0)
+        const _maxBots       = typeof maxBots !== 'undefined' ? maxBots : 1
+        const _totalSent     = typeof totalSent !== 'undefined' ? totalSent : 0
+        const _contactsCount = typeof contactsCount !== 'undefined' ? contactsCount : 0
+        const _bcRuns        = typeof broadcastRunsCount !== 'undefined' ? broadcastRunsCount : 0
+        const _refCount      = typeof referralCount !== 'undefined' ? referralCount : 0
+        const _searchRem     = (typeof searchQuota !== 'undefined' && searchQuota)
+          ? (searchQuota.unlimited ? 'Unlimited' : `${searchQuota.remaining}/${searchQuota.limit}`)
+          : 'Only Indo'
+      %>
+
+      <!-- 1. Welcome & Action Hero -->
+      <section class="home-hero">
+        <div class="home-hero-main">
+          <div class="home-hero-eyebrow">
+            <span class="home-plan-pill <%= planKey %>"><%= planName %> Plan</span>
+            <span class="home-bot-pill <%= botStatus === 'connected' ? 'online' : '' %>">
+              <span class="dot <%= botStatus === 'connected' ? 'dot-green' : 'dot-gray' %>"></span>
+              <% if (activeBot && botStatus === 'connected') { %>
+                +<%= activeBot.phone %>
+              <% } else { %>
+                Bot Belum Terhubung
+              <% } %>
+            </span>
+          </div>
+          <h1 class="home-hero-title">Halo, <%= user.username %></h1>
+          <p class="home-hero-sub">
+            <% if (botStatus === 'connected') { %>
+              Bot aktif dan siap kirim broadcast grup, kontak, cari grup, atau WA Story.
+            <% } else { %>
+              Hubungkan nomor WhatsApp Anda terlebih dahulu untuk mulai otomasi.
+            <% } %>
+          </p>
+        </div>
+
+        <div class="home-hero-actions">
+          <% if (botStatus !== 'connected') { %>
+            <a href="/connect" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              Hubungkan Bot
+            </a>
+            <a href="/pricing" class="btn btn-ghost">Lihat Plan</a>
+          <% } else { %>
+            <a href="/groups" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              Broadcast Grup
+            </a>
+            <a href="/contacts" class="btn btn-ghost">Private Kontak</a>
+          <% } %>
+        </div>
+      </section>
+
+      <!-- 2. Compact Upgrade Notice (Free / Expired) -->
+      <% if (!user.plan || user.plan === 'free' || planExpired) { %>
+        <div class="home-upgrade-strip">
+          <div class="home-upgrade-left">
+            <div class="home-upgrade-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             </div>
             <div>
-              <div style="font-weight:800; color:#ff9500; font-size:14px; display:flex; align-items:center; gap:8px;">
-                <span>Paket Free Aktif</span>
-                <span style="background:rgba(255,149,0,0.2); color:#ff9500; font-size:10.5px; padding:2px 8px; border-radius:100px; font-weight:700;">Batas 50 Pesan/Hari</span>
+              <div class="home-upgrade-title">
+                <%= planExpired ? 'Masa Aktif Plan Berakhir' : 'Mode Uji Coba · Maks. 50 Pesan/Hari' %>
               </div>
-              <div style="font-size:12px; color:var(--text-2); margin-top:3px; line-height:1.5;">
-                Paket Free dibatasi khusus mode uji coba (50 pesan &amp; ada watermark). Mau blast ribuan pesan tanpa batas, tanpa watermark, dan kirim WA Story? 
-                <strong>Mulai dari Rp 5.000 saja!</strong>
+              <div class="home-upgrade-desc">
+                Upgrade mulai Rp 5.000 untuk bebas watermark, broadcast media, kontak &amp; multi-bot.
               </div>
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <a href="/changelog" class="btn btn-ghost btn-sm" style="font-size:12px; font-weight:600; text-decoration:none">Lihat Changelog</a>
-            <a href="/pricing" class="btn btn-primary btn-sm" style="background:#ff9500; border-color:#ff9500; color:#111; font-weight:800; font-size:12.5px; white-space:nowrap; box-shadow:0 4px 12px rgba(255,149,0,0.3);">
-              ⚡ Upgrade Plan (Mulai Rp 5k) &rarr;
-            </a>
-          </div>
-        </div>
-      <% } %>
-
-      <!-- Stats -->
-      <div class="stats-grid stats-grid-4">
-        <div class="stat-card">
-          <div class="stat-label">Status Bot</div>
-          <% if (botStatus === 'connected') { %>
-            <div class="stat-value stat-value-green">Aktif</div>
-          <% } else if (botStatus === 'connecting') { %>
-            <div class="stat-value stat-value-blue">Proses</div>
-          <% } else { %>
-            <div class="stat-value" style="color:var(--text-3)">Mati</div>
-          <% } %>
-          <div class="stat-sub">
-            <% if (activeBot) { %>+<%= activeBot.phone %><% } else { %>Belum terhubung<% } %>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Grup WhatsApp</div>
-          <div class="stat-value stat-value-blue" id="home-group-count">—</div>
-          <div class="stat-sub">Grup yang diikuti</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Broadcast Terkirim</div>
-          <div class="stat-value stat-value-purple"><%= (typeof totalSent !== 'undefined' ? totalSent : 0).toLocaleString('id-ID') %></div>
-          <div class="stat-sub">Total pesan terkirim</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Kontak Tersimpan</div>
-          <div class="stat-value" style="color:var(--text)"><%= (typeof contactsCount !== 'undefined' ? contactsCount : 0).toLocaleString('id-ID') %></div>
-          <div class="stat-sub">Total kontak aktif</div>
-        </div>
-      </div>
-
-            <!-- Program Referral Promo Banner -->
-      <div class="referral-home-banner" style="margin-bottom: 22px; background: linear-gradient(135deg, rgba(0, 122, 255, 0.12) 0%, rgba(139, 92, 246, 0.15) 50%, rgba(245, 158, 11, 0.1) 100%); border: 1px solid rgba(0, 122, 255, 0.25); border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; position: relative; overflow: hidden;">
-        
-        <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px;">
-          <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #007aff, #8b5cf6); display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; box-shadow: 0 4px 14px rgba(0, 122, 255, 0.35);">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px;"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
-          </div>
-          <div>
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 3px;">
-              <span style="font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -0.01em;">Program Afiliasi Danquere Cloud</span>
-              <span style="font-size: 10px; font-weight: 700; background: rgba(245, 158, 11, 0.2); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.35); padding: 1px 7px; border-radius: 20px; text-transform: uppercase;">Bonus VIP</span>
-            </div>
-            <div style="font-size: 12.5px; color: var(--text-2); line-height: 1.45;">
-              Ajak rekan Anda &amp; nikmati perpanjangan <strong>Akses Plan Basic s/d PRO Gratis</strong> saat teman Anda meng-upgrade paket!
-            </div>
-          </div>
-        </div>
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <a href="/referral" class="btn btn-primary" style="padding: 9px 18px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; border-radius: 9px; box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);">
-            <span>Buka Program Referral</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 15px; height: 15px;"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <a href="/pricing" class="home-upgrade-cta">
+            Upgrade Sekarang
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
         </div>
-      </div>
-
-      <!-- Promosi & Info Sponsor Banner (Slider Carousel) -->
-      <% if (typeof ads !== 'undefined' && ads.length > 0) { %>
-      <div class="ads-banner-section" style="margin-bottom: 22px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-          <div style="font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--blue)"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            Informasi & Promo Terkini
-          </div>
-          <!-- Navigation arrows & dots -->
-          <div style="display:flex;align-items:center;gap:8px">
-            <div class="ad-dots" id="ad-dots">
-              <% ads.forEach((_, idx) => { %>
-                <span class="ad-dot <%= idx === 0 ? 'active' : '' %>" onclick="goToAdSlide(<%= idx %>)"></span>
-              <% }) %>
-            </div>
-            <div style="display:flex;gap:4px">
-              <button class="ad-nav-btn" onclick="prevAdSlide()" aria-label="Sebelumnya">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="15 18 9 12 15 6"/></svg>
-              </button>
-              <button class="ad-nav-btn" onclick="nextAdSlide()" aria-label="Berikutnya">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="9 18 15 12 9 6"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Slider Container -->
-        <div class="user-ads-slider-wrap">
-          <div class="user-ads-slider" id="user-ads-slider">
-            <% ads.forEach((ad, idx) => { %>
-              <div class="user-ad-slide" data-index="<%= idx %>">
-                <div class="user-ad-slide-thumb">
-                  <img src="<%= ad.image %>" alt="<%= ad.title %>" class="user-ad-slide-img" onerror="this.style.display='none'" />
-                  <span class="user-ad-badge"><%= ad.badge || 'Sponsored' %></span>
-                </div>
-                <div class="user-ad-slide-body">
-                  <div style="flex:1">
-                    <div class="user-ad-slide-title"><%= ad.title %></div>
-                    <div class="user-ad-slide-desc"><%= ad.description || '' %></div>
-                  </div>
-                  <a href="<%= ad.link %>" target="_blank" rel="noopener noreferrer" class="user-ad-btn" style="align-self: flex-start;">
-                    <span><%= ad.buttonText || 'Buka Link' %></span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-                  </a>
-                </div>
-              </div>
-            <% }) %>
-          </div>
-        </div>
-      </div>
       <% } %>
 
-      <div class="row-2">
+      <!-- 3. Compact KPI Strip -->
+      <section class="home-kpi-grid" aria-label="Ringkasan Akun">
+        <a href="/connect" class="home-kpi-card">
+          <div class="home-kpi-top">
+            <span class="home-kpi-label">Bot Aktif</span>
+            <span class="home-kpi-icon" style="background:rgba(52,199,89,0.14);color:var(--green)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>
+            </span>
+          </div>
+          <div class="home-kpi-val" style="color:<%= _connectedBots > 0 ? 'var(--green)' : 'var(--text-3)' %>">
+            <%= _connectedBots %>/<%= _maxBots %>
+          </div>
+          <div class="home-kpi-sub"><%= activeBot ? '+' + activeBot.phone : 'Belum pairing' %></div>
+        </a>
 
-        <!-- Device card -->
+        <a href="/groups" class="home-kpi-card">
+          <div class="home-kpi-top">
+            <span class="home-kpi-label">Grup WA</span>
+            <span class="home-kpi-icon" style="background:rgba(0,122,255,0.14);color:var(--blue)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </span>
+          </div>
+          <div class="home-kpi-val stat-value-blue" id="home-group-count">—</div>
+          <div class="home-kpi-sub">Siap broadcast</div>
+        </a>
+
+        <a href="/history" class="home-kpi-card">
+          <div class="home-kpi-top">
+            <span class="home-kpi-label">Terkirim</span>
+            <span class="home-kpi-icon" style="background:rgba(94,92,230,0.14);color:var(--purple)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </span>
+          </div>
+          <div class="home-kpi-val stat-value-purple"><%= _totalSent.toLocaleString('id-ID') %></div>
+          <div class="home-kpi-sub"><%= _bcRuns %> sesi blast</div>
+        </a>
+
+        <a href="/contacts" class="home-kpi-card">
+          <div class="home-kpi-top">
+            <span class="home-kpi-label">Kontak</span>
+            <span class="home-kpi-icon" style="background:rgba(245,158,11,0.14);color:#f59e0b">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+          </div>
+          <div class="home-kpi-val"><%= _contactsCount.toLocaleString('id-ID') %></div>
+          <div class="home-kpi-sub">Kontak aktif</div>
+        </a>
+      </section>
+
+      <!-- 4. Feature Discovery Hub (All Features Accessible in 1 Tap) -->
+      <section class="feature-hub" aria-label="Semua Fitur DANQUERE">
+        <div class="feature-hub-header">
+          <div class="feature-hub-heading">
+            <h2 class="feature-hub-title">Jelajahi Semua Fitur</h2>
+            <p class="feature-hub-sub">Pilih alat yang ingin dipakai — semua fitur tersedia di sini.</p>
+          </div>
+          <div class="feature-cat-tabs" role="tablist">
+            <button type="button" class="feature-cat-btn active" onclick="filterHomeFeatures('all', this)">Semua</button>
+            <button type="button" class="feature-cat-btn" onclick="filterHomeFeatures('broadcast', this)">Broadcast</button>
+            <button type="button" class="feature-cat-btn" onclick="filterHomeFeatures('growth', this)">Pertumbuhan</button>
+            <button type="button" class="feature-cat-btn" onclick="filterHomeFeatures('account', this)">Akun</button>
+          </div>
+        </div>
+
+        <div class="feature-cards-grid" id="home-feature-grid">
+
+          <!-- Card 1: Hubungkan Bot -->
+          <a href="/connect" class="feature-card" data-cat="broadcast account">
+            <div>
+              <div class="feature-card-top">
+                <span class="feature-card-icon" style="background:rgba(52,199,89,0.14);color:#34c759">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </span>
+                <span class="feature-card-badge" style="background:rgba(52,199,89,0.14);color:#34c759"><%= _connectedBots %>/<%= _maxBots %> Bot</span>
+              </div>
+              <div class="feature-card-body" style="margin-top:10px">
+                <div class="feature-card-title">Hubungkan Bot</div>
+                <div class="feature-card-desc">Pairing kode 8-digit atau QR tanpa kamera kedua, jalan 24/7.</div>
+              </div>
+            </div>
+            <div class="feature-card-foot">
+              <span>Kelola sesi</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <!-- Card 2: Broadcast Grup -->
+          <a href="/groups" class="feature-card" data-cat="broadcast">
+            <div>
+              <div class="feature-card-top">
+                <span class="feature-card-icon" style="background:rgba(0,122,255,0.14);color:#007aff">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <span class="feature-card-badge" style="background:rgba(0,122,255,0.14);color:#007aff">Populer</span>
+              </div>
+              <div class="feature-card-body" style="margin-top:10px">
+                <div class="feature-card-title">Broadcast Grup</div>
+                <div class="feature-card-desc">Blast teks, media, hidetag, auto BC &amp; jadwal ke banyak grup.</div>
+              </div>
+            </div>
+            <div class="feature-card-foot">
+              <span>Kirim ke grup</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <!-- Card 3: Kontak & Private BC -->
+          <a href="/contacts" class="feature-card" data-cat="broadcast">
+            <div>
+              <div class="feature-card-top">
+                <span class="feature-card-icon" style="background:rgba(94,92,230,0.15);color:#7c7aff">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M16 11h6m-3-3v6"/></svg>
+                </span>
+                <span class="feature-card-badge" style="background:rgba(94,92,230,0.15);color:#7c7aff"><%= _contactsCount %> Kontak</span>
+              </div>
+              <div class="feature-card-body" style="margin-top:10px">
+                <div class="feature-card-title">Private Kontak</div>
+                <div class="feature-card-desc">Import daftar nomor &amp; kirim pesan personal dengan jeda aman.</div>
+              </div>
+            </div>
+            <div class="feature-card-foot">
+              <span>Kelola kontak</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <!-- Card 4: Cari Grup WA -->
+          <a href="/group-finder" class="feature-card" data-cat="growth">
+            <div>
+              <div class="feature-card-top">
+                <span class="feature-card-icon" style="background:rgba(6,182,212,0.15);color:#06b6d4">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><circle cx="11" cy="11" r="3"/></svg>
+                </span>
+                <span class="feature-card-badge" style="background:rgba(6,182,212,0.15);color:#06b6d4"><%= _searchRem %></span>
+              </div>
+              <div class="feature-card-body" style="margin-top:10px">
+                <div class="feature-card-title">Cari Grup WA</div>
+                <div class="feature-card-desc">Temukan grup target filter Only Indo &amp; gabung otomatis 1 klik.</div>
+              </div>
+            </div>
+            <div class="feature-card-foot">
+              <span>Cari sekarang</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <!-- Card 5: Kirim WA Story -->
+          <a href="/story" class="feature-card" data-cat="broadcast growth">
+            <div>
+              <div class="feature-card-top">
+                <span class="feature-card-icon" style="background:rgba(244,114,182,0.15);color:#f472b6">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                </span>
+                <span class="feature-card-badge" style="background:rgba(244,114,182,0.15);color:#f472b6">SWGC</span>
+              </div>
+              <div class="feature-card-body" style="margin-top:10px">
+                <div class="feature-card-title">Kirim WA Story</div>
+                <div class="feature-card-desc">Posting status teks, foto, video &amp; mention grup otomatis.</div>
+              </div>
+            </div>
+            <div class="feature-card-foot">
+              <span>Buat story</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <!-- Card 6: Riwayat & Laporan -->
+          <a href="/history" class="feature-card" data-cat="broadcast account">
+            <div>
+              <div class="feature-card-top">
+                <span class="feature-card-icon" style="background:rgba(168,85,247,0.15);color:#c084fc">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </span>
+                <span class="feature-card-badge" style="background:rgba(168,85,247,0.15);color:#c084fc"><%= _bcRuns %> Sesi</span>
+              </div>
+              <div class="feature-card-body" style="margin-top:10px">
+                <div class="feature-card-title">Riwayat Broadcast</div>
+                <div class="feature-card-desc">Pantau log pengiriman, lanjutkan antrean &amp; export laporan CSV.</div>
+              </div>
+            </div>
+            <div class="feature-card-foot">
+              <span>Lihat riwayat</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <!-- Card 7: Program Referral -->
+          <a href="/referral" class="feature-card" data-cat="growth account">
+            <div>
+              <div class="feature-card-top">
+                <span class="feature-card-icon" style="background:rgba(245,158,11,0.15);color:#f59e0b">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+                </span>
+                <span class="feature-card-badge" style="background:rgba(245,158,11,0.15);color:#f59e0b"><%= _refCount > 0 ? _refCount + ' Undang' : 'Bonus VIP' %></span>
+              </div>
+              <div class="feature-card-body" style="margin-top:10px">
+                <div class="feature-card-title">Program Referral</div>
+                <div class="feature-card-desc">Bagikan kode undangan &amp; dapatkan bonus plan Basic hingga PRO.</div>
+              </div>
+            </div>
+            <div class="feature-card-foot">
+              <span>Ambil link</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <!-- Card 8: List Bot Live -->
+          <a href="/listbot" class="feature-card" data-cat="growth">
+            <div>
+              <div class="feature-card-top">
+                <span class="feature-card-icon" style="background:rgba(16,185,129,0.15);color:#10b981">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16" stroke-width="3" stroke-linecap="round"/><line x1="16" y1="16" x2="16.01" y2="16" stroke-width="3" stroke-linecap="round"/></svg>
+                </span>
+                <span class="feature-card-badge" style="background:rgba(16,185,129,0.15);color:#10b981">Live</span>
+              </div>
+              <div class="feature-card-body" style="margin-top:10px">
+                <div class="feature-card-title">List Bot Realtime</div>
+                <div class="feature-card-desc">Pantau status online seluruh server bot secara transparan 24/7.</div>
+              </div>
+            </div>
+            <div class="feature-card-foot">
+              <span>Pantau bot</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <!-- Card 9: Upgrade Plan -->
+          <a href="/pricing" class="feature-card" data-cat="account">
+            <div>
+              <div class="feature-card-top">
+                <span class="feature-card-icon" style="background:rgba(234,179,8,0.15);color:#eab308">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </span>
+                <span class="feature-card-badge" style="background:rgba(234,179,8,0.15);color:#eab308"><%= planName %></span>
+              </div>
+              <div class="feature-card-body" style="margin-top:10px">
+                <div class="feature-card-title">Pilih &amp; Upgrade Plan</div>
+                <div class="feature-card-desc">Naikkan kuota pesan, hilangkan watermark &amp; aktifkan multi-bot.</div>
+              </div>
+            </div>
+            <div class="feature-card-foot">
+              <span>Lihat paket</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+        </div>
+
+        <!-- Compact Help & Settings Strip -->
+        <div class="home-utility-grid">
+          <a href="/tutorial" class="home-utility-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Panduan</span>
+          </a>
+          <a href="/faq" class="home-utility-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>FAQ &amp; Bantuan</span>
+          </a>
+          <a href="/changelog" class="home-utility-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Changelog v2.5</span>
+          </a>
+          <a href="/profile" class="home-utility-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Profil Akun</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 5. Device, Plan Countdown & Referral / Ads -->
+      <section class="home-bottom-grid">
+        <!-- Device & Plan Card -->
         <div class="section-card">
           <div class="section-card-header">
-            <div class="section-card-title">Status Perangkat</div>
+            <div class="section-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              Perangkat &amp; Masa Aktif
+            </div>
             <a href="/connect" class="btn btn-ghost btn-sm">Kelola</a>
           </div>
           <div class="section-card-body">
             <div class="bot-status-card">
-              <div class="bot-status-icon">&#9670;</div>
-              <div style="flex:1">
+              <div class="bot-status-icon" style="background:<%= botStatus === 'connected' ? 'rgba(52,199,89,0.14)' : 'rgba(142,142,147,0.14)' %>;color:<%= botStatus === 'connected' ? 'var(--green)' : 'var(--text-3)' %>">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              </div>
+              <div style="flex:1;min-width:0">
                 <div class="bot-status-label">Nomor WhatsApp</div>
-                <div class="bot-status-val">
+                <div class="bot-status-val" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
                   <% if (activeBot) { %>
                     +<%= activeBot.phone %>
                   <% } else { %>
@@ -401,7 +530,7 @@
                   <% } %>
                 </div>
                 <% if (activeBot) { %>
-                  <div style="font-size:11px;color:var(--text-3);margin-top:3px;font-family:monospace">
+                  <div style="font-size:11px;color:var(--text-3);margin-top:2px;font-family:'JetBrains Mono',monospace">
                     ID: <%= activeBot.sessionId.slice(0,8) %>...
                   </div>
                 <% } %>
@@ -412,15 +541,11 @@
                 <span class="badge badge-disconnected"><span class="dot dot-gray"></span> Off</span>
               <% } %>
             </div>
-            <% if (botStatus !== 'connected') { %>
-              <a href="/connect" class="btn btn-primary btn-block mt-16">Hubungkan Sekarang</a>
-            <% } %>
 
-            <!-- Plan Countdown -->
             <% if (planExpired) { %>
               <div class="plan-expired-notice">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                Plan kamu sudah habis. <a href="/pricing">Upgrade sekarang</a>
+                <span>Plan habis. <a href="/pricing">Perpanjang sekarang</a></span>
               </div>
             <% } else if (planExpiresAt) { %>
               <div class="plan-countdown" id="plan-countdown-wrap">
@@ -438,52 +563,108 @@
               </div>
             <% } else { %>
               <div class="plan-unlimited-notice">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
-                Plan <strong style="color:var(--text-2)"><%= planName %></strong> — aktif tanpa batas waktu
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0;color:var(--green)"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Plan <strong><%= planName %></strong> aktif tanpa batas waktu.</span>
               </div>
             <% } %>
-
           </div>
         </div>
 
-        <!-- Quick actions -->
-        <div class="section-card">
-          <div class="section-card-header">
-            <div class="section-card-title">Aksi Cepat</div>
+        <!-- Referral Spotlight Card -->
+        <div class="home-referral-card">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+              <div style="width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#007aff,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+              </div>
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span style="font-size:14.5px;font-weight:800;color:var(--text)">Afiliasi &amp; Referral</span>
+                  <span style="font-size:10px;font-weight:700;background:rgba(245,158,11,0.18);color:#f59e0b;padding:2px 7px;border-radius:100px">GRATIS PLAN</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--text-3);margin-top:1px">Undang teman, bonus aktif otomatis</div>
+              </div>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-2);line-height:1.55;margin:0">
+              Bagikan tautan undangan Anda dan dapatkan perpanjangan <strong>Plan Basic hingga PRO</strong> gratis setiap kali rekan Anda upgrade.
+            </p>
           </div>
-          <div class="section-card-body">
-            <div class="quick-actions">
-              <a href="/connect" class="quick-btn">
-                <span class="quick-btn-icon">&#9670;</span>
-                <span class="quick-btn-label">Hubungkan</span>
-                <span class="quick-btn-desc">Pairing device</span>
-              </a>
-              <a href="/groups" class="quick-btn">
-                <span class="quick-btn-icon">&#9780;</span>
-                <span class="quick-btn-label">Broadcast</span>
-                <span class="quick-btn-desc">Kirim ke grup</span>
-              </a>
-              <a href="/groups" class="quick-btn">
-                <span class="quick-btn-icon">&#9783;</span>
-                <span class="quick-btn-label">List Grup</span>
-                <span class="quick-btn-desc">Lihat semua grup</span>
-              </a>
-              <a href="/profile" class="quick-btn">
-                <span class="quick-btn-icon">&#9671;</span>
-                <span class="quick-btn-label">Profile</span>
-                <span class="quick-btn-desc">Pengaturan akun</span>
-              </a>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <span style="font-size:12px;color:var(--text-2)">Total undangan: <strong style="color:var(--text)"><%= _refCount %></strong></span>
+            <a href="/referral" class="btn btn-primary btn-sm" style="border-radius:10px;padding:8px 14px;font-size:12.5px">
+              Buka Referral
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="13" height="13"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Promosi & Info Sponsor Banner (Slider Carousel) -->
+      <% if (typeof ads !== 'undefined' && ads.length > 0) { %>
+      <section class="ads-banner-section" style="margin-bottom:12px" aria-label="Informasi dan Promo">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div style="font-size:13.5px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;color:var(--blue)"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Info &amp; Promo
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="ad-dots" id="ad-dots">
+              <% ads.forEach((_, idx) => { %>
+                <span class="ad-dot <%= idx === 0 ? 'active' : '' %>" onclick="goToAdSlide(<%= idx %>)"></span>
+              <% }) %>
+            </div>
+            <div style="display:flex;gap:4px">
+              <button class="ad-nav-btn" onclick="prevAdSlide()" aria-label="Sebelumnya">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button class="ad-nav-btn" onclick="nextAdSlide()" aria-label="Berikutnya">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
             </div>
           </div>
         </div>
 
-      </div>
+        <div class="user-ads-slider-wrap">
+          <div class="user-ads-slider" id="user-ads-slider">
+            <% ads.forEach((ad, idx) => { %>
+              <div class="user-ad-slide" data-index="<%= idx %>">
+                <div class="user-ad-slide-thumb">
+                  <img src="<%= ad.image %>" alt="<%= ad.title %>" class="user-ad-slide-img" loading="lazy" onerror="this.style.display='none'" />
+                  <span class="user-ad-badge"><%= ad.badge || 'Info' %></span>
+                </div>
+                <div class="user-ad-slide-body">
+                  <div style="flex:1">
+                    <div class="user-ad-slide-title"><%= ad.title %></div>
+                    <div class="user-ad-slide-desc"><%= ad.description || '' %></div>
+                  </div>
+                  <a href="<%= ad.link %>" target="_blank" rel="noopener noreferrer" class="user-ad-btn" style="align-self:flex-start">
+                    <span><%= ad.buttonText || 'Buka Link' %></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                  </a>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </section>
+      <% } %>
+
     </div>
   </main>
 
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js?v=1.0.3"></script>
   <script>
-    // Ambil jumlah grup untuk stat card
+    // ── Feature Hub category filter ───────────────────────────────────────────
+    function filterHomeFeatures(cat, btn) {
+      document.querySelectorAll('.feature-cat-btn').forEach(b => b.classList.remove('active'))
+      if (btn) btn.classList.add('active')
+      document.querySelectorAll('#home-feature-grid .feature-card').forEach(card => {
+        const cats = (card.dataset.cat || '').split(' ')
+        card.style.display = (cat === 'all' || cats.includes(cat)) ? '' : 'none'
+      })
+    }
+
+    // ── Ambil jumlah grup untuk stat card ─────────────────────────────────────
     ;(async () => {
       try {
         const res  = await fetch('/api/groups')
@@ -498,19 +679,18 @@
       const expiresAt = '<%= planExpiresAt ? planExpiresAt : "" %>'
       if (!expiresAt) return
 
-      const target   = new Date(expiresAt).getTime()
-      const elD      = document.getElementById('cd-d')
-      const elH      = document.getElementById('cd-h')
-      const elM      = document.getElementById('cd-m')
-      const elS      = document.getElementById('cd-s')
-      const elExp    = document.getElementById('cd-exp-label')
-      const wrap     = document.getElementById('plan-countdown-wrap')
+      const target = new Date(expiresAt).getTime()
+      const elD    = document.getElementById('cd-d')
+      const elH    = document.getElementById('cd-h')
+      const elM    = document.getElementById('cd-m')
+      const elS    = document.getElementById('cd-s')
+      const elExp  = document.getElementById('cd-exp-label')
+      const wrap   = document.getElementById('plan-countdown-wrap')
 
-      // Format expiry label (WIB)
       if (elExp) {
         const fmt = new Date(expiresAt).toLocaleString('id-ID', {
           timeZone: 'Asia/Jakarta',
-          day: 'numeric', month: 'long', year: 'numeric',
+          day: 'numeric', month: 'short', year: 'numeric',
           hour: '2-digit', minute: '2-digit'
         })
         elExp.innerHTML = `Berakhir: <strong>${fmt} WIB</strong>`
@@ -519,32 +699,26 @@
       function pad(n) { return String(n).padStart(2, '0') }
 
       function tick() {
-        const now  = Date.now()
-        const diff = target - now
-
+        const diff = target - Date.now()
         if (diff <= 0) {
           if (elD) elD.textContent = '0'
           if (elH) elH.textContent = '00'
           if (elM) elM.textContent = '00'
           if (elS) elS.textContent = '00'
-          if (elExp) elExp.innerHTML = '<strong style="color:var(--red, #ff3b30)">Masa aktif plan telah habis</strong>'
+          if (elExp) elExp.innerHTML = '<strong style="color:var(--red,#ff3b30)">Masa aktif plan telah habis</strong>'
           return
         }
-
         const totalSec = Math.floor(diff / 1000)
         const d = Math.floor(totalSec / 86400)
         const h = Math.floor((totalSec % 86400) / 3600)
         const m = Math.floor((totalSec % 3600) / 60)
         const s = totalSec % 60
+        const urgent = d === 0
 
-        const urgent = d === 0 // merah kalau < 1 hari
-
-        if (elD) { elD.textContent = d;       elD.className = 'cd-num' + (urgent ? ' urgent' : '') }
-        if (elH) { elH.textContent = pad(h);   elH.className = 'cd-num' + (urgent ? ' urgent' : '') }
-        if (elM) { elM.textContent = pad(m);   elM.className = 'cd-num' + (urgent ? ' urgent' : '') }
-        if (elS) { elS.textContent = pad(s);   elS.className = 'cd-num' + (urgent ? ' urgent' : '') }
-
-        // Ubah border box jadi merah jika < 1 hari
+        if (elD) { elD.textContent = d;      elD.className = 'cd-num' + (urgent ? ' urgent' : '') }
+        if (elH) { elH.textContent = pad(h); elH.className = 'cd-num' + (urgent ? ' urgent' : '') }
+        if (elM) { elM.textContent = pad(m); elM.className = 'cd-num' + (urgent ? ' urgent' : '') }
+        if (elS) { elS.textContent = pad(s); elS.className = 'cd-num' + (urgent ? ' urgent' : '') }
         if (wrap) {
           wrap.style.borderColor = urgent ? 'rgba(255,59,48,.35)' : ''
           wrap.style.background  = urgent ? 'rgba(255,59,48,.05)' : ''
@@ -555,11 +729,10 @@
       setInterval(tick, 1000)
     })()
 
-    // ── Banner Ads Slider Carousel ──────────────────────────────────────────────
+    // ── Banner Ads Slider Carousel ────────────────────────────────────────────
     ;(() => {
       const slider = document.getElementById('user-ads-slider')
       if (!slider) return
-
       const slides = slider.querySelectorAll('.user-ad-slide')
       const dots   = document.querySelectorAll('.ad-dot')
       if (slides.length <= 1) return
@@ -569,50 +742,31 @@
 
       function updateActiveState(index) {
         currentIndex = index
-        dots.forEach((dot, i) => {
-          dot.classList.toggle('active', i === index)
-        })
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === index))
       }
 
       window.goToAdSlide = function(index) {
         if (index < 0) index = slides.length - 1
         if (index >= slides.length) index = 0
-        const slideWidth = slider.clientWidth
-        slider.scrollTo({ left: slideWidth * index, behavior: 'smooth' })
+        slider.scrollTo({ left: slider.clientWidth * index, behavior: 'smooth' })
         updateActiveState(index)
       }
-
-      window.prevAdSlide = function() {
-        window.goToAdSlide(currentIndex - 1)
-      }
-
-      window.nextAdSlide = function() {
-        window.goToAdSlide(currentIndex + 1)
-      }
+      window.prevAdSlide = () => window.goToAdSlide(currentIndex - 1)
+      window.nextAdSlide = () => window.goToAdSlide(currentIndex + 1)
 
       function startAutoSlide() {
         stopAutoSlide()
-        autoTimer = setInterval(() => {
-          window.nextAdSlide()
-        }, 4500)
+        autoTimer = setInterval(() => window.nextAdSlide(), 4500)
       }
+      function stopAutoSlide() { if (autoTimer) clearInterval(autoTimer) }
 
-      function stopAutoSlide() {
-        if (autoTimer) clearInterval(autoTimer)
-      }
-
-      // Sync active dot on manual scroll/swipe
       slider.addEventListener('scroll', () => {
-        const slideWidth = slider.clientWidth
-        if (slideWidth > 0) {
-          const newIndex = Math.round(slider.scrollLeft / slideWidth)
-          if (newIndex !== currentIndex && newIndex >= 0 && newIndex < slides.length) {
-            updateActiveState(newIndex)
-          }
+        if (slider.clientWidth > 0) {
+          const idx = Math.round(slider.scrollLeft / slider.clientWidth)
+          if (idx !== currentIndex && idx >= 0 && idx < slides.length) updateActiveState(idx)
         }
       }, { passive: true })
 
-      // Pause auto-slide on hover / touch
       const wrap = slider.parentElement
       if (wrap) {
         wrap.addEventListener('mouseenter', stopAutoSlide)
@@ -620,7 +774,6 @@
         wrap.addEventListener('touchstart', stopAutoSlide, { passive: true })
         wrap.addEventListener('touchend', startAutoSlide, { passive: true })
       }
-
       startAutoSlide()
     })()
   </script>

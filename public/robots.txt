@@ -1,0 +1,69 @@
+User-agent: *
+Allow: /
+Allow: /faq
+Allow: /tutorial
+Allow: /listbot
+Allow: /changelog
+Allow: /tos
+Allow: /login
+Allow: /register
+Allow: /llms.txt
+
+Disallow: /admin
+Disallow: /api/
+Disallow: /home
+Disallow: /connect
+Disallow: /groups
+Disallow: /contacts
+Disallow: /story
+Disallow: /group-finder
+Disallow: /history
+Disallow: /profile
+Disallow: /pricing
+Disallow: /referral
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+
+# AI Answer Engines (AEO / GEO)
+User-agent: GPTBot
+Allow: /
+Allow: /faq
+Allow: /tutorial
+Allow: /changelog
+Allow: /listbot
+Allow: /llms.txt
+Disallow: /admin
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /faq
+Allow: /tutorial
+Allow: /changelog
+Allow: /listbot
+Allow: /llms.txt
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /faq
+Allow: /tutorial
+Allow: /changelog
+Allow: /listbot
+Allow: /llms.txt
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Allow: /faq
+Allow: /tutorial
+Allow: /changelog
+Allow: /listbot
+Allow: /llms.txt
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://danquere.cloud/sitemap.xml
