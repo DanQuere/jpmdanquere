@@ -46,9 +46,13 @@ document.addEventListener('click', e => {
   if (e.target.classList.contains('admin-modal-backdrop')) closeAllModals()
 })
 
-// ESC to close
+// ESC to close modals & mobile sidebar
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeAllModals()
+  if (e.key === 'Escape') {
+    closeAllModals()
+    adminSidebar?.classList.remove('open')
+    adminOverlay?.classList.remove('open')
+  }
 })
 
 // ── Sidebar toggle ───────────────────────────
@@ -721,40 +725,239 @@ function deleteUser(userId, username) {
           showToast(`User "${username}" berhasil dihapus`)
           const row = document.getElementById(`user-row-${userId}`)
           if (row) row.remove()
+          _usersPagination.offset = Math.max(0, _usersPagination.offset - 1)
+          _usersPagination.total = Math.max(0, _usersPagination.total - 1)
+          const totalEl = document.getElementById('users-total-count')
+          if (totalEl) totalEl.textContent = Math.max(0, (parseInt(totalEl.textContent, 10) || 1) - 1)
+          _updateUsersPaginationUI()
         }).catch(() => showToast('Terjadi kesalahan', 'error'))
     }
   })
 }
 
-// Multi-criteria filter users (search + plan + role)
-function filterUsers() {
-  const q       = (document.getElementById('search-users')?.value || '').toLowerCase().trim()
+// ── Server-side Paginated Users (Load More + Search/Filter) ──
+const _usersPagination = {
+  offset: 0,
+  limit: 25,
+  total: 0,
+  hasMore: false,
+  loading: false,
+  debounceTimer: null
+}
+
+function _initUsersPagination() {
+  const wrap = document.getElementById('users-loadmore-wrap')
+  if (!wrap) return
+  _usersPagination.offset = parseInt(wrap.dataset.offset, 10) || 0
+  _usersPagination.limit = parseInt(wrap.dataset.limit, 10) || 25
+  _usersPagination.total = parseInt(wrap.dataset.total, 10) || 0
+  _usersPagination.hasMore = wrap.dataset.hasMore === 'true'
+  _updateUsersPaginationUI()
+}
+
+function _updateUsersPaginationUI() {
+  const loadedEl = document.getElementById('users-loaded-count')
+  const filteredEl = document.getElementById('users-filtered-count')
+  const btn = document.getElementById('btn-load-more-users')
+  if (loadedEl) loadedEl.textContent = _usersPagination.offset
+  if (filteredEl) filteredEl.textContent = _usersPagination.total
+  if (btn) {
+    const remaining = Math.max(0, _usersPagination.total - _usersPagination.offset)
+    if (_usersPagination.hasMore && remaining > 0) {
+      btn.style.display = ''
+      btn.disabled = _usersPagination.loading
+      btn.textContent = _usersPagination.loading
+        ? 'Memuat...'
+        : `Muat Lebih Banyak (+${Math.min(_usersPagination.limit, remaining)} dari ${remaining} tersisa)`
+    } else {
+      btn.style.display = 'none'
+    }
+  }
+}
+
+function _escHtml(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+
+function _escJsStr(str) {
+  return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+}
+
+function _renderUserRowHtml(u) {
+  const isAdminUser = u.role === 'admin' || u.isAdmin === true
+  const bots = Array.isArray(u.bots) ? u.bots : []
+  const anyBot = bots.find(b => ['connected', 'connecting', 'stopped'].includes(b.status))
+  const now = new Date()
+  const expDate = u.plan_expires_at ? new Date(u.plan_expires_at) : null
+  const isExpired = expDate ? (now > expDate) : false
+  const diffDays = expDate ? Math.ceil((expDate - now) / (1000 * 60 * 60 * 24)) : null
+
+  const uname = u.username || 'user'
+  const uemail = u.email || ''
+  const c1 = ['#007AFF', '#5E5CE6', '#34C759', '#FF9500', '#FF3B30'][uname.charCodeAt(0) % 5]
+  const c2 = ['#5E5CE6', '#AF52DE', '#007AFF', '#FF6B35', '#FF9F0A'][(uemail || 'a').charCodeAt(0) % 5]
+  const planKey = u.plan || 'free'
+
+  let expiryHtml = '<span class="badge-plan-exp free">Gratis</span>'
+  if (expDate) {
+    const titleStr = expDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB'
+    if (isExpired) {
+      expiryHtml = `<span class="badge-plan-exp expired" title="Expired pada ${titleStr}">Expired (${expDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', timeZone: 'Asia/Jakarta' })})</span>`
+    } else {
+      expiryHtml = `<span class="badge-plan-exp active" title="Berakhir pada ${titleStr}">Sisa ${diffDays} hari</span>`
+    }
+  } else if (u.plan && u.plan !== 'free') {
+    expiryHtml = '<span class="badge-plan-exp lifetime">Lifetime</span>'
+  }
+
+  const botStatusHtml = anyBot
+    ? `<span class="status-badge ${anyBot.status}">${anyBot.status === 'connected' ? 'Connected' : anyBot.status === 'connecting' ? 'Connecting' : 'Stopped'}</span>`
+    : '<span style="font-size:12px; color:var(--text-4)">—</span>'
+
+  const joinedStr = new Date(u.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' })
+  const jsUname = _escJsStr(uname)
+  const jsId = _escJsStr(u.id)
+
+  return `<tr id="user-row-${_escHtml(u.id)}" data-plan="${_escHtml(planKey)}" data-role="${isAdminUser ? 'admin' : 'user'}">
+    <td>
+      <div class="table-user-cell" style="cursor:pointer" onclick="openUserDetail('${jsId}')" title="Klik untuk lihat detail user">
+        <div class="table-avatar" style="background:linear-gradient(135deg,${c1},${c2})">${_escHtml(uname.charAt(0).toUpperCase())}</div>
+        <div class="table-user-info">
+          <div class="table-user-name" style="display:flex;align-items:center;gap:6px">
+            <span>${_escHtml(uname)}</span>
+            ${isAdminUser ? '<span style="font-size:10px;padding:1px 5px;background:rgba(0,122,255,0.15);color:var(--blue);border-radius:4px;font-weight:700">ADMIN</span>' : ''}
+          </div>
+          <div class="table-user-email">
+            ${_escHtml(uemail)}${u.phone ? ` &bull; <span style="color:var(--text-3);font-family:monospace">+${_escHtml(u.phone)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    </td>
+    <td>${isAdminUser ? '<span class="role-badge admin">Admin</span>' : '<span class="role-badge user">User</span>'}</td>
+    <td>
+      <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start">
+        <span class="plan-badge ${_escHtml(planKey)}">${_escHtml(planKey.toUpperCase())}</span>
+        ${expiryHtml}
+      </div>
+    </td>
+    <td style="font-size:13px; color:var(--text-2)">${bots.length}</td>
+    <td>${botStatusHtml}</td>
+    <td style="font-size:12px; color:var(--text-3); white-space:nowrap">${joinedStr}</td>
+    <td>
+      <div class="user-action-group">
+        <button type="button" class="action-btn-pill primary" title="Lihat & Kelola Detail User" onclick="openUserDetail('${jsId}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Detail</span>
+        </button>
+        <button type="button" class="action-btn-pill warning" title="Ubah Plan & Durasi" onclick="openSetPlan('${jsId}','${jsUname}','${_escJsStr(planKey)}','${_escJsStr(u.plan_expires_at || '')}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Plan</span>
+        </button>
+        <div class="user-dropdown-wrap">
+          <button type="button" class="action-btn-pill ghost dropdown-toggle" onclick="toggleUserDropdown(event, '${jsId}')" title="Menu Aksi Lainnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+          </button>
+          <div class="user-dropdown-menu" id="dropdown-${_escHtml(u.id)}">
+            <button type="button" class="dropdown-item highlight" onclick="resetUserLimit('${jsId}', '${jsUname}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              <span>Reset Limit Harian</span>
+            </button>
+            <button type="button" class="dropdown-item" onclick="openEditUser('${jsId}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <span>Edit Profil</span>
+            </button>
+            <button type="button" class="dropdown-item" onclick="openResetPassword('${jsId}','${jsUname}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Reset Password</span>
+            </button>
+            <button type="button" class="dropdown-item" onclick="openManageSessions('${jsId}','${jsUname}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <span>Kelola Sesi Bot</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item danger" onclick="deleteUser('${jsId}','${jsUname}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              <span>Hapus User</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </td>
+  </tr>`
+}
+
+async function _fetchUsersPage({ append = false } = {}) {
+  const table = document.getElementById('users-table')
+  if (!table || _usersPagination.loading) return
+
+  const q       = (document.getElementById('search-users')?.value || '').trim()
   const planSel = document.getElementById('filter-plan')?.value || ''
   const roleSel = document.getElementById('filter-role')?.value || ''
-  const table   = document.getElementById('users-table')
-  if (!table) return
+  const offset  = append ? _usersPagination.offset : 0
 
-  const rows = table.querySelectorAll('tbody tr:not(.table-empty-row):not(.table-noresult-row)')
-  let visible = 0
+  _usersPagination.loading = true
+  _updateUsersPaginationUI()
 
-  rows.forEach(row => {
-    const text    = row.textContent.toLowerCase()
-    const rowPlan = row.dataset.plan || ''
-    const rowRole = row.dataset.role || ''
+  try {
+    const params = new URLSearchParams({
+      offset: String(offset),
+      limit: String(_usersPagination.limit),
+      q,
+      role: roleSel,
+      plan: planSel
+    })
+    const res = await api('GET', `/admin/api/users?${params.toString()}`)
+    if (!res.ok) {
+      showToast(res.message || 'Gagal memuat daftar user', 'error')
+      return
+    }
 
-    const matchSearch = !q || text.includes(q)
-    const matchPlan   = !planSel || rowPlan === planSel
-    const matchRole   = !roleSel || rowRole === roleSel
+    const tbody = table.querySelector('tbody')
+    const noResult = table.querySelector('.table-noresult-row')
+    const emptyRow = table.querySelector('.table-empty-row')
 
-    const show = matchSearch && matchPlan && matchRole
-    row.style.display = show ? '' : 'none'
-    if (show) visible++
-  })
+    if (!append) {
+      tbody.querySelectorAll('tr:not(.table-empty-row):not(.table-noresult-row)').forEach(tr => tr.remove())
+      _usersPagination.offset = 0
+    }
 
-  const noResult = table.querySelector('.table-noresult-row')
-  if (noResult) noResult.style.display = (visible === 0 && (q || planSel || roleSel)) ? '' : 'none'
-  const empty = table.querySelector('.table-empty-row')
-  if (empty) empty.style.display = rows.length === 0 ? '' : 'none'
+    const html = (res.users || []).map(_renderUserRowHtml).join('')
+    if (html) {
+      const anchor = noResult || emptyRow || null
+      if (anchor) anchor.insertAdjacentHTML('beforebegin', html)
+      else tbody.insertAdjacentHTML('beforeend', html)
+    }
+
+    _usersPagination.offset = offset + (res.users ? res.users.length : 0)
+    _usersPagination.total = typeof res.total === 'number' ? res.total : _usersPagination.offset
+    _usersPagination.hasMore = Boolean(res.hasMore)
+
+    if (noResult) {
+      const hasFilter = Boolean(q || planSel || roleSel)
+      noResult.style.display = (_usersPagination.total === 0 && hasFilter) ? '' : 'none'
+    }
+    if (emptyRow) {
+      const hasFilter = Boolean(q || planSel || roleSel)
+      emptyRow.style.display = (_usersPagination.total === 0 && !hasFilter) ? '' : 'none'
+    }
+  } catch {
+    showToast('Gagal terhubung ke server', 'error')
+  } finally {
+    _usersPagination.loading = false
+    _updateUsersPaginationUI()
+  }
+}
+
+function loadMoreUsers() {
+  _fetchUsersPage({ append: true })
+}
+
+// Multi-criteria filter users (server-side search + plan + role)
+function filterUsers() {
+  clearTimeout(_usersPagination.debounceTimer)
+  _usersPagination.debounceTimer = setTimeout(() => {
+    _fetchUsersPage({ append: false })
+  }, 220)
 }
 
 function filterByPlan() {
@@ -1101,22 +1304,21 @@ function deleteAllSessions() {
 
 // ── Init ────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+  _initUsersPagination()
   // Bind search users if table exists
   const searchInput = document.getElementById('search-users')
   if (searchInput && document.getElementById('users-table')) {
     searchInput.value = ''
     searchInput.addEventListener('input', filterUsers)
-    // Clear delayed browser/Chrome password manager autofill
+    // Clear delayed browser/Chrome password manager autofill silently
     setTimeout(() => {
       if (document.activeElement !== searchInput && searchInput.value) {
         searchInput.value = ''
-        filterUsers()
       }
     }, 120)
     setTimeout(() => {
       if (document.activeElement !== searchInput && searchInput.value) {
         searchInput.value = ''
-        filterUsers()
       }
     }, 450)
   }

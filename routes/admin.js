@@ -142,19 +142,49 @@ router.get('/payments', (req, res) => {
   })
 })
 
-router.get('/users', (req, res) => {
-  const users = Users.getAll().sort((a,b) => {
+const ADMIN_USERS_PAGE_SIZE = 25
+
+function _getFilteredSortedUsers({ q = '', role = '', plan = '' } = {}) {
+  const query = String(q || '').toLowerCase().trim()
+  const roleFilter = String(role || '').trim()
+  const planFilter = String(plan || '').trim()
+
+  const sorted = Users.getAll().sort((a, b) => {
     const aAdmin = (a.role === 'admin' || a.isAdmin === true) ? 1 : 0
     const bAdmin = (b.role === 'admin' || b.isAdmin === true) ? 1 : 0
     if (aAdmin !== bAdmin) return bAdmin - aAdmin
     return new Date(b.created_at) - new Date(a.created_at)
   })
-  const adminCount = users.filter(u => u.role === 'admin' || u.isAdmin === true).length
+
+  if (!query && !roleFilter && !planFilter) return sorted
+
+  return sorted.filter(u => {
+    const isAdminUser = u.role === 'admin' || u.isAdmin === true
+    const uRole = isAdminUser ? 'admin' : 'user'
+    const uPlan = u.plan || 'free'
+
+    if (roleFilter && uRole !== roleFilter) return false
+    if (planFilter && uPlan !== planFilter) return false
+    if (query) {
+      const hay = `${u.username || ''} ${u.email || ''} ${u.phone || ''} ${u.id || ''}`.toLowerCase()
+      if (!hay.includes(query)) return false
+    }
+    return true
+  })
+}
+
+router.get('/users', (req, res) => {
+  const allUsers = _getFilteredSortedUsers()
+  const adminCount = allUsers.filter(u => u.role === 'admin' || u.isAdmin === true).length
+  const users = allUsers.slice(0, ADMIN_USERS_PAGE_SIZE)
   res.render('admin/users', {
     title: 'Manajemen User',
     page: 'users',
     users,
+    totalUsers: allUsers.length,
     adminCount,
+    pageSize: ADMIN_USERS_PAGE_SIZE,
+    hasMore: allUsers.length > ADMIN_USERS_PAGE_SIZE,
     config: Config.get(),
   })
 })
@@ -359,13 +389,35 @@ router.post('/api/marketing/routine/run', async (req, res) => {
 // API — Users
 // ─────────────────────────────────────────
 
-/** GET all users as JSON */
+/** GET users as JSON (supports pagination & server-side search/filter) */
 router.get('/api/users', (req, res) => {
-  const users = Users.getAll().map(u => ({
-    ...u,
-    password: undefined   // never expose hash
-  }))
-  res.json({ ok: true, users })
+  const { q = '', role = '', plan = '' } = req.query
+  const hasPaging = req.query.offset !== undefined || req.query.limit !== undefined || q || role || plan
+  const filtered = _getFilteredSortedUsers({ q, role, plan })
+
+  if (!hasPaging) {
+    const users = filtered.map(u => {
+      const { password, ...safe } = u
+      return safe
+    })
+    return res.json({ ok: true, users, total: users.length, hasMore: false })
+  }
+
+  const offset = Math.max(0, parseInt(req.query.offset, 10) || 0)
+  const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || ADMIN_USERS_PAGE_SIZE))
+  const slice = filtered.slice(offset, offset + limit).map(u => {
+    const { password, ...safe } = u
+    return safe
+  })
+
+  res.json({
+    ok: true,
+    users: slice,
+    total: filtered.length,
+    offset,
+    limit,
+    hasMore: offset + slice.length < filtered.length
+  })
 })
 
 /** GET user detail (with plan status, expiry, stats & counts) */

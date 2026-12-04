@@ -16,7 +16,7 @@
 <%- include('../partials/admin-sidebar', { page }) %>
 
 <div class="admin-main">
-  <%- include('../partials/admin-topbar', { title: 'Manajemen User', subtitle: users.length + ' user terdaftar (' + (typeof adminCount !== 'undefined' ? adminCount : users.filter(u => u.role === 'admin' || u.isAdmin === true).length) + ' Admin)' }) %>
+  <%- include('../partials/admin-topbar', { title: 'Manajemen User', subtitle: totalUsers + ' user terdaftar (' + adminCount + ' Admin)' }) %>
 
   <div class="admin-content">
 
@@ -24,12 +24,12 @@
       <div class="admin-section-header">
         <div class="admin-section-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-          Daftar User (<%= users.length %>)
+          Daftar User (<span id="users-total-count"><%= totalUsers %></span>)
         </div>
         <div class="admin-search-bar">
           <div class="admin-search-input">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" id="search-users" name="search_users_query_no_autofill" placeholder="Cari username, email..." oninput="filterUsers()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" />
+            <input type="search" id="search-users" name="search_users_query_no_autofill" placeholder="Cari username, email..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" />
           </div>
           <select class="admin-filter-select" id="filter-role" onchange="filterUsers()">
             <option value="">Semua Role</option>
@@ -180,6 +180,15 @@
             <tr class="table-noresult-row" style="display:none"><td colspan="7"><div class="admin-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><div class="admin-empty-title">Tidak ada user yang cocok</div><div class="admin-empty-desc">Coba kata kunci lain atau hapus filter</div></div></td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div id="users-loadmore-wrap" data-offset="<%= users.length %>" data-limit="<%= pageSize %>" data-total="<%= totalUsers %>" data-has-more="<%= hasMore ? 'true' : 'false' %>" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;border-top:1px solid var(--border)">
+        <div id="users-showing-info" style="font-size:12.5px;color:var(--text-3)">
+          Menampilkan <strong id="users-loaded-count" style="color:var(--text-2)"><%= users.length %></strong> dari <strong id="users-filtered-count" style="color:var(--text-2)"><%= totalUsers %></strong> user
+        </div>
+        <button type="button" class="admin-btn admin-btn-primary admin-btn-sm" id="btn-load-more-users" onclick="loadMoreUsers()" style="<%= hasMore ? '' : 'display:none' %>">
+          Muat Lebih Banyak (+<%= Math.min(pageSize, Math.max(0, totalUsers - users.length)) %> dari <%= Math.max(0, totalUsers - users.length) %> tersisa)
+        </button>
       </div>
     </div>
   </div>
@@ -527,6 +536,6 @@
 </style>
 
 <div id="admin-toast-container"></div>
-<script src="/js/admin.js"></script>
+<script src="/js/admin.js?v=1.0.3"></script>
 </body>
 </html>

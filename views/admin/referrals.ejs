@@ -473,32 +473,6 @@ function saveReferralConfig() {
 }
 </script>
 
-<script src="/js/admin.js"></script>
-<script>
-(function initAdminSidebarToggle() {
-  const adminSidebar = document.getElementById('admin-sidebar');
-  const adminOverlay = document.getElementById('admin-overlay');
-  const adminMenuBtn = document.getElementById('admin-menu-btn');
-  if (adminMenuBtn && adminSidebar && adminOverlay) {
-    adminMenuBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      adminSidebar.classList.toggle('open');
-      adminOverlay.classList.toggle('open');
-    });
-    adminOverlay.addEventListener('click', function(e) {
-      e.preventDefault();
-      adminSidebar.classList.remove('open');
-      adminOverlay.classList.remove('open');
-    });
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') {
-        adminSidebar.classList.remove('open');
-        adminOverlay.classList.remove('open');
-      }
-    });
-  }
-})();
-</script>
+<script src="/js/admin.js?v=1.0.3"></script>
 </body>
 </html>
