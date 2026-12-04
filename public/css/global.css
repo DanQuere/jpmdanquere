@@ -602,6 +602,10 @@ select.form-input {
 }
 .spinner-sm { width: 14px; height: 14px; border-width: 2px; }
 .spinner-lg { width: 28px; height: 28px; border-width: 3px; }
+.btn-primary .spinner {
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+}
 
 @keyframes spin { to { transform: rotate(360deg); } }
 

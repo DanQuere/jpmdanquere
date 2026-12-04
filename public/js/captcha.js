@@ -192,12 +192,12 @@
         // Kunci tombol submit agar tidak terjadi double-click / double-request
         const submitBtn = form.querySelector('button[type="submit"]')
         if (submitBtn) {
+          if (!submitBtn.dataset.origHtml) submitBtn.dataset.origHtml = submitBtn.innerHTML
           submitBtn.disabled = true
-          submitBtn.style.opacity = '0.7'
+          submitBtn.style.opacity = '0.85'
           submitBtn.style.cursor = 'not-allowed'
-          const origHtml = submitBtn.innerHTML
           submitBtn.innerHTML = `
-            <span class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px"></span>
+            <span class="spinner spinner-sm" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>
             Memproses...
           `
           // Safety timeout jika server tidak redirect / respon lama
@@ -208,7 +208,7 @@
               submitBtn.disabled = false
               submitBtn.style.opacity = '1'
               submitBtn.style.cursor = 'pointer'
-              submitBtn.innerHTML = origHtml
+              if (submitBtn.dataset.origHtml) submitBtn.innerHTML = submitBtn.dataset.origHtml
             }
           }, 15000)
         }
@@ -216,13 +216,14 @@
     }
 
     // Reset jika halaman dibuka kembali via tombol Back browser (bfcache)
-    window.addEventListener('pageshow', (event) => {
+    window.addEventListener('pageshow', () => {
       resetCaptchaUI()
       const submitBtn = form?.querySelector('button[type="submit"]')
       if (submitBtn) {
         submitBtn.disabled = false
         submitBtn.style.opacity = '1'
         submitBtn.style.cursor = 'pointer'
+        if (submitBtn.dataset.origHtml) submitBtn.innerHTML = submitBtn.dataset.origHtml
       }
     })
   }

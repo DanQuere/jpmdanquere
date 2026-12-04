@@ -1,6 +1,20 @@
 {
   "77de79f4-6757-4449-8703-4765f2ee6a36": [
     {
+      "id": "act_1796376626186_2822q",
+      "action": "Login Berhasil",
+      "ip": "112.215.175.100",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "browser": "Google Chrome (Windows 10/11)",
+      "device": "Desktop",
+      "os": "Windows 10/11",
+      "status": "success",
+      "statusLabel": "Sukses",
+      "sessionId": "65blS8YzeMNNameo2oFEi-Qhe38milqL",
+      "details": "",
+      "timestamp": "2026-12-04T09:30:26.186Z"
+    },
+    {
       "id": "act_1796374118260_2bjyi",
       "action": "Login Berhasil",
       "ip": "203.78.119.48",
@@ -195,20 +209,6 @@
       "sessionId": "aYWpmoNT4pKy9E-vGK1I-V-07jQ57X_R",
       "details": "",
       "timestamp": "2026-10-15T21:41:30.380Z"
-    },
-    {
-      "id": "act_1792099945587_1af59",
-      "action": "Login Berhasil",
-      "ip": "202.67.45.2",
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
-      "browser": "Google Chrome (Windows 10/11)",
-      "device": "Desktop",
-      "os": "Windows 10/11",
-      "status": "success",
-      "statusLabel": "Sukses",
-      "sessionId": "LGmU7bcH98rpUE6QWgQlh0Yu06wwIt5B",
-      "details": "",
-      "timestamp": "2026-10-15T21:32:25.587Z"
     }
   ],
   "34bee0ff-c7d6-4cad-bb2a-4675557451fd": [

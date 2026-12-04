@@ -121,17 +121,26 @@ function initMobileSidebar() {
 
 // ── Form loading state ──
 document.querySelectorAll('form').forEach(form => {
-  form.addEventListener('submit', () => {
+  if (form.querySelector('.dq-captcha')) return
+  form.addEventListener('submit', (e) => {
+    if (e.defaultPrevented) return
     const btn = form.querySelector('button[type="submit"]')
     if (btn && !btn.disabled) {
       btn.disabled = true
-      const orig = btn.innerHTML
-      btn.innerHTML = '<span class="spinner spinner-sm"></span>'
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML
+      btn.innerHTML = '<span class="spinner spinner-sm"></span> Memproses...'
       setTimeout(() => {
         btn.disabled = false
-        btn.innerHTML = orig
+        if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml
       }, 8000)
     }
+  })
+})
+
+window.addEventListener('pageshow', () => {
+  document.querySelectorAll('form button[type="submit"][data-orig-html]').forEach(btn => {
+    btn.disabled = false
+    btn.innerHTML = btn.dataset.origHtml
   })
 })
 

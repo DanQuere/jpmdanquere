@@ -32,7 +32,7 @@
     "referral_code": "DQTWU5A6",
     "referred_by": null,
     "registered_ip": "",
-    "last_ip": "203.78.119.48"
+    "last_ip": "112.215.175.100"
   },
   {
     "id": "abc2b3b6-de64-4f34-bbd2-34f3d9d5f8de",
@@ -5127,7 +5127,7 @@
         "sessionId": "b5ceb225-dabf-43b8-a048-216bd9c88145",
         "phone": "6285122516956",
         "status": "connected",
-        "connectedAt": "2026-12-04T09:26:45.103Z",
+        "connectedAt": "2026-12-04T09:32:59.642Z",
         "settings": {
           "autoRead": false,
           "autoReadSw": false,
@@ -5433,7 +5433,7 @@
         "sessionId": "ad395d67-1015-4b30-8c12-25eb759f1304",
         "phone": "6281511224447",
         "status": "connected",
-        "connectedAt": "2026-12-04T09:26:45.767Z",
+        "connectedAt": "2026-12-04T09:33:00.278Z",
         "settings": {
           "autoRead": false,
           "autoReadSw": false,
