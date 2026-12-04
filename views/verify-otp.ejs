@@ -111,10 +111,12 @@
 
       <div class="auth-footer" style="margin-top:16px;text-align:center">
         Tidak dapat kode?
-        <form action="/resend-otp" method="POST" style="display:inline">
+        <form action="/resend-otp" method="POST" style="display:inline" id="resend-form">
           <input type="hidden" name="email" value="<%= email %>" />
           <input type="hidden" name="type" value="<%= type %>" />
-          <button type="submit" class="resend-link" id="resend-btn">Kirim ulang</button>
+          <button type="submit" class="resend-link" id="resend-btn" <%= !otpExists || (typeof cooldownLeftSec !== 'undefined' && cooldownLeftSec > 0) ? 'disabled' : '' %>>
+            Kirim ulang<%= typeof cooldownLeftSec !== 'undefined' && cooldownLeftSec > 0 ? ` (${cooldownLeftSec}d)` : '' %>
+          </button>
         </form>
         &nbsp;·&nbsp;
         <a href="<%= type === 'register' ? '/register' : '/forgot-password' %>">Kembali</a>
@@ -123,17 +125,18 @@
 
   </div>
 
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js?v=1.0.3"></script>
   <script>
     // ── OTP box logic ──────────────────────────────────────────────────────
-    const boxes   = document.querySelectorAll('.otp-box')
-    const hidden  = document.getElementById('otp-hidden')
-    const submit  = document.getElementById('otp-submit')
+    const boxes     = document.querySelectorAll('.otp-box')
+    const hidden    = document.getElementById('otp-hidden')
+    const submit    = document.getElementById('otp-submit')
+    const otpExists = <%= typeof otpExists !== 'undefined' && otpExists ? 'true' : 'false' %>
 
     function syncHidden() {
       const val = [...boxes].map(b => b.value).join('')
       hidden.value = val
-      submit.disabled = val.length < 4
+      submit.disabled = !otpExists || val.length < 4
     }
 
     boxes.forEach((box, i) => {
@@ -158,23 +161,27 @@
         syncHidden()
       })
     })
-    boxes[0].focus()
+    if (otpExists) boxes[0].focus()
 
-    // ── Countdown 10 min ──────────────────────────────────────────────────
-    const sentAt  = Date.now()
-    const TTL     = 10 * 60 * 1000
-    const cdEl    = document.getElementById('cd-val')
-    const timerEl = document.getElementById('otp-timer')
-    const resend  = document.getElementById('resend-btn')
+    // ── Countdown OTP expiry (dari server expiresAt) ──────────────────────
+    const expiresAt = <%= typeof expiresAt !== 'undefined' && expiresAt ? expiresAt : 0 %>
+    const cdEl      = document.getElementById('cd-val')
+    const timerEl   = document.getElementById('otp-timer')
+    const resend    = document.getElementById('resend-btn')
 
     function tickTimer() {
-      const left = TTL - (Date.now() - sentAt)
+      if (!otpExists || !expiresAt) {
+        timerEl.innerHTML = '<span class="expired">Sesi OTP tidak aktif.</span> Silakan kembali dan minta kode baru.'
+        submit.disabled = true
+        return
+      }
+      const left = expiresAt - Date.now()
       if (left <= 0) {
         cdEl.textContent = '00:00'
         cdEl.className = 'expired'
-        timerEl.innerHTML = '<span class="expired">Kode sudah kadaluarsa.</span> Silakan kirim ulang.'
+        timerEl.innerHTML = '<span class="expired">Kode sudah kadaluarsa.</span> Silakan kembali dan minta kode baru.'
         submit.disabled = true
-        if (resend) resend.disabled = false
+        if (resend) resend.disabled = true
         return
       }
       const m = String(Math.floor(left / 60000)).padStart(2, '0')
@@ -183,6 +190,27 @@
       setTimeout(tickTimer, 500)
     }
     tickTimer()
+
+    // ── Cooldown Kirim Ulang (60 detik) ────────────────────────────────────
+    let resendCooldown = <%= typeof cooldownLeftSec !== 'undefined' ? cooldownLeftSec : 0 %>
+    function tickResendCooldown() {
+      if (!resend) return
+      if (!otpExists) {
+        resend.disabled = true
+        resend.textContent = 'Kirim ulang'
+        return
+      }
+      if (resendCooldown > 0) {
+        resend.disabled = true
+        resend.textContent = `Kirim ulang (${resendCooldown}d)`
+        resendCooldown--
+        setTimeout(tickResendCooldown, 1000)
+      } else {
+        resend.disabled = false
+        resend.textContent = 'Kirim ulang'
+      }
+    }
+    tickResendCooldown()
   </script>
 </body>
 </html>

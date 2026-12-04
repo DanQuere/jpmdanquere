@@ -1,6 +1,20 @@
 {
   "77de79f4-6757-4449-8703-4765f2ee6a36": [
     {
+      "id": "act_1796376892133_eavov",
+      "action": "Login Berhasil",
+      "ip": "112.215.175.100",
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36",
+      "browser": "Google Chrome (Android)",
+      "device": "Mobile",
+      "os": "Android",
+      "status": "success",
+      "statusLabel": "Sukses",
+      "sessionId": "L0ynkFUiTDfki3WekXylrQK2DpCHoBmS",
+      "details": "",
+      "timestamp": "2026-12-04T09:34:52.133Z"
+    },
+    {
       "id": "act_1796376626186_2822q",
       "action": "Login Berhasil",
       "ip": "112.215.175.100",
@@ -195,20 +209,6 @@
       "sessionId": "RlkbkxneEbBWBs1Y5uI-fOTS35gO1BC5",
       "details": "",
       "timestamp": "2026-10-15T22:30:26.399Z"
-    },
-    {
-      "id": "act_1792100490380_za1e1",
-      "action": "Login Berhasil",
-      "ip": "202.67.45.2",
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
-      "browser": "Google Chrome (Windows 10/11)",
-      "device": "Desktop",
-      "os": "Windows 10/11",
-      "status": "success",
-      "statusLabel": "Sukses",
-      "sessionId": "aYWpmoNT4pKy9E-vGK1I-V-07jQ57X_R",
-      "details": "",
-      "timestamp": "2026-10-15T21:41:30.380Z"
     }
   ],
   "34bee0ff-c7d6-4cad-bb2a-4675557451fd": [

@@ -249,7 +249,9 @@ export const Users = {
   },
 
   findByEmail(email) {
-    return _read().find(u => u.email === email.trim().toLowerCase()) || null
+    if (!email) return null
+    const target = String(email).trim().toLowerCase()
+    return _read().find(u => (u.email || '').trim().toLowerCase() === target) || null
   },
 
   findByUsername(username) {

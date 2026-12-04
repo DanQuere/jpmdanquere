@@ -10,6 +10,7 @@ import {
   verifyResetOtp,
   consumeOtp,
   hasPending,
+  getOtpMeta,
   resendOtp
 } from '../lib/otp-store.js'
 import { createChallenge, verifyClickChallenge, verifyCaptchaProof } from '../lib/captcha.js'
@@ -168,20 +169,45 @@ router.post('/register', requireGuest, async (req, res) => {
 router.get('/verify-otp', requireGuest, (req, res) => {
   const { email, type } = req.query
   if (!email || !['register', 'reset'].includes(type)) return res.redirect('/login')
-  res.render('verify-otp', { title: 'Verifikasi OTP', email, type, error: null, success: null })
+
+  const storeType = type === 'register' ? 'reg' : 'reset'
+  const meta      = getOtpMeta(storeType, String(email).trim().toLowerCase())
+  const flash     = req.session?.otpFlash || null
+  if (req.session?.otpFlash) delete req.session.otpFlash
+
+  let error   = flash?.error || null
+  const success = flash?.success || null
+  if (!meta.exists && !error) {
+    error = 'Sesi OTP tidak ditemukan atau sudah kadaluarsa. Kembali dan ulangi proses dari awal.'
+  }
+
+  res.render('verify-otp', {
+    title: 'Verifikasi OTP',
+    email: String(email).trim(),
+    type,
+    error,
+    success,
+    otpExists: meta.exists,
+    expiresAt: meta.expiresAt,
+    cooldownLeftSec: meta.cooldownLeftSec
+  })
 })
 
 router.post('/verify-otp', requireGuest, async (req, res) => {
   const { email, type, otp } = req.body
-  const renderErr = e => res.render('verify-otp', { title: 'Verifikasi OTP', email, type, error: e, success: null })
-
   if (!email || !otp || !['register', 'reset'].includes(type)) return res.redirect('/login')
 
-  if (type === 'register') {
-    const result = verifyRegisterOtp(email, otp)
-    if (!result.ok) return renderErr(result.error)
+  const cleanEmail = String(email).trim().toLowerCase()
+  const redirectBackWithErr = (msg) => {
+    req.session.otpFlash = { error: msg }
+    return res.redirect(`/verify-otp?email=${encodeURIComponent(cleanEmail)}&type=${encodeURIComponent(type)}`)
+  }
 
-    consumeOtp('reg', email)
+  if (type === 'register') {
+    const result = verifyRegisterOtp(cleanEmail, otp)
+    if (!result.ok) return redirectBackWithErr(result.error)
+
+    consumeOtp('reg', cleanEmail)
     const {
       username,
       email: userEmail,
@@ -248,10 +274,10 @@ router.post('/verify-otp', requireGuest, async (req, res) => {
   }
 
   if (type === 'reset') {
-    const result = verifyResetOtp(email, otp)
-    if (!result.ok) return renderErr(result.error)
+    const result = verifyResetOtp(cleanEmail, otp)
+    if (!result.ok) return redirectBackWithErr(result.error)
 
-    consumeOtp('reset', email)
+    consumeOtp('reset', cleanEmail)
     req.session.resetUserId = result.data.userId
     return res.redirect('/reset-password')
   }
@@ -261,62 +287,77 @@ router.post('/verify-otp', requireGuest, async (req, res) => {
 
 router.post('/resend-otp', requireGuest, async (req, res) => {
   const { email, type } = req.body
-  const renderErr = e => res.render('verify-otp', { title: 'Verifikasi OTP', email, type, error: e, success: null })
-  const renderOk  = s => res.render('verify-otp', { title: 'Verifikasi OTP', email, type, error: null, success: s })
-
   if (!email || !['register', 'reset'].includes(type)) return res.redirect('/login')
 
-  const storeType = type === 'register' ? 'reg' : 'reset'
-  const entry     = resendOtp(storeType, email)
+  const cleanEmail = String(email).trim().toLowerCase()
+  const backUrl    = `/verify-otp?email=${encodeURIComponent(cleanEmail)}&type=${encodeURIComponent(type)}`
+  const storeType  = type === 'register' ? 'reg' : 'reset'
+  const resObj     = resendOtp(storeType, cleanEmail)
 
-  if (!entry) return renderErr('Sesi OTP tidak ditemukan. Kembali dan ulangi proses dari awal.')
+  if (!resObj.ok) {
+    if (resObj.reason === 'cooldown') {
+      req.session.otpFlash = { error: `Mohon tunggu ${resObj.waitSec} detik sebelum mengirim ulang kode OTP.` }
+    } else {
+      req.session.otpFlash = { error: 'Sesi OTP tidak ditemukan. Kembali dan ulangi proses dari awal.' }
+    }
+    return res.redirect(backUrl)
+  }
 
   try {
     if (type === 'register') {
-      await sendRegisterOtp(email, entry.data.username, entry.otp)
+      await sendRegisterOtp(cleanEmail, resObj.data.username, resObj.otp)
     } else {
-      const user = Users.findById(entry.data.userId)
-      await sendResetOtp(email, user?.username || 'Pengguna', entry.otp)
+      const user = Users.findById(resObj.data.userId)
+      await sendResetOtp(cleanEmail, user?.username || 'Pengguna', resObj.otp)
     }
-    renderOk('Kode OTP baru sudah dikirim ke email kamu.')
+    req.session.otpFlash = { success: 'Kode OTP baru sudah dikirim ke email kamu.' }
   } catch (err) {
     console.error('[Mailer] Resend OTP error:', err.message)
-    renderErr('Gagal mengirim ulang email. Coba lagi.')
+    req.session.otpFlash = { error: 'Gagal mengirim ulang email. Coba lagi beberapa saat.' }
   }
+  return res.redirect(backUrl)
 })
 
 // ── Forgot Password ───────────────────────────────────────────────────────────
 
 router.get('/forgot-password', requireGuest, (req, res) => {
-  res.render('forgot-password', { error: null, title: 'Lupa Password' })
+  res.render('forgot-password', { error: null, email: '', title: 'Lupa Password' })
 })
 
 router.post('/forgot-password', requireGuest, async (req, res) => {
   const { email, captcha_proof } = req.body
-  const renderErr = e => res.render('forgot-password', { error: e, title: 'Lupa Password' })
+  const cleanEmail = (email || '').trim().toLowerCase()
+  const renderErr  = e => res.render('forgot-password', { error: e, email: (email || '').trim(), title: 'Lupa Password' })
 
-  if (!email || !email.trim()) return renderErr('Email wajib diisi')
+  if (!cleanEmail) return renderErr('Email wajib diisi')
 
   // Enforce Anti-Bypass Captcha
   const captchaCheck = verifyCaptchaProof(captcha_proof, getClientIp(req))
   if (!captchaCheck.ok) return renderErr(captchaCheck.message)
 
-  const user = Users.findByEmail(email.trim().toLowerCase())
-  // Jangan beri tahu kalau email tidak ditemukan (cegah user enumeration)
+  const user = Users.findByEmail(cleanEmail)
   if (!user) {
-    return res.redirect(`/verify-otp?email=${encodeURIComponent(email.trim())}&type=reset`)
+    return renderErr('Email tersebut tidak terdaftar. Periksa kembali penulisan email akun Anda.')
   }
 
-  const otp = savePendingReset(email.trim().toLowerCase(), user.id)
+  const existingMeta = getOtpMeta('reset', cleanEmail)
+  if (existingMeta.exists && existingMeta.cooldownLeftSec > 0) {
+    req.session.otpFlash = { success: 'Kode OTP sudah dikirim sebelumnya. Silakan cek kotak masuk atau folder spam.' }
+    return res.redirect(`/verify-otp?email=${encodeURIComponent(cleanEmail)}&type=reset`)
+  }
+
+  const otp = savePendingReset(cleanEmail, user.id)
 
   try {
-    await sendResetOtp(email.trim(), user.username, otp)
+    await sendResetOtp(cleanEmail, user.username, otp)
   } catch (err) {
     console.error('[Mailer] Reset OTP error:', err.message)
+    consumeOtp('reset', cleanEmail)
     return renderErr('Gagal mengirim email OTP. Periksa email dan coba lagi.')
   }
 
-  res.redirect(`/verify-otp?email=${encodeURIComponent(email.trim())}&type=reset`)
+  req.session.otpFlash = { success: 'Kode OTP telah dikirim ke email kamu. Cek kotak masuk atau folder spam.' }
+  res.redirect(`/verify-otp?email=${encodeURIComponent(cleanEmail)}&type=reset`)
 })
 
 // ── Reset Password ────────────────────────────────────────────────────────────

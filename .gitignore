@@ -7,3 +7,4 @@ sessions_store/
 .agents/
 .upm/
 .danquere_vps_key
+data/otp_store.json
