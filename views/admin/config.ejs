@@ -75,44 +75,57 @@
       </div>
     </div>
 
-    <!-- Payment Gateway Configuration -->
+    <!-- Payment & WhatsApp Admin Configuration -->
     <div class="admin-section" style="margin-bottom:20px">
       <div class="admin-section-header">
         <div class="admin-section-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-          Payment Gateway (QRIS Otomatis)
+          Pengaturan Pembayaran &amp; WhatsApp Admin
         </div>
         <button class="admin-btn admin-btn-primary" id="save-payment-config-btn" onclick="savePaymentConfig()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          Simpan Gateway
+          Simpan Pembayaran
         </button>
       </div>
       <div class="admin-section-body">
         <div class="config-grid">
           <div>
-            <div class="admin-form-group">
-              <label class="admin-label">Gateway Aktif</label>
-              <select class="admin-input" id="cfg-pay-gateway" onchange="toggleGatewayFields()">
-                <option value="paydisini" <%= (config.payment?.activeGateway || 'paydisini') === 'paydisini' ? 'selected' : '' %>>Paydisini (Rekomendasi)</option>
-                <option value="dqpay" <%= config.payment?.activeGateway === 'dqpay' ? 'selected' : '' %>>DQPay (Legacy)</option>
-              </select>
-              <div class="admin-helper">Pilih sistem payment gateway yang digunakan saat user upgrade plan</div>
+            <div class="toggle-row" style="margin-bottom:16px">
+              <div class="toggle-info">
+                <div class="toggle-title">Pembayaran QRIS Otomatis</div>
+                <div class="toggle-desc">Jika dimatikan, pembayaran QRIS otomatis dinonaktifkan dan pembelian paket diarahkan langsung ke WhatsApp Admin.</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-pay-qris-enabled" <%= config.payment?.qrisEnabled !== false ? 'checked' : '' %> onchange="toggleGatewayFields()" />
+                <span class="toggle-slider"></span>
+              </label>
             </div>
 
             <div class="admin-form-group">
               <label class="admin-label">Nomor WhatsApp Admin / CS</label>
               <input type="text" class="admin-input" id="cfg-pay-wanumber" value="<%= config.payment?.waNumber || '6282389924037' %>" placeholder="6282389924037" />
-              <div class="admin-helper">Nomor tujuan untuk tombol "Beli via WhatsApp" di halaman pricing</div>
+              <div class="admin-helper">Nomor tujuan untuk pembelian plan via WhatsApp, halaman FAQ, dan Syarat &amp; Ketentuan (format 628xxx atau 08xxx)</div>
             </div>
 
-            <div style="padding:12px 14px; border-radius:10px; background:rgba(0,122,255,0.06); border:1px solid rgba(0,122,255,0.2); font-size:12px; color:var(--text-2); margin-top:14px; line-height:1.5">
-              <strong>Webhook / Callback Paydisini:</strong><br>
-              Masukkan URL ini di dashboard Paydisini:<br>
-              <code style="color:var(--blue); font-weight:600">https://danquere.cloud/api/payment/callback</code>
+            <div id="qris-gateway-left-wrap">
+              <div class="admin-form-group">
+                <label class="admin-label">Gateway Aktif (jika QRIS aktif)</label>
+                <select class="admin-input" id="cfg-pay-gateway" onchange="toggleGatewayFields()">
+                  <option value="paydisini" <%= (config.payment?.activeGateway || 'paydisini') === 'paydisini' ? 'selected' : '' %>>Paydisini (Rekomendasi)</option>
+                  <option value="dqpay" <%= config.payment?.activeGateway === 'dqpay' ? 'selected' : '' %>>DQPay (Legacy)</option>
+                </select>
+                <div class="admin-helper">Pilih sistem payment gateway yang digunakan saat QRIS aktif</div>
+              </div>
+
+              <div style="padding:12px 14px; border-radius:10px; background:rgba(0,122,255,0.06); border:1px solid rgba(0,122,255,0.2); font-size:12px; color:var(--text-2); margin-top:14px; line-height:1.5">
+                <strong>Webhook / Callback Paydisini:</strong><br>
+                Masukkan URL ini di dashboard Paydisini:<br>
+                <code style="color:var(--blue); font-weight:600">https://danquere.cloud/api/payment/callback</code>
+              </div>
             </div>
           </div>
 
-          <div>
+          <div id="qris-gateway-config-wrap">
             <!-- Paydisini Config Fields -->
             <div id="panel-paydisini" style="padding:16px; border-radius:12px; background:rgba(0,122,255,0.06); border:1px solid rgba(0,122,255,0.18); margin-bottom:12px">
               <div style="font-weight:700; color:var(--blue); margin-bottom:12px; font-size:13.5px; display:flex; align-items:center; gap:6px">

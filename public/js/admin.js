@@ -926,22 +926,43 @@ function saveAdminPassword() {
 }
 
 function toggleGatewayFields() {
+  const qrisOn = document.getElementById('cfg-pay-qris-enabled')?.checked !== false
   const gw = document.getElementById('cfg-pay-gateway')?.value || 'paydisini'
   const pd = document.getElementById('panel-paydisini')
   const dq = document.getElementById('panel-dqpay')
+  const leftWrap = document.getElementById('qris-gateway-left-wrap')
+  const rightWrap = document.getElementById('qris-gateway-config-wrap')
+
+  if (leftWrap) {
+    leftWrap.style.opacity = qrisOn ? '1' : '0.45'
+    leftWrap.style.pointerEvents = qrisOn ? 'auto' : 'none'
+  }
+  if (rightWrap) {
+    rightWrap.style.opacity = qrisOn ? '1' : '0.45'
+    rightWrap.style.pointerEvents = qrisOn ? 'auto' : 'none'
+  }
   if (pd && dq) {
     pd.style.opacity = gw === 'paydisini' ? '1' : '0.6'
     dq.style.opacity = gw === 'dqpay' ? '1' : '0.6'
   }
 }
 
+document.addEventListener('DOMContentLoaded', () => {
+  if (document.getElementById('cfg-pay-qris-enabled')) toggleGatewayFields()
+})
+
 function savePaymentConfig() {
   const btn = document.getElementById('save-payment-config-btn')
+  const waInput = document.getElementById('cfg-pay-wanumber')?.value?.trim() || ''
+  if (!waInput) {
+    return showToast('Nomor WhatsApp admin wajib diisi', 'warning')
+  }
   if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...' }
 
   const fields = {
+    qrisEnabled: Boolean(document.getElementById('cfg-pay-qris-enabled')?.checked),
     activeGateway: document.getElementById('cfg-pay-gateway')?.value || 'paydisini',
-    waNumber: document.getElementById('cfg-pay-wanumber')?.value?.trim() || '6282389924037',
+    waNumber: waInput,
     paydisini: {
       apiId: document.getElementById('cfg-pd-apiid')?.value?.trim() || '3998',
       apiKey: document.getElementById('cfg-pd-apikey')?.value?.trim() || 'b30dc938b39a8cbca69139d8dde2edca',
@@ -958,12 +979,16 @@ function savePaymentConfig() {
 
   api('PATCH', '/admin/api/config/payment', fields)
     .then(r => {
-      if (!r.ok) return showToast(r.message || 'Gagal menyimpan konfigurasi payment', 'error')
-      showToast('Konfigurasi payment gateway berhasil disimpan')
+      if (!r.ok) return showToast(r.message || 'Gagal menyimpan konfigurasi pembayaran', 'error')
+      const savedWa = r.config?.payment?.waNumber
+      if (savedWa && document.getElementById('cfg-pay-wanumber')) {
+        document.getElementById('cfg-pay-wanumber').value = savedWa
+      }
+      showToast('Konfigurasi pembayaran & WA admin berhasil disimpan')
     })
     .catch(() => showToast('Terjadi kesalahan', 'error'))
     .finally(() => {
-      if (btn) { btn.disabled = false; btn.textContent = 'Simpan Gateway' }
+      if (btn) { btn.disabled = false; btn.textContent = 'Simpan Pembayaran' }
     })
 }
 

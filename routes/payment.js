@@ -89,6 +89,14 @@ router.get('/detail/:id', requireAuth, (req, res) => {
  * Body: { planKey: 'basic' | 'lite' | 'pro' | 'business' | 'premium' }
  */
 router.post('/create', requireAuth, async (req, res) => {
+  const payCfg = Config.getPayment()
+  if (payCfg.qrisEnabled === false) {
+    return res.json({
+      ok: false,
+      msg: 'Pembayaran QRIS otomatis sedang dinonaktifkan. Silakan lakukan pemesanan melalui WhatsApp Admin.'
+    })
+  }
+
   const { planKey } = req.body
   const validPlans = ['basic', 'lite', 'pro', 'business', 'premium']
   if (!validPlans.includes(planKey))

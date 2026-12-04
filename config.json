@@ -1,6 +1,7 @@
 {
   "payment": {
     "activeGateway": "paydisini",
+    "qrisEnabled": false,
     "waNumber": "6282389924037",
     "paydisini": {
       "apiId": "3998",

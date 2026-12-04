@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { Users } from '../database.js'
+import { Users, Config } from '../database.js'
 import { getStatus } from '../bot/manager.js'
 import authRouter from './auth.js'
 import dashboardRouter from './dashboard.js'
@@ -8,6 +8,29 @@ import adminRouter from './admin.js'
 import paymentRouter from './payment.js'
 
 const router = Router()
+
+function normalizeWaNumber(raw) {
+  let digits = String(raw || '').replace(/\D/g, '')
+  if (digits.startsWith('0')) digits = '62' + digits.slice(1)
+  return digits || '6282389924037'
+}
+
+function formatWaDisplay(digits) {
+  if (digits.startsWith('62') && digits.length >= 11) {
+    return `+62 ${digits.slice(2, 5)}-${digits.slice(5, 9)}-${digits.slice(9)}`
+  }
+  return '+' + digits
+}
+
+// Expose pengaturan payment & WA admin terbaru ke seluruh view EJS
+router.use((req, res, next) => {
+  const payCfg = Config.getPayment()
+  const waNum = normalizeWaNumber(payCfg.waNumber)
+  res.locals.adminWaNumber = waNum
+  res.locals.adminWaDisplay = formatWaDisplay(waNum)
+  res.locals.qrisEnabled = payCfg.qrisEnabled !== false
+  next()
+})
 
 // ── Public pages ──────────────────────────────────────────────────────────────
 router.get('/', (req, res) => {

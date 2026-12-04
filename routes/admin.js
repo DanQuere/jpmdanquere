@@ -651,10 +651,18 @@ router.patch('/api/config/plans/:planKey', (req, res) => {
 
 /** PATCH payment gateway config */
 router.patch('/api/config/payment', (req, res) => {
-  const { activeGateway, waNumber, paydisini, dqpay } = req.body
+  const { activeGateway, waNumber, qrisEnabled, paydisini, dqpay } = req.body
   const fields = {}
   if (activeGateway !== undefined) fields.activeGateway = activeGateway
-  if (waNumber !== undefined)      fields.waNumber = waNumber
+  if (qrisEnabled !== undefined)   fields.qrisEnabled = Boolean(qrisEnabled)
+  if (waNumber !== undefined) {
+    let cleanWa = String(waNumber).replace(/\D/g, '')
+    if (cleanWa.startsWith('0')) cleanWa = '62' + cleanWa.slice(1)
+    if (!cleanWa || cleanWa.length < 9) {
+      return res.json({ ok: false, message: 'Nomor WhatsApp admin tidak valid (contoh: 6282389924037 atau 082389924037)' })
+    }
+    fields.waNumber = cleanWa
+  }
   if (paydisini !== undefined)     fields.paydisini = paydisini
   if (dqpay !== undefined)         fields.dqpay = dqpay
 
