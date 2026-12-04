@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/dashboard.css?v=1.0.2" />
+</head>
+<body class="app-body">
+
+  <%- include('partials/navbar', { user, page }) %>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title">Grup &amp; Broadcast</div>
+          <div class="topbar-sub">List grup dan kirim pesan massal</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="/history" class="btn btn-ghost btn-sm topbar-btn-mobile-hide" style="text-decoration:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Riwayat
+        </a>
+        <% if (botStatus === 'connected') { %>
+          <span class="badge badge-connected"><span class="dot dot-green"></span> <span class="topbar-btn-mobile-hide">Bot</span> Aktif</span>
+          <button id="btn-refresh-groups" class="btn btn-ghost btn-sm topbar-btn-mobile-hide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh
+          </button>
+          <button id="btn-refresh-groups-icon" class="btn btn-ghost btn-sm btn-icon topbar-btn-mobile-icon" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+        <% } else { %>
+          <span class="badge badge-disconnected"><span class="dot dot-gray"></span> Tidak Aktif</span>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="page-content fade-in" style="max-width:1200px">
+
+      <% if (botStatus !== 'connected') { %>
+        <div class="bot-warning-banner">
+          <div class="bot-warning-banner-body">
+            <div class="bot-warning-banner-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <div class="bot-warning-banner-content">
+              <div class="bot-warning-banner-title">Bot Belum Terhubung</div>
+              <div class="bot-warning-banner-desc">Hubungkan bot WhatsApp terlebih dahulu untuk menggunakan fitur ini.</div>
+            </div>
+          </div>
+          <a href="/connect" class="btn btn-sm btn-primary bot-warning-banner-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            Hubungkan Bot
+          </a>
+        </div>
+      <% } %>
+
+      <div class="<%= botStatus !== 'connected' ? 'bot-disconnected-locked' : '' %>">
+        <!-- ── Stats ── -->
+        <div class="stats-grid g-stats-grid" id="grp-stats">
+          <div class="stat-card">
+            <div class="stat-label">Total Grup</div>
+            <div class="stat-value stat-value-blue" id="stat-total">—</div>
+            <div class="stat-sub">Grup yang diikuti</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Grup Terbuka</div>
+            <div class="stat-value stat-value-green" id="stat-open">—</div>
+            <div class="stat-sub">Semua anggota bisa kirim</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Grup Tertutup</div>
+            <div class="stat-value" style="color:var(--red)" id="stat-closed">—</div>
+            <div class="stat-sub">Hanya admin bisa kirim</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Member</div>
+            <div class="stat-value stat-value-purple" id="stat-members">—</div>
+            <div class="stat-sub">Gabungan semua grup</div>
+          </div>
+        </div>
+
+        <!-- ── Broadcast Panel ── -->
+        <div class="section-card broadcast-card" id="broadcast-panel">
+          <div class="section-card-header" style="cursor:pointer" id="broadcast-toggle">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="section-card-title">&#9780; Broadcast Pesan</div>
+              <span id="selected-badge" class="badge" style="background:var(--blue-dim);color:var(--blue);display:none">0 grup dipilih</span>
+            </div>
+            <span id="broadcast-chevron" style="color:var(--text-3);font-size:18px;transition:transform .2s">&#9660;</span>
+          </div>
+
+          <div id="broadcast-body">
+            <!-- Form -->
+            <div id="broadcast-form" class="section-card-body" style="display:flex;flex-direction:column;gap:14px">
+
+              <!-- Media type selector -->
+              <div>
+                <div class="form-label">Tipe Pesan</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap" id="bc-type-tabs">
+                  <button class="btn btn-sm bc-type-btn active" data-type="text">Teks</button>
+                  <button class="btn btn-sm bc-type-btn" data-type="image">Foto</button>
+                  <button class="btn btn-sm bc-type-btn" data-type="video">Video</button>
+                  <button class="btn btn-sm bc-type-btn" data-type="audio">Audio</button>
+                  <button class="btn btn-sm bc-type-btn" data-type="voice">Voice Note</button>
+                  <button class="btn btn-sm bc-type-btn" data-type="document">Dokumen</button>
+                </div>
+              </div>
+
+              <!-- Media upload section (hidden for text) -->
+              <div id="bc-media-section" style="display:none;flex-direction:column;gap:10px">
+                <div class="form-label">Upload Media <span style="color:var(--text-3);font-weight:400">(file → upload ke CDN, lalu dikirim via URL)</span></div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                  <label class="btn btn-ghost btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+                    Pilih File
+                    <input id="bc-file-input" type="file" style="display:none" />
+                  </label>
+                  <div id="bc-upload-status" style="font-size:13px;color:var(--text-3)">Belum ada file dipilih</div>
+                </div>
+                <div id="bc-url-row" style="display:flex;gap:8px;align-items:center">
+                  <input id="bc-media-url" class="form-input" type="url"
+                    placeholder="Atau tempel URL media langsung…"
+                    style="font-size:13px;flex:1" />
+                </div>
+                <div id="bc-media-preview" style="display:none"></div>
+              </div>
+
+              <!-- Template loader -->
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <select id="tpl-select" class="form-input" style="font-size:13px;flex:1;min-width:160px;padding:7px 10px">
+                  <option value="">— Pilih Template —</option>
+                </select>
+                <button id="btn-load-tpl" class="btn btn-ghost btn-sm">Load</button>
+                <button id="btn-save-tpl" class="btn btn-ghost btn-sm">Simpan</button>
+              </div>
+
+              <!-- Caption / message textarea -->
+              <div>
+                <div class="form-label" id="bc-msg-label">Pesan</div>
+                <textarea id="broadcast-msg" class="form-input" rows="5"
+                  placeholder="Ketik pesan broadcast di sini... (mendukung pesan panjang &amp; multi-paragraf)"
+                  style="resize:vertical;min-height:110px;font-size:14px;line-height:1.7;white-space:pre-wrap"></textarea>
+                <div style="font-size:12px;color:var(--text-3);margin-top:4px">
+                  Tip: Enter = baris baru, pesan panjang multi-paragraf didukung penuh
+                </div>
+              </div>
+
+              <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+                <div style="flex:1;min-width:160px">
+                  <div class="form-label">Delay antar grup</div>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <input id="broadcast-delay" type="number" class="form-input" min="1" max="30" value="3"
+                      style="width:80px;text-align:center" />
+                    <span style="font-size:13px;color:var(--text-3)">detik</span>
+                  </div>
+                </div>
+                <div style="flex:1;min-width:180px">
+                  <div class="form-label">Target grup</div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-1);padding:5px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);user-select:none">
+                      <input type="checkbox" id="chk-select-all" style="width:15px;height:15px;cursor:pointer;accent-color:var(--blue)" />
+                      <span id="chk-select-all-lbl">Pilih Semua</span>
+                    </label>
+                    <button id="btn-select-open" class="btn btn-ghost btn-sm">Hanya Terbuka</button>
+                    <button id="btn-select-admin" class="btn btn-ghost btn-sm">Hanya Bot Admin</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <button id="btn-broadcast" class="btn btn-primary" style="min-width:160px">
+                  &#9658; Mulai Broadcast
+                </button>
+                <div id="bc-sel-info" style="font-size:13px;color:var(--text-3)">Pilih grup dari daftar di bawah</div>
+              </div>
+            </div>
+
+            <!-- Progress -->
+            <div id="broadcast-progress" class="section-card-body" style="display:none">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <div style="font-size:14px;font-weight:600" id="bc-prog-title">Mengirim…</div>
+                <div style="font-size:13px;color:var(--text-3)">
+                  <span style="color:var(--green)" id="bc-sent">0</span> terkirim ·
+                  <span style="color:var(--red)" id="bc-failed">0</span> gagal
+                </div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="bc-bar" style="width:0%"></div>
+              </div>
+              <div style="font-size:12px;color:var(--text-3);margin-top:6px" id="bc-prog-sub">Memulai…</div>
+              <div id="bc-log" class="broadcast-log"></div>
+              <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
+                <button id="btn-bc-pause" class="btn btn-ghost btn-sm" style="color:var(--yellow, #ff9f0a);border:1px solid rgba(255,159,10,.3);background:rgba(255,159,10,.08)">
+                  Jeda
+                </button>
+                <button id="btn-bc-stop" class="btn btn-danger btn-sm">
+                  Hentikan
+                </button>
+                <button id="btn-bc-done" class="btn btn-ghost btn-sm" style="display:none">
+                  Selesai — Tutup Progress
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Auto Broadcast Panel ── -->
+        <div class="section-card mt-16" id="autobc-panel">
+          <div class="section-card-header" style="cursor:pointer" id="autobc-hdr">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="section-card-title">Auto Broadcast Loop</div>
+              <span id="autobc-badge" style="display:none;font-size:11px;font-weight:700;padding:2px 10px;border-radius:100px;background:rgba(52,199,89,.15);color:var(--green);letter-spacing:.04em">● AKTIF</span>
+            </div>
+            <span id="autobc-chevron" style="color:var(--text-3);font-size:18px;transition:transform .2s">&#9660;</span>
+          </div>
+
+          <div id="autobc-body" class="section-card-body" style="display:none">
+
+            <!-- Config (visible when OFF) -->
+            <div id="autobc-cfg" style="display:flex;flex-direction:column;gap:14px">
+              <div>
+                <div class="form-label">Pesan</div>
+                <textarea id="autobc-msg" class="form-input" rows="4"
+                  placeholder="Ketik pesan yang akan dikirim berulang ke semua target…"
+                  style="resize:vertical;min-height:90px;font-size:14px;line-height:1.7;white-space:pre-wrap"></textarea>
+              </div>
+
+              <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+                <div>
+                  <div class="form-label">Delay Min</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <input id="autobc-dmin" type="number" class="form-input" min="1" max="300" value="10" style="width:72px;text-align:center" />
+                    <span style="font-size:12px;color:var(--text-3)">detik</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="form-label">Delay Max</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <input id="autobc-dmax" type="number" class="form-input" min="1" max="300" value="20" style="width:72px;text-align:center" />
+                    <span style="font-size:12px;color:var(--text-3)">detik</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="form-label">Jeda Antar Siklus</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <input id="autobc-cdelay" type="number" class="form-input" min="0" max="3600" value="0" style="width:84px;text-align:center" />
+                    <span style="font-size:12px;color:var(--text-3)">detik (0 = langsung ulang)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="form-label">Target Grup</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn btn-sm autobc-target-btn active" id="autobc-t-all" onclick="setAutoBCTarget('all')">Semua Grup</button>
+                  <button class="btn btn-sm autobc-target-btn" id="autobc-t-sel" onclick="setAutoBCTarget('selected')">Yang Dipilih (<span id="autobc-sel-count">0</span>)</button>
+                </div>
+                <div style="font-size:12px;color:var(--text-3);margin-top:6px" id="autobc-target-info">Akan kirim ke semua grup yang diikuti bot</div>
+              </div>
+
+              <div>
+                <button id="btn-autobc-start" class="btn btn-primary" style="min-width:200px;background:linear-gradient(135deg,#30d158,#34c759);border:none">
+                  ▶ Mulai Auto Broadcast
+                </button>
+                <div style="font-size:11px;color:var(--text-3);margin-top:6px">Berjalan terus tanpa batas hingga dihentikan manual. Gunakan delay cukup agar tidak diblokir WA.</div>
+              </div>
+            </div>
+
+            <!-- Running state (visible when ON) -->
+            <div id="autobc-run" style="display:none;flex-direction:column;gap:14px">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="autobc-live-dot" id="abc-live-dot"></span>
+                  <span style="font-weight:700;font-size:14px;letter-spacing:-.01em" id="abc-run-label">Auto BC Sedang Berjalan</span>
+                </div>
+                <div style="display:flex;gap:8px">
+                  <button id="btn-autobc-pause" class="btn btn-sm" style="background:rgba(255,159,10,.12);color:#ff9f0a;border:1px solid rgba(255,159,10,.3);font-weight:700">
+                    Jeda
+                  </button>
+                  <button id="btn-autobc-stop" class="btn btn-sm" style="background:rgba(255,59,48,.12);color:#ff3b30;border:1px solid rgba(255,59,48,.3);font-weight:700">
+                    ■ Stop Auto BC
+                  </button>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+                <div class="dd-stat"><div class="dd-stat-val" id="abc-cycle">1</div><div class="dd-stat-lbl">Siklus</div></div>
+                <div class="dd-stat"><div class="dd-stat-val" id="abc-progress">0/0</div><div class="dd-stat-lbl">Target</div></div>
+                <div class="dd-stat"><div class="dd-stat-val" style="color:var(--green)" id="abc-sent">0</div><div class="dd-stat-lbl">Terkirim</div></div>
+                <div class="dd-stat"><div class="dd-stat-val" style="color:var(--red)" id="abc-failed">0</div><div class="dd-stat-lbl">Gagal</div></div>
+              </div>
+
+              <div class="progress-track"><div class="progress-fill" id="abc-bar" style="width:0%"></div></div>
+              <div id="abc-sub" style="font-size:12px;color:var(--text-3)">Memulai…</div>
+              <div id="abc-log" class="broadcast-log" style="max-height:140px"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── Jadwal Broadcast ── -->
+        <div class="section-card mt-16" id="schedule-panel">
+          <div class="section-card-header" style="cursor:pointer" id="schedule-hdr">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="section-card-title">Jadwal Broadcast</div>
+              <span id="schedule-count-badge" style="display:none;font-size:11px;font-weight:700;padding:2px 10px;border-radius:100px;background:rgba(0,122,255,.15);color:var(--blue)">0 terjadwal</span>
+            </div>
+            <span id="schedule-chevron" style="color:var(--text-3);font-size:18px;transition:transform .2s;transform:rotate(-90deg)">&#9660;</span>
+          </div>
+          <div id="schedule-body" class="section-card-body" style="display:none;flex-direction:column;gap:14px">
+            <div>
+              <div class="form-label">Pesan</div>
+              <textarea id="sch-msg" class="form-input" rows="3" placeholder="Ketik pesan yang akan dikirim terjadwal…" style="resize:vertical;min-height:80px;font-size:14px;line-height:1.7;white-space:pre-wrap"></textarea>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+              <div style="flex:1;min-width:200px">
+                <div class="form-label">Waktu Kirim</div>
+                <input id="sch-time" type="datetime-local" class="form-input" style="font-size:13px" />
+              </div>
+              <div>
+                <div class="form-label">Delay antar grup</div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <input id="sch-delay" type="number" class="form-input" min="1" max="30" value="3" style="width:72px;text-align:center" />
+                  <span style="font-size:12px;color:var(--text-3)">detik</span>
+                </div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--text-3)">Target: Grup yang sudah dipilih di daftar bawah (<span id="sch-sel-count">0</span> dipilih)</div>
+            <button id="btn-schedule-add" class="btn btn-primary" style="align-self:flex-start;min-width:180px">Tambah ke Jadwal</button>
+
+            <!-- Scheduled list -->
+            <div id="sch-list-wrap" style="display:none">
+              <div class="form-label" style="margin-top:8px">Jadwal Tersimpan</div>
+              <div id="sch-list" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Group List ── -->
+        <div class="section-card mt-16">
+          <div class="section-card-header">
+            <div class="section-card-title">Daftar Grup</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="search-wrap">
+                <input id="grp-search" class="form-input" placeholder="Cari nama grup…"
+                  style="padding:8px 12px;font-size:13px;width:200px" />
+              </div>
+              <div class="filter-tabs" id="grp-filter">
+                <button class="filter-tab active" data-filter="all">Semua</button>
+                <button class="filter-tab" data-filter="open">Terbuka</button>
+                <button class="filter-tab" data-filter="closed">Tertutup</button>
+                <button class="filter-tab" data-filter="admin">Bot Admin</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card-body" style="padding-bottom:8px">
+            <!-- Loading state -->
+            <div id="grp-loading" style="text-align:center;padding:40px;color:var(--text-3)">
+              <div class="spinner" style="margin:0 auto 12px"></div>
+              Mengambil data grup…
+            </div>
+            <!-- Empty state -->
+            <div id="grp-empty" style="display:none;text-align:center;padding:40px;color:var(--text-3)">
+              Tidak ada grup ditemukan
+            </div>
+            <!-- Grid -->
+            <div id="grp-grid" class="group-grid" style="display:none"></div>
+          </div>
+        </div>
+
+        <!-- ── Broadcast History ── -->
+        <div class="section-card mt-16">
+          <div class="section-card-header" style="cursor:pointer" id="grp-history-toggle">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="section-card-title">Riwayat Broadcast Terakhir</div>
+              <a href="/history" class="badge" style="background:var(--blue-dim);color:var(--blue);text-decoration:none;font-size:11px" onclick="event.stopPropagation()">Lihat Semua ↗</a>
+            </div>
+            <span id="grp-history-chevron" style="color:var(--text-3);font-size:18px;transition:transform .2s">&#9660;</span>
+          </div>
+          <div id="grp-history-body" class="section-card-body">
+            <div id="grp-history-loading" style="text-align:center;padding:20px;color:var(--text-3)">Memuat riwayat…</div>
+            <div id="grp-history-list" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── Detail Drawer ── -->
+  <div id="detail-overlay" class="detail-overlay" style="display:none" onclick="closeDetail(event)">
+    <div class="detail-drawer" id="detail-drawer">
+      <div class="detail-drawer-header">
+        <div>
+          <div class="detail-drawer-title" id="dd-name">—</div>
+          <div style="font-size:12px;color:var(--text-3);font-family:monospace;margin-top:3px" id="dd-jid">—</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeDetailPanel()">&#10005;</button>
+      </div>
+      <div class="detail-drawer-body" id="dd-body">
+        <div style="text-align:center;padding:40px;color:var(--text-3)">
+          <div class="spinner" style="margin:0 auto 12px"></div>
+          Memuat detail…
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/groups.js"></script>
+</body>
+</html>

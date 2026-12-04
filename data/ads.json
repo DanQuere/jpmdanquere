@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ad-1",
+    "image": "https://g.top4top.io/p_3864os70y0.jpg",
+    "title": "Ikuti Saluran Resmi DanQuere di WhatsApp",
+    "description": "Dapatkan informasi terbaru, pembaruan fitur, dan promo eksklusif langsung di WhatsApp.",
+    "link": "https://whatsapp.com/channel/0029VbDr1TE1SWssPF1uHx40",
+    "buttonText": "Gabung Saluran",
+    "badge": "Resmi",
+    "active": true,
+    "createdAt": "2026-08-02T06:08:26.006Z"
+  },
+  {
+    "id": "ad-2",
+    "image": "https://d.top4top.io/p_38644pfhu0.jpg",
+    "title": "Platform Digital Marketing Terpercaya",
+    "description": "Solusi Digital Marketing Profesional untuk Bisnis Anda. Kami menyediakan layanan manajemen pemasaran digital yang aman.",
+    "link": "https://smm.danquere.cloud",
+    "buttonText": "Kunjungi SMM",
+    "badge": "Sponsored",
+    "active": true,
+    "createdAt": "2026-08-02T06:08:26.006Z"
+  },
+  {
+    "id": "ad-3",
+    "image": "https://files.catbox.moe/27qe9l.jpeg",
+    "title": "Verifikasi Akun Jadi Lebih Mudah",
+    "description": "Nikmati layanan nomor virtual dengan performa cepat, banyak pilihan platform, dan sistem realtime yang siap menemani kebutuhan harianmu.",
+    "link": "https://otp.vtech.biz.id",
+    "buttonText": "Beli Nomor Virtual",
+    "badge": "Rekomendasi",
+    "active": true,
+    "createdAt": "2026-08-02T06:08:26.006Z"
+  }
+]

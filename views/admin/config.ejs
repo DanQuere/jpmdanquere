@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — DANQUERE Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script>(function(){document.documentElement.setAttribute('data-theme','dark')})()</script>
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-sidebar', { page }) %>
+
+<div class="admin-main">
+  <%- include('../partials/admin-topbar', { title: 'Konfigurasi Aplikasi', subtitle: 'Pengaturan global dan konfigurasi plan' }) %>
+
+  <div class="admin-content">
+
+    <!-- App Settings -->
+    <div class="admin-section" style="margin-bottom:20px">
+      <div class="admin-section-header">
+        <div class="admin-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          Pengaturan Aplikasi
+        </div>
+        <button class="admin-btn admin-btn-primary" id="save-app-config-btn" onclick="saveAppConfig()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Simpan Konfigurasi
+        </button>
+      </div>
+      <div class="admin-section-body">
+        <div class="config-grid">
+          <div>
+            <div class="admin-form-group">
+              <label class="admin-label">Nama Aplikasi</label>
+              <input type="text" class="admin-input" id="cfg-site-name" value="<%= config.app?.siteName || 'DANQUERE' %>" placeholder="Nama aplikasi" />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Tagline</label>
+              <input type="text" class="admin-input" id="cfg-site-tagline" value="<%= config.app?.siteTagline || '' %>" placeholder="Tagline aplikasi" />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Maks Upload File (MB)</label>
+              <input type="number" class="admin-input" id="cfg-max-upload" value="<%= config.app?.maxFileUploadMB || 50 %>" min="1" max="200" />
+              <div class="admin-helper">Batas ukuran file media yang bisa diupload user</div>
+            </div>
+          </div>
+          <div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-title">Registrasi Terbuka</div>
+                <div class="toggle-desc">Izinkan pengguna baru mendaftar. Jika dimatikan, halaman register akan menampilkan pesan "pendaftaran ditutup".</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-reg-open" <%= config.app?.registrationOpen !== false ? 'checked' : '' %> />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-title">Mode Maintenance</div>
+                <div class="toggle-desc">Semua login user diblokir. Hanya admin yang bisa login. Tampilkan pesan maintenance ke user.</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-maintenance" <%= config.app?.maintenanceMode ? 'checked' : '' %> />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Gateway Configuration -->
+    <div class="admin-section" style="margin-bottom:20px">
+      <div class="admin-section-header">
+        <div class="admin-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Payment Gateway (QRIS Otomatis)
+        </div>
+        <button class="admin-btn admin-btn-primary" id="save-payment-config-btn" onclick="savePaymentConfig()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Simpan Gateway
+        </button>
+      </div>
+      <div class="admin-section-body">
+        <div class="config-grid">
+          <div>
+            <div class="admin-form-group">
+              <label class="admin-label">Gateway Aktif</label>
+              <select class="admin-input" id="cfg-pay-gateway" onchange="toggleGatewayFields()">
+                <option value="paydisini" <%= (config.payment?.activeGateway || 'paydisini') === 'paydisini' ? 'selected' : '' %>>Paydisini (Rekomendasi)</option>
+                <option value="dqpay" <%= config.payment?.activeGateway === 'dqpay' ? 'selected' : '' %>>DQPay (Legacy)</option>
+              </select>
+              <div class="admin-helper">Pilih sistem payment gateway yang digunakan saat user upgrade plan</div>
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-label">Nomor WhatsApp Admin / CS</label>
+              <input type="text" class="admin-input" id="cfg-pay-wanumber" value="<%= config.payment?.waNumber || '6282389924037' %>" placeholder="6282389924037" />
+              <div class="admin-helper">Nomor tujuan untuk tombol "Beli via WhatsApp" di halaman pricing</div>
+            </div>
+
+            <div style="padding:12px 14px; border-radius:10px; background:rgba(0,122,255,0.06); border:1px solid rgba(0,122,255,0.2); font-size:12px; color:var(--text-2); margin-top:14px; line-height:1.5">
+              <strong>Webhook / Callback Paydisini:</strong><br>
+              Masukkan URL ini di dashboard Paydisini:<br>
+              <code style="color:var(--blue); font-weight:600">https://danquere.cloud/api/payment/callback</code>
+            </div>
+          </div>
+
+          <div>
+            <!-- Paydisini Config Fields -->
+            <div id="panel-paydisini" style="padding:16px; border-radius:12px; background:rgba(0,122,255,0.06); border:1px solid rgba(0,122,255,0.18); margin-bottom:12px">
+              <div style="font-weight:700; color:var(--blue); margin-bottom:12px; font-size:13.5px; display:flex; align-items:center; gap:6px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Pengaturan Paydisini
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-label">API ID / Merchant ID</label>
+                <input type="text" class="admin-input" id="cfg-pd-apiid" value="<%= config.payment?.paydisini?.apiId || '3998' %>" placeholder="3998" />
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-label">API Key Paydisini</label>
+                <input type="text" class="admin-input" id="cfg-pd-apikey" value="<%= config.payment?.paydisini?.apiKey || 'b30dc938b39a8cbca69139d8dde2edca' %>" placeholder="API Key" />
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+                <div class="admin-form-group">
+                  <label class="admin-label">Service Code</label>
+                  <input type="text" class="admin-input" id="cfg-pd-service" value="<%= config.payment?.paydisini?.service || '11' %>" placeholder="11 (QRIS)" />
+                </div>
+                <div class="admin-form-group">
+                  <label class="admin-label">Biaya Ditanggung</label>
+                  <select class="admin-input" id="cfg-pd-typefee">
+                    <option value="1" <%= (config.payment?.paydisini?.typeFee || 1) == 1 ? 'selected' : '' %>>1 - Pembeli</option>
+                    <option value="2" <%= (config.payment?.paydisini?.typeFee || 1) == 2 ? 'selected' : '' %>>2 - Merchant</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- DQPay Config Fields -->
+            <div id="panel-dqpay" style="padding:16px; border-radius:12px; background:rgba(255,255,255,0.03); border:1px solid var(--border); margin-bottom:12px">
+              <div style="font-weight:700; color:var(--text-1); margin-bottom:12px; font-size:13.5px">
+                Pengaturan DQPay (Legacy)
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-label">API URL</label>
+                <input type="text" class="admin-input" id="cfg-dq-apiurl" value="<%= config.payment?.dqpay?.apiUrl || config.payment?.apiUrl || 'https://dqpay.danquere.cloud' %>" />
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-label">API Key</label>
+                <input type="text" class="admin-input" id="cfg-dq-apikey" value="<%= config.payment?.dqpay?.apiKey || config.payment?.apiKey || '' %>" />
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-label">Secret Key</label>
+                <input type="text" class="admin-input" id="cfg-dq-secret" value="<%= config.payment?.dqpay?.secretKey || config.payment?.secretKey || '' %>" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plan Configuration -->
+    <div class="admin-section" style="margin-bottom:20px">
+      <div class="admin-section-header">
+        <div class="admin-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Konfigurasi Plan
+        </div>
+      </div>
+      <div class="admin-section-body">
+        <div class="plan-editor-grid">
+          <% [['free','Free','var(--text-3)'],['basic','Basic','var(--blue)'],['lite','Lite','#06b6d4'],['pro','Pro','#AF52DE'],['business','Business','#f59e0b'],['premium','Premium','#10b981']].forEach(([key, label, color]) => { %>
+          <% const plan = config.plans?.[key] || {} %>
+          <div class="plan-card">
+            <div class="plan-card-header">
+              <div class="plan-card-name" style="color:<%= color %>"><%= label %></div>
+              <span class="plan-badge <%= key %>"><%= key.toUpperCase() %></span>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Nama Display</label>
+              <input type="text" class="admin-input" id="plan-<%= key %>-name" value="<%= plan.name || label %>" />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Harga (Rp/bulan)</label>
+              <input type="number" class="admin-input" id="plan-<%= key %>-price" value="<%= plan.price || 0 %>" min="0" />
+              <div class="admin-helper">0 = Gratis</div>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Maks Bot</label>
+              <input type="number" class="admin-input" id="plan-<%= key %>-maxbots" value="<%= plan.maxBots || 1 %>" min="1" />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Maks Pesan/Hari</label>
+              <input type="number" class="admin-input" id="plan-<%= key %>-maxmsgs" value="<%= plan.maxMsgsPerDay || 1000 %>" min="-1" />
+              <div class="admin-helper">-1 = Unlimited</div>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Fitur (pisah koma)</label>
+              <textarea class="admin-textarea" id="plan-<%= key %>-features" style="min-height:60px; font-size:12px"><%= (plan.features || []).join(', ') %></textarea>
+              <div class="admin-helper">Contoh: broadcast_group, media, schedule</div>
+            </div>
+            <button class="admin-btn admin-btn-primary" style="width:100%" id="save-plan-<%= key %>-btn" onclick="savePlanConfig('<%= key %>')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+              Simpan
+            </button>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Registered Admin Users -->
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Daftar Akun Administrator (<%= (typeof adminUsers !== 'undefined' ? adminUsers.length : 0) + 1 %>)
+        </div>
+        <a href="/admin/users" class="admin-btn admin-btn-ghost admin-btn-sm">Kelola di Manajemen User</a>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Admin</th>
+              <th>Role</th>
+              <th>Tipe Akun</th>
+              <th>Plan</th>
+              <th>Bergabung</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Master Admin from Config -->
+            <tr>
+              <td>
+                <div class="table-user-cell">
+                  <div class="table-avatar" style="background:linear-gradient(135deg,#FF3B30,#FF6B35)">
+                    <%= (config.admin?.username || 'A').charAt(0).toUpperCase() %>
+                  </div>
+                  <div class="table-user-info">
+                    <div class="table-user-name" style="display:flex;align-items:center;gap:6px">
+                      <%= config.admin?.username %>
+                    </div>
+                    <div class="table-user-email"><%= config.admin?.email %></div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="role-badge admin">Master Admin</span></td>
+              <td><span class="status-badge connected" style="font-size:11px">Config File</span></td>
+              <td><span class="plan-badge pro">SUPER ADMIN</span></td>
+              <td style="font-size:12px;color:var(--text-3)">System Master</td>
+            </tr>
+
+            <!-- Registered Admin Users from DB -->
+            <% (typeof adminUsers !== 'undefined' ? adminUsers : []).forEach(u => { %>
+            <tr>
+              <td>
+                <div class="table-user-cell">
+                  <div class="table-avatar" style="background:linear-gradient(135deg,<%= ['#007AFF','#5E5CE6','#34C759','#FF9500','#FF3B30'][u.username.charCodeAt(0)%5] %>,<%= ['#5E5CE6','#AF52DE','#007AFF','#FF6B35','#FF9F0A'][u.email.charCodeAt(0)%5] %>)">
+                    <%= u.username.charAt(0).toUpperCase() %>
+                  </div>
+                  <div class="table-user-info">
+                    <div class="table-user-name" style="display:flex;align-items:center;gap:6px">
+                      <%= u.username %>
+                    </div>
+                    <div class="table-user-email"><%= u.email %></div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="role-badge admin">Admin</span></td>
+              <td><span class="status-badge connected" style="font-size:11px">User DB</span></td>
+              <td><span class="plan-badge <%= u.plan || 'free' %>"><%= (u.plan || 'free').toUpperCase() %></span></td>
+              <td style="font-size:12px;color:var(--text-3)"><%= new Date(u.created_at).toLocaleDateString('id-ID') %></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Admin Account Security -->
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Keamanan Akun Master Admin (config.json)
+        </div>
+      </div>
+      <div class="admin-section-body">
+        <div style="max-width:480px">
+          <div style="padding:12px 14px; border-radius:10px; background:rgba(255,149,0,0.08); border:1px solid rgba(255,149,0,0.2); font-size:12.5px; color:var(--text-2); margin-bottom:18px; line-height:1.6">
+            Kredensial Master Admin (<strong><%= config.admin?.username %></strong>) disimpan di <code>config.json</code>.
+          </div>
+
+          <div class="admin-form-group">
+            <label class="admin-label">Username Admin</label>
+            <input type="text" class="admin-input" value="<%= config.admin?.username %>" readonly style="opacity:0.6; cursor:not-allowed" />
+            <div class="admin-helper">Username tidak dapat diubah dari sini</div>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Email Admin</label>
+            <input type="text" class="admin-input" value="<%= config.admin?.email %>" readonly style="opacity:0.6; cursor:not-allowed" />
+          </div>
+
+          <div style="margin:20px 0; border-top:1px solid var(--border)"></div>
+
+          <div class="admin-form-group">
+            <label class="admin-label">Password Saat Ini</label>
+            <input type="password" class="admin-input" id="admin-pw-current" placeholder="Password saat ini" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Password Baru</label>
+            <input type="password" class="admin-input" id="admin-pw-new" placeholder="Min. 8 karakter" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Konfirmasi Password Baru</label>
+            <input type="password" class="admin-input" id="admin-pw-confirm" placeholder="Ulangi password baru" />
+          </div>
+          <button class="admin-btn admin-btn-warning" id="save-admin-pw-btn" onclick="saveAdminPassword()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Ganti Password Admin
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="admin-toast-container"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

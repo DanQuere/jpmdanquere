@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — DANQUERE Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script>(function(){document.documentElement.setAttribute('data-theme','dark')})()</script>
+  <style>
+    .banner-mgmt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .banner-mgmt-card {
+      background: var(--card, #141416);
+      border: 1px solid var(--border, rgba(255,255,255,0.08));
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .banner-mgmt-card:hover {
+      border-color: rgba(0, 122, 255, 0.4);
+      transform: translateY(-2px);
+    }
+    .banner-preview-box {
+      width: 100%;
+      height: 160px;
+      position: relative;
+      background: #000;
+      overflow: hidden;
+    }
+    .banner-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .banner-pill-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.15);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .banner-state-indicator {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .banner-state-indicator.active { background: rgba(52,199,89,.2); color: #34c759; border: 1px solid rgba(52,199,89,.3); }
+    .banner-state-indicator.inactive { background: rgba(255,59,48,.2); color: #ff3b30; border: 1px solid rgba(255,59,48,.3); }
+
+    .banner-content-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .banner-main-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text, #fff);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .banner-sub-desc {
+      font-size: 12px;
+      color: var(--text-3, rgba(255,255,255,0.6));
+      line-height: 1.5;
+      margin-bottom: 12px;
+      flex: 1;
+    }
+    .banner-target-link {
+      font-size: 11px;
+      font-family: monospace;
+      color: var(--blue, #007aff);
+      background: rgba(0,122,255,0.08);
+      padding: 6px 10px;
+      border-radius: 6px;
+      word-break: break-all;
+      margin-bottom: 14px;
+      display: block;
+      text-decoration: none;
+    }
+    .banner-control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border, rgba(255,255,255,0.06));
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-sidebar', { page }) %>
+
+<div class="admin-main">
+  <%- include('../partials/admin-topbar', { title: 'Manajemen Iklan Banner', subtitle: 'Kelola promosi, banner partner, dan sponsor di user dashboard' }) %>
+
+  <div class="admin-content">
+
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Daftar Iklan Banner (<%= ads.length %>)
+        </div>
+        <button class="admin-btn admin-btn-primary" onclick="openAddModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          + Tambah Iklan Baru
+        </button>
+      </div>
+
+      <div class="admin-section-body">
+        <% if (ads.length === 0) { %>
+          <div style="text-align:center; padding: 40px 20px; color: var(--text-3)">
+            Belum ada iklan banner. Klik <strong>+ Tambah Iklan Baru</strong> untuk memasang promosi.
+          </div>
+        <% } else { %>
+          <div class="banner-mgmt-grid">
+            <% ads.forEach(ad => { %>
+              <div class="banner-mgmt-card" id="banner-card-<%= ad.id %>">
+                <div class="banner-preview-box">
+                  <img src="<%= ad.image %>" alt="<%= ad.title %>" class="banner-preview-img" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'200\' fill=\'%231a2634\'><rect width=\'100%25\' height=\'100%25\' fill=\'%230e1a2b\'/><text x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%238e8e93\' font-size=\'15\' font-family=\'sans-serif\'>Gambar Tidak Tersedia</text></svg>'" />
+                  <span class="banner-pill-badge"><%= ad.badge || 'Sponsored' %></span>
+                  <span class="banner-state-indicator <%= ad.active ? 'active' : 'inactive' %>">
+                    <span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span>
+                    <%= ad.active ? 'Aktif' : 'Nonaktif' %>
+                  </span>
+                </div>
+                <div class="banner-content-body">
+                  <div class="banner-main-title"><%= ad.title %></div>
+                  <div class="banner-sub-desc"><%= ad.description || 'Tidak ada deskripsi' %></div>
+                  <a href="<%= ad.link %>" target="_blank" class="banner-target-link"><%= ad.link %></a>
+                  
+                  <div class="banner-control-bar">
+                    <button class="admin-btn admin-btn-secondary admin-btn-sm" onclick="toggleAd('<%= ad.id %>')">
+                      <%= ad.active ? 'Nonaktifkan' : 'Aktifkan' %>
+                    </button>
+                    <div style="display:flex;gap:6px">
+                      <button class="admin-btn admin-btn-secondary admin-btn-sm" onclick='openEditModal(<%- JSON.stringify(ad).replace(/'/g, "\'") %>)'>Edit</button>
+                      <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="deleteAd('<%= ad.id %>')">Hapus</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal Form Add/Edit -->
+<div class="admin-modal-backdrop" id="ad-modal">
+  <div class="admin-modal admin-modal-lg">
+    <div class="admin-modal-header">
+      <div>
+        <div class="admin-modal-title" id="modal-title">Tambah Iklan Baru</div>
+        <div class="admin-modal-subtitle">Kelola informasi banner promosi dan link tujuan</div>
+      </div>
+      <button class="admin-modal-close" onclick="closeModal('ad-modal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <form id="ad-form" onsubmit="saveAd(event)">
+      <div class="admin-modal-body">
+        <input type="hidden" id="ad-id" value="" />
+
+        <div class="admin-form-group">
+          <label class="admin-label">Judul Iklan *</label>
+          <input type="text" class="admin-input" id="ad-title-input" required placeholder="Contoh: Platform Digital Marketing Terpercaya" />
+        </div>
+
+        <div class="admin-form-group">
+          <label class="admin-label">URL Gambar (Banner / Foto) *</label>
+          <input type="url" class="admin-input" id="ad-image-input" required placeholder="https://..." oninput="previewImage(this.value)" />
+          <div id="img-preview-wrap" style="margin-top:10px;display:none">
+            <div style="font-size:11px;color:var(--text-3);margin-bottom:4px">Preview Gambar:</div>
+            <img id="img-preview" src="" style="width:100%;height:130px;object-fit:cover;border-radius:8px;border:1px solid var(--border)" />
+          </div>
+        </div>
+
+        <div class="admin-form-group">
+          <label class="admin-label">Deskripsi Iklan</label>
+          <textarea class="admin-input" id="ad-desc-input" rows="3" placeholder="Tuliskan deskripsi singkat atau keunggulan promosi..."></textarea>
+        </div>
+
+        <div class="admin-form-group">
+          <label class="admin-label">Link Tujuan (URL) *</label>
+          <input type="url" class="admin-input" id="ad-link-input" required placeholder="https://..." />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="admin-form-group">
+            <label class="admin-label">Teks Tombol</label>
+            <input type="text" class="admin-input" id="ad-btn-text-input" placeholder="Buka Link / Kunjungi" value="Buka Link" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Label Badge</label>
+            <input type="text" class="admin-input" id="ad-badge-input" placeholder="Sponsored / Promo / Resmi" value="Sponsored" />
+          </div>
+        </div>
+
+        <div class="admin-form-group" style="display:flex;align-items:center;gap:10px;margin-top:8px;padding:12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border)">
+          <input type="checkbox" id="ad-active-input" checked style="width:18px;height:18px;accent-color:var(--blue);cursor:pointer" />
+          <label for="ad-active-input" class="admin-label" style="margin:0;cursor:pointer">Tampilkan / Aktifkan Iklan Ini di User Dashboard</label>
+        </div>
+      </div>
+
+      <div class="admin-modal-footer">
+        <button type="button" class="admin-btn admin-btn-ghost" onclick="closeModal('ad-modal')">Batal</button>
+        <button type="submit" class="admin-btn admin-btn-primary" id="btn-save-ad">Simpan Iklan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="admin-toast-container"></div>
+<script src="/js/admin.js"></script>
+<script>
+  function openAddModal() {
+    document.getElementById('modal-title').textContent = 'Tambah Iklan Baru';
+    document.getElementById('ad-id').value = '';
+    document.getElementById('ad-title-input').value = '';
+    document.getElementById('ad-image-input').value = '';
+    document.getElementById('ad-desc-input').value = '';
+    document.getElementById('ad-link-input').value = '';
+    document.getElementById('ad-btn-text-input').value = 'Buka Link';
+    document.getElementById('ad-badge-input').value = 'Sponsored';
+    document.getElementById('ad-active-input').checked = true;
+    document.getElementById('img-preview-wrap').style.display = 'none';
+    openModal('ad-modal');
+  }
+
+  function openEditModal(ad) {
+    document.getElementById('modal-title').textContent = 'Edit Iklan';
+    document.getElementById('ad-id').value = ad.id;
+    document.getElementById('ad-title-input').value = ad.title || '';
+    document.getElementById('ad-image-input').value = ad.image || '';
+    document.getElementById('ad-desc-input').value = ad.description || '';
+    document.getElementById('ad-link-input').value = ad.link || '';
+    document.getElementById('ad-btn-text-input').value = ad.buttonText || 'Buka Link';
+    document.getElementById('ad-badge-input').value = ad.badge || 'Sponsored';
+    document.getElementById('ad-active-input').checked = ad.active !== false;
+    previewImage(ad.image);
+    openModal('ad-modal');
+  }
+
+  function previewImage(url) {
+    const wrap = document.getElementById('img-preview-wrap');
+    const img = document.getElementById('img-preview');
+    if (url && url.startsWith('http')) {
+      img.src = url;
+      wrap.style.display = 'block';
+    } else {
+      wrap.style.display = 'none';
+    }
+  }
+
+  async function saveAd(e) {
+    e.preventDefault();
+    const id = document.getElementById('ad-id').value;
+    const payload = {
+      title: document.getElementById('ad-title-input').value.trim(),
+      image: document.getElementById('ad-image-input').value.trim(),
+      description: document.getElementById('ad-desc-input').value.trim(),
+      link: document.getElementById('ad-link-input').value.trim(),
+      buttonText: document.getElementById('ad-btn-text-input').value.trim() || 'Buka Link',
+      badge: document.getElementById('ad-badge-input').value.trim() || 'Sponsored',
+      active: document.getElementById('ad-active-input').checked
+    };
+
+    const url = id ? `/admin/api/ads/${id}` : '/admin/api/ads';
+    const method = id ? 'PUT' : 'POST';
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.ok) {
+        showToast(id ? 'Iklan berhasil diperbarui!' : 'Iklan berhasil ditambahkan!', 'success');
+        closeModal('ad-modal');
+        setTimeout(() => location.reload(), 500);
+      } else {
+        showToast('Gagal: ' + (data.message || 'Terjadi kesalahan'), 'error');
+      }
+    } catch {
+      showToast('Gagal menghubungi server', 'error');
+    }
+  }
+
+  async function toggleAd(id) {
+    try {
+      const res = await fetch(`/admin/api/ads/${id}/toggle`, { method: 'POST' });
+      const data = await res.json();
+      if (data.ok) {
+        showToast('Status iklan berhasil diubah', 'success');
+        setTimeout(() => location.reload(), 400);
+      } else {
+        showToast(data.message || 'Gagal merubah status', 'error');
+      }
+    } catch {
+      showToast('Gagal menghubungi server', 'error');
+    }
+  }
+
+  async function deleteAd(id) {
+    showConfirm({
+      title: 'Hapus Iklan Banner?',
+      desc: 'Iklan ini tidak akan ditampilkan lagi di user dashboard.',
+      type: 'danger',
+      confirmLabel: 'Ya, Hapus',
+      onConfirm: async () => {
+        try {
+          const res = await fetch(`/admin/api/ads/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (data.ok) {
+            showToast('Iklan berhasil dihapus', 'success');
+            setTimeout(() => location.reload(), 400);
+          } else {
+            showToast(data.message || 'Gagal menghapus iklan', 'error');
+          }
+        } catch {
+          showToast('Gagal menghubungi server', 'error');
+        }
+      }
+    });
+  }
+</script>
+</body>
+</html>

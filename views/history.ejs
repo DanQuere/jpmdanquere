@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/dashboard.css?v=1.0.2" />
+  <style>
+    .live-card {
+      background: linear-gradient(135deg, rgba(0,122,255,0.08), rgba(88,86,214,0.06));
+      border: 1px solid rgba(0,122,255,0.25);
+      border-radius: var(--radius-xl, 14px);
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .live-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .live-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .live-pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue, #007aff);
+      box-shadow: 0 0 0 0 rgba(0,122,255,0.7);
+      animation: livePulse 1.6s infinite;
+      display: inline-block;
+    }
+    .live-pulse-dot.paused {
+      background: #ff9f0a;
+      box-shadow: 0 0 0 0 rgba(255,159,10,0.7);
+      animation: none;
+    }
+    @keyframes livePulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0,122,255,0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(0,122,255,0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0,122,255,0); }
+    }
+    .live-prog-bar {
+      height: 7px;
+      border-radius: 6px;
+      background: var(--border);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .live-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue, #007aff), #5856d6);
+      transition: width 0.3s ease;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-running {
+      background: rgba(0,122,255,0.12);
+      color: var(--blue, #007aff);
+      border: 1px solid rgba(0,122,255,0.25);
+    }
+    .status-paused {
+      background: rgba(255,159,10,0.12);
+      color: #ff9f0a;
+      border: 1px solid rgba(255,159,10,0.25);
+    }
+    .status-completed {
+      background: rgba(52,199,89,0.12);
+      color: var(--green, #34c759);
+      border: 1px solid rgba(52,199,89,0.25);
+    }
+    .status-stopped {
+      background: rgba(255,59,48,0.12);
+      color: var(--red, #ff3b30);
+      border: 1px solid rgba(255,59,48,0.25);
+    }
+    .status-interrupted, .status-aborted {
+      background: rgba(255,149,0,0.12);
+      color: #ff9500;
+      border: 1px solid rgba(255,149,0,0.25);
+    }
+    .btn-action-lanjut {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      background: var(--blue-dim, rgba(0,122,255,0.12));
+      color: var(--blue, #007aff);
+      border: 1px solid rgba(0,122,255,0.25);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-action-lanjut:hover {
+      background: var(--blue, #007aff);
+      color: #fff;
+    }
+    .btn-action-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-3);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-action-del:hover {
+      background: rgba(255,59,48,0.1);
+      color: var(--red, #ff3b30);
+      border-color: rgba(255,59,48,0.3);
+    }
+  </style>
+</head>
+<body class="app-body">
+
+  <%- include('partials/navbar', { user, page }) %>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title">Riwayat Broadcast</div>
+          <div class="topbar-sub">Log broadcast real-time &amp; status pengiriman</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-refresh-hist" class="btn btn-ghost btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span class="topbar-btn-mobile-hide">Refresh</span>
+        </button>
+        <button id="btn-clear-hist" class="btn btn-danger btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          <span class="topbar-btn-mobile-hide">Hapus Semua</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="page-content fade-in" style="max-width:1100px">
+
+      <!-- Live Ongoing Broadcast Section (Visible when broadcast is active/paused) -->
+      <div id="live-bc-wrap" style="display:none">
+        <div class="live-card">
+          <div class="live-card-header">
+            <div class="live-title">
+              <span class="live-pulse-dot" id="live-dot"></span>
+              <span id="live-title-text">Broadcast Sedang Berjalan</span>
+              <span class="badge badge-connected" id="live-type-badge">Grup</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="btn-live-pause" class="btn btn-ghost btn-sm" style="color:#ff9f0a;border:1px solid rgba(255,159,10,.3);background:rgba(255,159,10,.12)">
+                Jeda
+              </button>
+              <button id="btn-live-stop" class="btn btn-danger btn-sm">
+                Hentikan
+              </button>
+            </div>
+          </div>
+          <div class="live-prog-bar">
+            <div class="live-prog-fill" id="live-bar" style="width:0%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-3);flex-wrap:wrap;gap:8px">
+            <div id="live-sub">Memulai proses pengiriman…</div>
+            <div style="font-weight:600">
+              <span style="color:var(--green)" id="live-sent">0</span> Terkirim ·
+              <span style="color:var(--red)" id="live-failed">0</span> Gagal ·
+              <span style="color:var(--text-2)" id="live-rem">0</span> Sisa ·
+              <span id="live-pct">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid stats-grid-4" style="margin-bottom:16px" id="hist-stats">
+        <div class="stat-card">
+          <div class="stat-label">Total Sesi</div>
+          <div class="stat-value stat-value-blue" id="h-total">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Terkirim</div>
+          <div class="stat-value stat-value-green" id="h-sent">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Gagal</div>
+          <div class="stat-value" style="color:var(--red)" id="h-failed">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tingkat Sukses</div>
+          <div class="stat-value stat-value-purple" id="h-rate">—</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">Log Riwayat Broadcast</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div class="filter-tabs" id="hist-type-filter">
+              <button class="filter-tab active" data-type="all">Semua</button>
+              <button class="filter-tab" data-type="group">Grup</button>
+              <button class="filter-tab" data-type="contact">Private</button>
+              <button class="filter-tab" data-type="story">Story</button>
+              <button class="filter-tab" data-type="auto">Auto BC</button>
+              <button class="filter-tab" data-type="unfinished">Sisa / Terhenti</button>
+            </div>
+          </div>
+        </div>
+        <div class="section-card-body">
+          <div id="hist-loading" style="text-align:center;padding:40px;color:var(--text-3)">
+            <div class="spinner" style="margin:0 auto 12px"></div>Memuat riwayat…
+          </div>
+          <div id="hist-empty" style="display:none;text-align:center;padding:48px;color:var(--text-3)">
+            <div style="margin:0 auto 8px;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--surface-2);color:var(--text-3)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:6px">Belum ada riwayat</div>
+            <div style="font-size:13px">Riwayat broadcast akan otomatis muncul dan diperbarui saat Anda mengirim pesan</div>
+          </div>
+          <div id="hist-table-wrap" style="display:none;overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:13px">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border);color:var(--text-3);font-size:11px;text-transform:uppercase;letter-spacing:.06em">
+                  <th style="padding:10px 12px;text-align:left;font-weight:600">Waktu</th>
+                  <th style="padding:10px 12px;text-align:left;font-weight:600">Tipe</th>
+                  <th style="padding:10px 12px;text-align:left;font-weight:600">Status</th>
+                  <th style="padding:10px 12px;text-align:left;font-weight:600">Pesan</th>
+                  <th style="padding:10px 12px;text-align:center;font-weight:600">Target</th>
+                  <th style="padding:10px 12px;text-align:center;font-weight:600">Terkirim</th>
+                  <th style="padding:10px 12px;text-align:center;font-weight:600">Gagal</th>
+                  <th style="padding:10px 12px;text-align:center;font-weight:600">Sisa</th>
+                  <th style="padding:10px 12px;text-align:center;font-weight:600">Rate</th>
+                  <th style="padding:10px 12px;text-align:center;font-weight:600">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="hist-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script>
+    let allHistory = []
+    let typeFilter = 'all'
+    let liveState  = null
+
+    async function checkLiveStatus() {
+      try {
+        const res  = await fetch('/api/broadcast/status')
+        const data = await res.json()
+        if (data.active) {
+          liveState = data
+          renderLiveCard(data)
+        } else {
+          liveState = null
+          document.getElementById('live-bc-wrap').style.display = 'none'
+        }
+      } catch {}
+    }
+
+    function renderLiveCard(data) {
+      const wrap  = document.getElementById('live-bc-wrap')
+      const dot   = document.getElementById('live-dot')
+      const title = document.getElementById('live-title-text')
+      const badge = document.getElementById('live-type-badge')
+      const bar   = document.getElementById('live-bar')
+      const sub   = document.getElementById('live-sub')
+      const sent  = document.getElementById('live-sent')
+      const failed = document.getElementById('live-failed')
+      const rem   = document.getElementById('live-remaining')
+      const pBtn  = document.getElementById('btn-live-pause')
+
+      wrap.style.display = ''
+      const isAuto = data.mode === 'autobc'
+      const isPaused = !!data.paused || data.status === 'paused'
+
+      const isStory = data.mode === 'story' || data.type === 'story'
+      title.textContent = isAuto ? 'Auto Broadcast Loop Sedang Aktif' : (isStory ? 'Pengiriman WA Story Sedang Berjalan' : 'Broadcast Sedang Berjalan')
+      badge.textContent = isAuto ? 'Auto BC' : (isStory ? 'WA Story' : (data.type === 'contact' ? 'Private' : 'Grup'))
+
+      if (isPaused) {
+        dot.className = 'live-pulse-dot paused'
+        if (pBtn) {
+          pBtn.textContent = '▶ Lanjutkan'
+          pBtn.style.color = 'var(--green)'
+          pBtn.style.borderColor = 'rgba(52,199,89,.3)'
+          pBtn.style.background = 'rgba(52,199,89,.12)'
+        }
+      } else {
+        dot.className = 'live-pulse-dot'
+        if (pBtn) {
+          pBtn.textContent = 'Jeda'
+          pBtn.style.color = '#ff9f0a'
+          pBtn.style.borderColor = 'rgba(255,159,10,.3)'
+          pBtn.style.background = 'rgba(255,159,10,.12)'
+        }
+      }
+
+      const total = data.total || 0
+      const curSent = data.sent || data.totalSent || 0
+      const curFailed = data.failed || data.totalFailed || 0
+      const remaining = Math.max(0, total - (curSent + curFailed))
+      const pct = total > 0 ? Math.min(100, Math.round(((curSent + curFailed) / total) * 100)) : 0
+
+      bar.style.width = pct + '%'
+      sent.textContent = curSent
+      failed.textContent = curFailed
+      rem.textContent = isAuto ? `Siklus ${data.cycleCount || 1}` : remaining
+
+      if (isPaused) {
+        sub.textContent = 'Status: Broadcast dijeda sementara'
+      } else if (data.phase === 'waiting') {
+        sub.textContent = 'Menunggu jeda antar siklus…'
+      } else {
+        sub.textContent = `Mengirim ke target ${curSent + curFailed + 1} dari ${total} (${pct}%)`
+      }
+    }
+
+    async function loadHistory() {
+      document.getElementById('hist-loading').style.display = ''
+      document.getElementById('hist-empty').style.display = 'none'
+      document.getElementById('hist-table-wrap').style.display = 'none'
+      try {
+        await checkLiveStatus()
+        const res  = await fetch('/api/broadcast/history?limit=100')
+        const data = await res.json()
+        allHistory = data.history || []
+        renderHistory()
+      } catch { showEmpty() }
+    }
+
+    function renderHistory() {
+      document.getElementById('hist-loading').style.display = 'none'
+
+      let filtered = allHistory
+      if (typeFilter === 'group') {
+        filtered = allHistory.filter(h => (h.type === 'group' || !h.type) && h.mode !== 'auto' && h.type !== 'story' && h.mode !== 'story')
+      } else if (typeFilter === 'contact') {
+        filtered = allHistory.filter(h => h.type === 'contact')
+      } else if (typeFilter === 'story') {
+        filtered = allHistory.filter(h => h.type === 'story' || h.mode === 'story')
+      } else if (typeFilter === 'auto') {
+        filtered = allHistory.filter(h => h.mode === 'auto')
+      } else if (typeFilter === 'unfinished') {
+        filtered = allHistory.filter(h => h.status !== 'completed' && ((h.remainingJids && h.remainingJids.length > 0) || h.status === 'running' || h.status === 'paused'))
+      }
+
+      // Stats calculation
+      const totalSent   = allHistory.reduce((s, h) => s + (h.sent || 0), 0)
+      const totalFailed = allHistory.reduce((s, h) => s + (h.failed || 0), 0)
+      const totalAll    = totalSent + totalFailed
+      const rate        = totalAll > 0 ? Math.round(totalSent / totalAll * 100) : 0
+
+      document.getElementById('h-total').textContent  = allHistory.length
+      document.getElementById('h-sent').textContent   = totalSent.toLocaleString('id-ID')
+      document.getElementById('h-failed').textContent = totalFailed.toLocaleString('id-ID')
+      document.getElementById('h-rate').textContent   = rate + '%'
+
+      if (!filtered.length) { showEmpty(); return }
+
+      const tbody = document.getElementById('hist-tbody')
+      tbody.innerHTML = filtered.map(h => {
+        const at = new Date(h.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
+        const isStory = h.type === 'story' || h.mode === 'story'
+        const typeLbl = isStory ? 'WA Story' : (h.mode === 'auto' ? 'Auto BC' : (h.type === 'contact' ? 'Private' : 'Grup'))
+        const typeBadgeClass = isStory ? 'badge-connected' : (h.mode === 'auto' ? 'badge-connecting' : (h.type === 'contact' ? 'badge-disconnected' : 'badge-connected'))
+        const media = h.mediaType && h.mediaType !== 'text' ? ` <span style="font-size:11px;color:var(--blue);font-weight:600">[${h.mediaType}]</span>` : ''
+        const preview = (h.messagePreview || h.rawMessage || '').slice(0, 50)
+
+        const isLiveThis = liveState && liveState.active && (liveState.historyId === h.id || liveState.id === h.id)
+        const remCount = h.remainingJids ? h.remainingJids.length : Math.max(0, (h.total || 0) - ((h.sent || 0) + (h.failed || 0)))
+        const rate = (h.total || 0) > 0 ? Math.round((h.sent || 0) / (h.total || 1) * 100) : 0
+        const rateColor = rate >= 80 ? 'var(--green)' : rate >= 50 ? '#ff9f0a' : 'var(--red)'
+
+        // Status badge
+        let statusBadge = ''
+        const status = (isLiveThis ? (liveState.status || (liveState.paused ? 'paused' : 'running')) : h.status) || 'completed'
+        if (isLiveThis && status === 'running' && !liveState.paused) {
+          statusBadge = `<span class="status-badge status-running"><span class="live-pulse-dot" style="width:7px;height:7px"></span> Berjalan</span>`
+        } else if (status === 'paused' || (isLiveThis && liveState.paused)) {
+          statusBadge = `<span class="status-badge status-paused">Dijeda</span>`
+        } else if (status === 'stopped') {
+          statusBadge = `<span class="status-badge status-stopped">Dihentikan</span>`
+        } else if (status === 'interrupted' || status === 'aborted' || (status === 'running' && !isLiveThis && remCount > 0)) {
+          statusBadge = `<span class="status-badge status-interrupted">Terhenti (${remCount} sisa)</span>`
+        } else {
+          statusBadge = `<span class="status-badge status-completed">Selesai</span>`
+        }
+
+        // Action Buttons
+        let actionBtn = ''
+        if (isLiveThis && status === 'running' && !liveState.paused) {
+          actionBtn = `<button class="btn-action-lanjut" onclick="pauseLiveBroadcast()" style="color:#ff9f0a;border-color:rgba(255,159,10,.3);background:rgba(255,159,10,.1)">Jeda</button>`
+        } else if (isLiveThis && (status === 'paused' || liveState.paused)) {
+          actionBtn = `<button class="btn-action-lanjut" onclick="resumeLiveBroadcast()" style="color:var(--green);border-color:rgba(52,199,89,.3);background:rgba(52,199,89,.1)">Lanjut</button>`
+        } else if (remCount > 0 && status !== 'completed') {
+          actionBtn = `<button class="btn-action-lanjut" onclick="continueBroadcast('${h.id}', ${remCount})" title="Lanjutkan kirim ke ${remCount} target tersisa" style="color:var(--blue);border-color:rgba(0,122,255,.3);background:rgba(0,122,255,.1)">Lanjut (${remCount})</button>`
+        } else {
+          actionBtn = `<span style="font-size:11px;color:var(--text-4)">—</span>`
+        }
+
+        return `<tr style="border-bottom:1px solid var(--border-subtle, var(--border));transition:background .1s" onmouseover="this.style.background='var(--surface-2)'" onmouseout="this.style.background=''">
+          <td style="padding:10px 12px;color:var(--text-3);white-space:nowrap;font-size:12px">${at}</td>
+          <td style="padding:10px 12px"><span class="badge ${typeBadgeClass}" style="font-size:10px;padding:2px 6px">${typeLbl}</span></td>
+          <td style="padding:10px 12px">${statusBadge}</td>
+          <td style="padding:10px 12px;color:var(--text-2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(h.messagePreview || h.rawMessage || '')}">${escHtml(preview)}${media}</td>
+          <td style="padding:10px 12px;text-align:center;font-weight:600">${h.total || 0}</td>
+          <td style="padding:10px 12px;text-align:center;color:var(--green);font-weight:600">${h.sent || 0}</td>
+          <td style="padding:10px 12px;text-align:center;color:var(--red);font-weight:600">${h.failed || 0}</td>
+          <td style="padding:10px 12px;text-align:center;color:var(--text-3);font-weight:500">${remCount}</td>
+          <td style="padding:10px 12px;text-align:center;font-weight:700;color:${rateColor}">${rate}%</td>
+          <td style="padding:10px 12px;text-align:center;white-space:nowrap">
+            <div style="display:inline-flex;gap:6px;align-items:center">
+              ${actionBtn}
+              <button class="btn-action-del" onclick="deleteHistoryItem('${h.id}')" title="Hapus riwayat ini">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>`
+      }).join('')
+
+      document.getElementById('hist-empty').style.display = 'none'
+      document.getElementById('hist-table-wrap').style.display = ''
+    }
+
+    function showEmpty() {
+      document.getElementById('hist-loading').style.display = 'none'
+      document.getElementById('hist-table-wrap').style.display = 'none'
+      document.getElementById('hist-empty').style.display = ''
+    }
+
+    function escHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+
+    // ── Actions ───────────────────────────────────────────────────────────────
+
+    async function continueBroadcast(historyId, remCount) {
+      if (!await Dialog.confirm(`Lanjutkan pengiriman broadcast ke ${remCount} target yang belum selesai?`, { title: 'Lanjutkan Broadcast?', okText: 'Lanjutkan' })) return
+      try {
+        const res  = await fetch(`/api/broadcast/continue/${historyId}`, { method: 'POST' })
+        const data = await res.json()
+        if (!data.ok) {
+          Toast.error(data.message || 'Gagal melanjutkan broadcast')
+          return
+        }
+        Toast.success(`Broadcast berhasil dilanjutkan ke ${data.total} target!`)
+        loadHistory()
+      } catch (err) {
+        Toast.error('Error: ' + err.message)
+      }
+    }
+
+    async function pauseLiveBroadcast() {
+      const endpoint = (liveState && liveState.mode === 'autobc') ? '/api/autobc/pause' : '/api/broadcast/pause'
+      const res  = await fetch(endpoint, { method: 'POST' })
+      const data = await res.json()
+      if (data.ok) {
+        Toast.info('Broadcast dijeda')
+        checkLiveStatus()
+      } else {
+        Toast.error(data.message || 'Gagal menjeda')
+      }
+    }
+
+    async function resumeLiveBroadcast() {
+      const endpoint = (liveState && liveState.mode === 'autobc') ? '/api/autobc/resume' : '/api/broadcast/resume'
+      const res  = await fetch(endpoint, { method: 'POST' })
+      const data = await res.json()
+      if (data.ok) {
+        Toast.success('Broadcast dilanjutkan')
+        checkLiveStatus()
+      } else {
+        Toast.error(data.message || 'Gagal melanjutkan')
+      }
+    }
+
+    async function stopLiveBroadcast() {
+      if (!await Dialog.confirm('Hentikan broadcast yang sedang berjalan sekarang?', { title: 'Hentikan Broadcast?', okText: 'Hentikan', danger: true })) return
+      const endpoint = (liveState && liveState.mode === 'autobc') ? '/api/autobc/stop' : '/api/broadcast/stop'
+      const res  = await fetch(endpoint, { method: 'POST' })
+      const data = await res.json()
+      if (data.ok) {
+        Toast.info('Broadcast dihentikan')
+        document.getElementById('live-bc-wrap').style.display = 'none'
+        loadHistory()
+      } else {
+        Toast.error(data.message || 'Gagal menghentikan')
+      }
+    }
+
+    async function deleteHistoryItem(id) {
+      if (!await Dialog.confirm('Hapus log riwayat ini?', { title: 'Hapus Riwayat', okText: 'Hapus', danger: true })) return
+      try {
+        await fetch(`/api/broadcast/history/${id}`, { method: 'DELETE' })
+        allHistory = allHistory.filter(h => h.id !== id)
+        renderHistory()
+        Toast.success('Log riwayat dihapus')
+      } catch (err) { Toast.error('Gagal menghapus: ' + err.message) }
+    }
+
+    document.getElementById('btn-live-pause')?.addEventListener('click', () => {
+      if (liveState && (liveState.paused || liveState.status === 'paused')) {
+        resumeLiveBroadcast()
+      } else {
+        pauseLiveBroadcast()
+      }
+    })
+
+    document.getElementById('btn-live-stop')?.addEventListener('click', stopLiveBroadcast)
+
+    document.querySelectorAll('#hist-type-filter .filter-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#hist-type-filter .filter-tab').forEach(b => b.classList.remove('active'))
+        btn.classList.add('active')
+        typeFilter = btn.dataset.type
+        renderHistory()
+      })
+    })
+
+    document.getElementById('btn-refresh-hist').addEventListener('click', loadHistory)
+
+    document.getElementById('btn-clear-hist').addEventListener('click', async () => {
+      if (!allHistory.length) return
+      if (!await Dialog.confirm('Hapus semua riwayat broadcast? Data riwayat tidak dapat dikembalikan.', { title: 'Hapus Semua Riwayat?', okText: 'Hapus Semua', danger: true })) return
+      try {
+        await fetch('/api/broadcast/history', { method: 'DELETE' })
+        allHistory = []
+        renderHistory()
+        Toast.success('Semua riwayat telah dibersihkan')
+      } catch (err) { Toast.error('Gagal membersihkan: ' + err.message) }
+    })
+
+    // ── Real-time Socket.IO Listeners ─────────────────────────────────────────
+    if (typeof socket !== 'undefined' && socket) {
+      socket.on('broadcast:progress', data => {
+        if (data.type === 'start' || data.type === 'sending' || data.type === 'sent' || data.type === 'failed') {
+          liveState = { active: true, mode: 'broadcast', ...data }
+          renderLiveCard(liveState)
+        } else if (data.type === 'done' || data.type === 'aborted') {
+          document.getElementById('live-bc-wrap').style.display = 'none'
+          liveState = null
+        }
+        // Update table in real-time if item matches
+        if (data.historyId) {
+          const item = allHistory.find(h => h.id === data.historyId)
+          if (item) {
+            item.sent = data.sent ?? item.sent
+            item.failed = data.failed ?? item.failed
+            if (data.type === 'done') item.status = 'completed'
+            else if (data.type === 'aborted') item.status = 'stopped'
+            else if (data.type === 'paused') item.status = 'paused'
+            else if (data.type === 'resumed') item.status = 'running'
+            else item.status = 'running'
+            renderHistory()
+          } else if (data.type === 'start') {
+            loadHistory()
+          }
+        }
+      })
+
+      socket.on('autobc:status', data => {
+        if (data.type === 'started' || data.type === 'sending' || data.type === 'sent' || data.type === 'failed' || data.type === 'cycle_start') {
+          liveState = { active: true, mode: 'autobc', ...data }
+          renderLiveCard(liveState)
+        } else if (data.type === 'stopped') {
+          document.getElementById('live-bc-wrap').style.display = 'none'
+          liveState = null
+          loadHistory()
+        }
+      })
+    }
+
+    loadHistory()
+  </script>
+</body>
+</html>

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — DANQUERE Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script>(function(){document.documentElement.setAttribute('data-theme','dark')})()</script>
+  <style>
+    .payment-id-badge {
+      font-family: monospace;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .payment-id-badge:hover {
+      background: rgba(255,255,255,0.12);
+      cursor: pointer;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-transform: capitalize;
+    }
+    .status-pill.success { background: rgba(52,199,89,0.15); color: #34c759; border: 1px solid rgba(52,199,89,0.3); }
+    .status-pill.pending { background: rgba(255,149,0,0.15); color: #ff9500; border: 1px solid rgba(255,149,0,0.3); }
+    .status-pill.expired { background: rgba(142,142,147,0.15); color: #8e8e93; border: 1px solid rgba(142,142,147,0.3); }
+    .status-pill.failed, .status-pill.canceled { background: rgba(255,59,48,0.15); color: #ff3b30; border: 1px solid rgba(255,59,48,0.3); }
+    
+    .plan-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: inline-block;
+    }
+    .plan-tag.basic { background: rgba(0,122,255,0.15); color: #007aff; border: 1px solid rgba(0,122,255,0.3); }
+    .plan-tag.lite { background: rgba(6,182,212,0.15); color: #06b6d4; border: 1px solid rgba(6,182,212,0.3); }
+    .plan-tag.pro { background: rgba(175,82,222,0.15); color: #af52de; border: 1px solid rgba(175,82,222,0.3); }
+    .plan-tag.business { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+    .plan-tag.premium { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+    .plan-tag.free { background: rgba(255,255,255,0.08); color: var(--text-3); border: 1px solid var(--border); }
+
+    .qris-preview-box {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 12px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .qris-preview-box img {
+      max-width: 190px;
+      height: auto;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-sidebar', { page }) %>
+
+<div class="admin-main">
+  <%- include('../partials/admin-topbar', { title: 'Riwayat Pembelian Plan', subtitle: 'Monitoring transaksi user, gateway pembayaran, status invoice, dan omset' }) %>
+
+  <div class="admin-content">
+
+    <!-- Stats Grid -->
+    <div class="admin-stats-grid">
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.total %></div>
+        <div class="admin-stat-label">Total Transaksi</div>
+        <div class="admin-stat-sub">Semua riwayat pembelian plan</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.successCount %></div>
+        <div class="admin-stat-label">Pembayaran Sukses</div>
+        <div class="admin-stat-sub">Transaksi lunas & plan aktif</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon orange">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.pendingCount %></div>
+        <div class="admin-stat-label">Menunggu Pembayaran</div>
+        <div class="admin-stat-sub">Invoice pending / belum dibayar</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="admin-stat-value">Rp <%= Number(stats.totalRevenue || 0).toLocaleString('id-ID') %></div>
+        <div class="admin-stat-label">Total Omset Masuk</div>
+        <div class="admin-stat-sub">Akumulasi pembayaran berhasil</div>
+      </div>
+    </div>
+
+    <!-- Payments Section -->
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Daftar Transaksi Pembelian (<%= payments.length %>)
+        </div>
+        <div class="admin-search-bar">
+          <div class="admin-search-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="search-payments" placeholder="Cari invoice, deposit ID, username, email..." oninput="filterPayments()" autocomplete="off" />
+          </div>
+          <select class="admin-filter-select" id="filter-status" onchange="filterPayments()">
+            <option value="">Semua Status</option>
+            <option value="success">Berhasil / Paid</option>
+            <option value="pending">Pending</option>
+            <option value="expired">Kadaluarsa</option>
+            <option value="failed">Gagal / Batal</option>
+          </select>
+          <select class="admin-filter-select" id="filter-plan" onchange="filterPayments()">
+            <option value="">Semua Plan</option>
+            <option value="basic">Basic</option>
+            <option value="lite">Lite</option>
+            <option value="pro">Pro</option>
+            <option value="business">Business</option>
+            <option value="premium">Premium</option>
+          </select>
+          <button class="admin-btn admin-btn-secondary admin-btn-sm" onclick="syncPaymentsWithGateway()" title="Periksa status transaksi ke gateway (Paydisini & DQPay) secara real-time">
+            🔄 Cek &amp; Sinkronkan Gateway
+          </button>
+          <button class="admin-btn admin-btn-ghost admin-btn-sm" onclick="location.reload()" title="Muat ulang">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap admin-section-body p0">
+        <table class="admin-table" id="payments-table">
+          <thead>
+            <tr>
+              <th>Invoice & Transaksi</th>
+              <th>User</th>
+              <th>Plan</th>
+              <th>Nominal</th>
+              <th>Metode</th>
+              <th>Status</th>
+              <th>Waktu Transaksi</th>
+              <th style="text-align:center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (payments.length === 0) { %>
+              <tr>
+                <td colspan="8" style="text-align:center; padding: 48px 20px; color: var(--text-3);">
+                  Belum ada data transaksi pembayaran plan user.
+                </td>
+              </tr>
+            <% } %>
+            <% payments.forEach(p => { %>
+              <% const st = (p.status || 'pending').toLowerCase() %>
+              <% const isSuccess = st === 'success' || st === 'paid' || st === 'settlement' %>
+              <% const isPending = st === 'pending' %>
+              <% const isExpired = st === 'expired' %>
+              <% const pAmount = Number(p.amount || p.total || p.nominal || 0) %>
+              <% const planKey = (p.planKey || 'basic').toLowerCase() %>
+              <tr class="payment-row"
+                  data-invoice="<%= (p.invoiceNumber || '').toLowerCase() %>"
+                  data-deposit="<%= (p.depositId || p.unique_code || '').toLowerCase() %>"
+                  data-user="<%= (p.userName || '').toLowerCase() %>"
+                  data-email="<%= (p.userEmail || '').toLowerCase() %>"
+                  data-status="<%= isSuccess ? 'success' : (isPending ? 'pending' : (isExpired ? 'expired' : 'failed')) %>"
+                  data-plan="<%= planKey %>">
+                <td>
+                  <div style="display:flex; flex-direction:column; gap:3px">
+                    <span style="font-weight:700; color:var(--text); font-size:13px"><%= p.invoiceNumber || ('INV-' + p.id.slice(0,8).toUpperCase()) %></span>
+                    <% if (p.depositId || p.unique_code) { %>
+                      <span class="payment-id-badge" onclick="copyText('<%= p.depositId || p.unique_code %>')" title="Klik untuk copy Deposit ID">
+                        <span>ID: <%= p.depositId || p.unique_code %></span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="10" height="10"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      </span>
+                    <% } %>
+                  </div>
+                </td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:8px">
+                    <div style="width:28px; height:28px; border-radius:50%; background:rgba(0,122,255,0.15); display:flex; align-items:center; justify-content:center; color:var(--blue); font-weight:700; font-size:11px">
+                      <%= (p.userName || 'U').slice(0,2).toUpperCase() %>
+                    </div>
+                    <div>
+                      <div style="font-weight:600; color:var(--text); font-size:13px"><%= p.userName || 'User' %></div>
+                      <div style="font-size:11px; color:var(--text-3)"><%= p.userEmail || '-' %></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="plan-tag <%= planKey %>"><%= p.planName || p.planKey || 'Basic' %></span>
+                </td>
+                <td>
+                  <div style="font-weight:700; color:var(--text); font-size:13.5px">
+                    Rp <%= pAmount.toLocaleString('id-ID') %>
+                  </div>
+                  <% if (p.fee && Number(p.fee) > 0) { %>
+                    <div style="font-size:11px; color:var(--text-3)">Fee: Rp <%= Number(p.fee).toLocaleString('id-ID') %></div>
+                  <% } %>
+                </td>
+                <td>
+                  <div style="font-size:12px; font-weight:500; color:var(--text-2)"><%= p.serviceName || p.gateway || 'QRIS' %></div>
+                  <div style="font-size:10px; color:var(--text-3); text-transform:uppercase"><%= p.gateway || 'Paydisini' %></div>
+                </td>
+                <td>
+                  <% if (isSuccess) { %>
+                    <span class="status-pill success"><span class="dot" style="width:5px;height:5px;border-radius:50%;background:#34c759"></span>Berhasil</span>
+                  <% } else if (isPending) { %>
+                    <span class="status-pill pending"><span class="dot" style="width:5px;height:5px;border-radius:50%;background:#ff9500"></span>Pending</span>
+                    <% if (p.expiredAt) { %>
+                      <% const msLeft = new Date(p.expiredAt).getTime() - Date.now() %>
+                      <% if (msLeft > 0) { %>
+                        <div style="font-size:10.5px; color:#ff9500; margin-top:2px; font-weight:600">Sisa <%= Math.ceil(msLeft / 60000) %>m</div>
+                      <% } else { %>
+                        <div style="font-size:10px; color:#8e8e93; margin-top:2px">Menunggu expire</div>
+                      <% } %>
+                    <% } %>
+                  <% } else if (isExpired) { %>
+                    <span class="status-pill expired"><span class="dot" style="width:5px;height:5px;border-radius:50%;background:#8e8e93"></span>Kadaluarsa</span>
+                    <% if (p.expiredAt) { %>
+                      <div style="font-size:10px; color:var(--text-3); margin-top:2px"><%= new Date(p.expiredAt).toLocaleDateString('id-ID', {day:'numeric',month:'short', timeZone:'Asia/Jakarta'}) %> <%= new Date(p.expiredAt).toLocaleTimeString('id-ID', {hour:'2-digit',minute:'2-digit', timeZone:'Asia/Jakarta'}) %></div>
+                    <% } %>
+                  <% } else { %>
+                    <span class="status-pill failed"><span class="dot" style="width:5px;height:5px;border-radius:50%;background:#ff3b30"></span><%= st %></span>
+                  <% } %>
+                </td>
+                <td>
+                  <div style="font-size:12px; color:var(--text)"><%= p.createdAt ? new Date(p.createdAt).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Jakarta' }) : '-' %></div>
+                  <div style="font-size:11px; color:var(--text-3)"><%= p.createdAt ? new Date(p.createdAt).toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Jakarta' }) : '' %></div>
+                </td>
+                <td style="text-align:center">
+                  <div style="display:flex; justify-content:center; align-items:center; gap:6px">
+                    <button class="admin-btn admin-btn-secondary admin-btn-sm" onclick='openPaymentDetail(<%- JSON.stringify(p).replace(/'/g, "\'") %>)'>
+                      Detail
+                    </button>
+                    <% if (!isSuccess) { %>
+                      <button class="admin-btn admin-btn-primary admin-btn-sm" onclick="quickVerifyPayment('<%= p.id %>', '<%= p.userName || "User" %>', '<%= p.planKey || "basic" %>')" title="Verifikasi manual & upgrade plan">
+                        Lunas
+                      </button>
+                      <button class="admin-btn admin-btn-ghost admin-btn-sm" onclick="checkGatewaySingle('<%= p.id %>', '<%= p.depositId %>')" title="Cek status live di Gateway" style="padding:4px 7px">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                      </button>
+                    <% } %>
+                    <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="deletePayment('<%= p.id %>')" title="Hapus transaksi" style="padding:4px 8px;font-size:11px">
+                      Hapus
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <div id="payments-pagination" style="display:none;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--border);flex-wrap:wrap;gap:12px">
+          <div style="font-size:12.5px;color:var(--text-3)" id="payments-page-info">Menampilkan 1-10 dari <%= payments.length %> transaksi</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button id="payments-btn-prev" class="admin-btn admin-btn-ghost admin-btn-sm" onclick="changePaymentPage(-1)">
+              &larr; Prev
+            </button>
+            <div id="payments-page-numbers" style="display:flex;gap:4px"></div>
+            <button id="payments-btn-next" class="admin-btn admin-btn-ghost admin-btn-sm" onclick="changePaymentPage(1)">
+              Next &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal: Detail Pembayaran -->
+<div class="admin-modal-backdrop" id="modal-payment-detail">
+  <div class="admin-modal admin-modal-lg">
+    <div class="admin-modal-header">
+      <div style="display:flex; align-items:center; gap:10px">
+        <div class="admin-stat-icon blue" style="width:34px; height:34px; margin-bottom:0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <div>
+          <div class="admin-modal-title" id="mp-invoice">Detail Transaksi Pembayaran</div>
+          <div class="admin-modal-subtitle" id="mp-date">Memuat detail transaksi...</div>
+        </div>
+      </div>
+      <button class="admin-modal-close" onclick="closeModal('modal-payment-detail')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body" id="mp-body">
+      <!-- Injected via JS -->
+    </div>
+    <div class="admin-modal-footer" style="justify-content:space-between; flex-wrap:wrap; gap:8px">
+      <div>
+        <button class="admin-btn admin-btn-danger" id="mp-btn-delete" onclick="deleteCurrentPayment()">Hapus Transaksi</button>
+      </div>
+      <div style="display:flex; gap:8px">
+        <button class="admin-btn admin-btn-ghost" onclick="closeModal('modal-payment-detail')">Tutup</button>
+        <button class="admin-btn admin-btn-primary" id="mp-btn-save-status" onclick="savePaymentStatus()">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="admin-toast-container"></div>
+<script src="/js/admin.js"></script>
+<script>
+  let currentActivePayment = null;
+  let currentPaymentPage = 1;
+  const paymentPageSize = 10;
+
+  function filterPayments(resetPage = true) {
+    if (resetPage) currentPaymentPage = 1;
+    const q = (document.getElementById('search-payments')?.value || '').toLowerCase().trim();
+    const filterStatus = document.getElementById('filter-status')?.value || '';
+    const filterPlan = document.getElementById('filter-plan')?.value || '';
+
+    const rows = Array.from(document.querySelectorAll('.payment-row'));
+    const matchedRows = [];
+
+    rows.forEach(row => {
+      const inv = row.dataset.invoice || '';
+      const dep = row.dataset.deposit || '';
+      const usr = row.dataset.user || '';
+      const eml = row.dataset.email || '';
+      const st  = row.dataset.status || '';
+      const pl  = row.dataset.plan || '';
+
+      const matchQ = !q || inv.includes(q) || dep.includes(q) || usr.includes(q) || eml.includes(q) || pl.includes(q);
+      const matchStatus = !filterStatus || st === filterStatus;
+      const matchPlan = !filterPlan || pl === filterPlan;
+
+      if (matchQ && matchStatus && matchPlan) {
+        matchedRows.push(row);
+      } else {
+        row.style.display = 'none';
+      }
+    });
+
+    const totalMatched = matchedRows.length;
+    const totalPages = Math.max(1, Math.ceil(totalMatched / paymentPageSize));
+    if (currentPaymentPage > totalPages) currentPaymentPage = totalPages;
+    if (currentPaymentPage < 1) currentPaymentPage = 1;
+
+    const startIdx = (currentPaymentPage - 1) * paymentPageSize;
+    const endIdx = Math.min(startIdx + paymentPageSize, totalMatched);
+
+    matchedRows.forEach((row, idx) => {
+      if (idx >= startIdx && idx < endIdx) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+
+    const pag = document.getElementById('payments-pagination');
+    const pInfo = document.getElementById('payments-page-info');
+    const prevBtn = document.getElementById('payments-btn-prev');
+    const nextBtn = document.getElementById('payments-btn-next');
+    const numWrap = document.getElementById('payments-page-numbers');
+
+    if (pag) pag.style.display = totalMatched > 0 ? 'flex' : 'none';
+    if (pInfo) {
+      pInfo.textContent = totalMatched > 0
+        ? `Menampilkan ${startIdx + 1}-${endIdx} dari ${totalMatched} transaksi`
+        : 'Tidak ada transaksi yang cocok';
+    }
+    if (prevBtn) prevBtn.disabled = (currentPaymentPage <= 1);
+    if (nextBtn) nextBtn.disabled = (currentPaymentPage >= totalPages);
+
+    if (numWrap) {
+      let numsHtml = '';
+      const maxButtons = 5;
+      let startP = Math.max(1, currentPaymentPage - 2);
+      let endP = Math.min(totalPages, startP + maxButtons - 1);
+      if (endP - startP < maxButtons - 1) {
+        startP = Math.max(1, endP - maxButtons + 1);
+      }
+
+      if (startP > 1) {
+        numsHtml += `<button class="admin-btn admin-btn-ghost admin-btn-sm" onclick="goToPaymentPage(1)" style="padding:4px 8px;min-width:28px">1</button>`;
+        if (startP > 2) numsHtml += `<span style="padding:0 4px;color:var(--text-3)">…</span>`;
+      }
+
+      for (let p = startP; p <= endP; p++) {
+        numsHtml += `<button class="admin-btn ${p === currentPaymentPage ? 'admin-btn-primary' : 'admin-btn-ghost'} admin-btn-sm" onclick="goToPaymentPage(${p})" style="padding:4px 8px;min-width:28px">${p}</button>`;
+      }
+
+      if (endP < totalPages) {
+        if (endP < totalPages - 1) numsHtml += `<span style="padding:0 4px;color:var(--text-3)">…</span>`;
+        numsHtml += `<button class="admin-btn admin-btn-ghost admin-btn-sm" onclick="goToPaymentPage(${totalPages})" style="padding:4px 8px;min-width:28px">${totalPages}</button>`;
+      }
+      numWrap.innerHTML = numsHtml;
+    }
+  }
+
+  window.changePaymentPage = function(delta) {
+    currentPaymentPage += delta;
+    filterPayments(false);
+  };
+
+  window.goToPaymentPage = function(page) {
+    currentPaymentPage = page;
+    filterPayments(false);
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    filterPayments(true);
+  });
+
+  function openPaymentDetail(p) {
+    currentActivePayment = p;
+    document.getElementById('mp-invoice').textContent = p.invoiceNumber || ('INV-' + p.id.slice(0,8).toUpperCase());
+    document.getElementById('mp-date').textContent = p.createdAt ? 'Dibuat pada: ' + new Date(p.createdAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) : 'Tanggal tidak tersedia';
+
+    const pAmount = Number(p.amount || p.total || p.nominal || 0);
+    const st = (p.status || 'pending').toLowerCase();
+    const isSuccess = st === 'success' || st === 'paid' || st === 'settlement';
+
+    let qrisHtml = '';
+    const qrisSrc = p.qrisUrl || p.qr_url || (p.qr_content ? ('https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(p.qr_content)) : null);
+    if (qrisSrc) {
+      qrisHtml = `
+        <div style="background:var(--surface-2); padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:18px; text-align:center;">
+          <div style="font-size:12px; font-weight:700; color:var(--text-2); margin-bottom:10px">Barcode / QRIS Pembayaran</div>
+          <div class="qris-preview-box">
+            <img src="${qrisSrc}" alt="QRIS" />
+            <div style="margin-top:8px; font-size:11px; color:#666; font-family:monospace">Scan QRIS untuk menyelesaikan pembayaran</div>
+          </div>
+          ${p.checkoutUrl ? `<div style="margin-top:10px"><a href="${p.checkoutUrl}" target="_blank" class="admin-btn admin-btn-ghost admin-btn-sm">Buka Halaman Checkout Gateway ↗</a></div>` : ''}
+        </div>
+      `;
+    }
+
+    let html = `
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px;">
+        <div class="admin-info-card" style="background:var(--surface-2); padding:14px; border-radius:12px; border:1px solid var(--border)">
+          <div style="font-size:11px; color:var(--text-3); text-transform:uppercase; font-weight:700; margin-bottom:6px">Informasi Pembeli</div>
+          <div style="font-size:14px; font-weight:700; color:var(--text)">${p.userName || 'User'}</div>
+          <div style="font-size:12px; color:var(--text-2); margin-top:2px">Email: ${p.userEmail || '-'}</div>
+          <div style="font-size:12px; color:var(--text-2); margin-top:2px">No. WhatsApp: ${p.userPhone || '-'}</div>
+          <div style="font-size:11px; color:var(--text-3); font-family:monospace; margin-top:4px">UID: ${p.userId || '-'}</div>
+        </div>
+
+        <div class="admin-info-card" style="background:var(--surface-2); padding:14px; border-radius:12px; border:1px solid var(--border)">
+          <div style="font-size:11px; color:var(--text-3); text-transform:uppercase; font-weight:700; margin-bottom:6px">Paket & Nominal</div>
+          <div style="display:flex; align-items:center; gap:8px">
+            <span class="plan-tag ${(p.planKey||'basic').toLowerCase()}">${p.planName || p.planKey || 'Basic'}</span>
+            <span style="font-size:16px; font-weight:800; color:var(--text)">Rp ${pAmount.toLocaleString('id-ID')}</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-2); margin-top:6px">Gateway: <strong>${p.gateway || 'Paydisini'}</strong> (${p.serviceName || 'QRIS'})</div>
+          ${p.fee ? `<div style="font-size:12px; color:var(--text-3); margin-top:2px">Admin Fee: Rp ${Number(p.fee).toLocaleString('id-ID')}</div>` : ''}
+          ${p.paidAt ? `<div style="font-size:12px; color:#34c759; margin-top:4px">Dibayar pada: ${new Date(p.paidAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}</div>` : ''}
+        </div>
+      </div>
+
+      ${qrisHtml}
+
+      <div style="background:var(--surface-2); padding:16px; border-radius:12px; border:1px solid var(--border)">
+        <div style="font-size:13px; font-weight:700; color:var(--text); margin-bottom:12px">Kelola Status Transaksi</div>
+        <div class="admin-form-group">
+          <label class="admin-label">Ubah Status Transaksi</label>
+          <select class="admin-select" id="mp-status-select">
+            <option value="success" ${isSuccess ? 'selected' : ''}>Sukses / Lunas (Success)</option>
+            <option value="pending" ${st === 'pending' ? 'selected' : ''}>Menunggu Pembayaran (Pending)</option>
+            <option value="expired" ${st === 'expired' ? 'selected' : ''}>Kadaluarsa (Expired)</option>
+            <option value="failed" ${st === 'failed' ? 'selected' : ''}>Gagal (Failed)</option>
+            <option value="canceled" ${st === 'canceled' ? 'selected' : ''}>Dibatalkan (Canceled)</option>
+          </select>
+        </div>
+        <div class="admin-form-group" style="display:flex; align-items:center; gap:10px; margin-top:10px">
+          <input type="checkbox" id="mp-auto-upgrade" checked style="width:18px; height:18px; accent-color:var(--blue); cursor:pointer" />
+          <label for="mp-auto-upgrade" class="admin-label" style="margin:0; cursor:pointer">
+            Otomatis aktifkan/upgrade plan <strong>${(p.planKey || 'basic').toUpperCase()}</strong> untuk user ini bila status disimpan sebagai Lunas (Sukses).
+          </label>
+        </div>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+          <div style="font-size:11.5px; color:var(--text-3)">Deposit ID: <code>${p.depositId || '-'}</code></div>
+          <button class="admin-btn admin-btn-secondary admin-btn-sm" type="button" onclick="checkCurrentPaymentGateway()">
+            🌐 Cek Status di Gateway (${(p.gateway || 'Paydisini').toUpperCase()})
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('mp-body').innerHTML = html;
+    openModal('modal-payment-detail');
+  }
+
+  async function savePaymentStatus() {
+    if (!currentActivePayment) return;
+    const status = document.getElementById('mp-status-select').value;
+    const autoUpgrade = document.getElementById('mp-auto-upgrade').checked;
+
+    try {
+      const res = await fetch(`/admin/api/payments/${currentActivePayment.id}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, autoUpgrade })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        showToast('Status transaksi berhasil diperbarui!', 'success');
+        closeModal('modal-payment-detail');
+        setTimeout(() => location.reload(), 600);
+      } else {
+        showToast('Gagal: ' + (data.message || 'Terjadi kesalahan'), 'error');
+      }
+    } catch {
+      showToast('Gagal menghubungi server', 'error');
+    }
+  }
+
+  async function quickVerifyPayment(id, userName, planKey) {
+    showConfirm({
+      title: 'Verifikasi Pembayaran Manual?',
+      desc: `Apakah kamu ingin menandai pembayaran untuk ${userName} (Plan: ${planKey.toUpperCase()}) sebagai LUNAS dan otomatis mengaktifkan plannya?`,
+      type: 'primary',
+      confirmLabel: 'Ya, Verifikasi & Aktifkan',
+      onConfirm: async () => {
+        try {
+          const res = await fetch(`/admin/api/payments/${id}/status`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'success', autoUpgrade: true })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            showToast('Pembayaran berhasil diverifikasi dan plan diaktifkan!', 'success');
+            setTimeout(() => location.reload(), 600);
+          } else {
+            showToast('Gagal: ' + (data.message || 'Terjadi kesalahan'), 'error');
+          }
+        } catch {
+          showToast('Gagal menghubungi server', 'error');
+        }
+      }
+    });
+  }
+
+  async function deleteCurrentPayment() {
+    if (!currentActivePayment) return;
+    deletePayment(currentActivePayment.id);
+  }
+
+  async function deletePayment(id) {
+    showConfirm({
+      title: 'Hapus Data Transaksi?',
+      desc: 'Riwayat transaksi pembayaran ini akan dihapus permanen dari database.',
+      type: 'danger',
+      confirmLabel: 'Ya, Hapus',
+      onConfirm: async () => {
+        try {
+          const res = await fetch(`/admin/api/payments/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (data.ok) {
+            showToast('Transaksi berhasil dihapus', 'success');
+            closeModal('modal-payment-detail');
+            setTimeout(() => location.reload(), 600);
+          } else {
+            showToast('Gagal: ' + (data.message || 'Terjadi kesalahan'), 'error');
+          }
+        } catch {
+          showToast('Gagal menghubungi server', 'error');
+        }
+      }
+    });
+  }
+
+  async function syncPaymentsWithGateway() {
+    showToast('Menghubungi gateway untuk menyinkronkan seluruh transaksi pending/expired...', 'info');
+    try {
+      const res = await fetch('/admin/api/payments/sync-gateway', { method: 'POST' });
+      const data = await res.json();
+      if (data.ok) {
+        const r = data.result || {};
+        showToast(`Sinkronisasi selesai! ${r.totalChecked || 0} diperiksa, ${r.successCount || 0} terbayar baru.`, 'success');
+        setTimeout(() => location.reload(), 900);
+      } else {
+        showToast('Gagal sinkron: ' + (data.message || 'Terjadi kesalahan'), 'error');
+      }
+    } catch {
+      showToast('Gagal menghubungi server', 'error');
+    }
+  }
+
+  async function checkGatewaySingle(id, depositId) {
+    showToast(`Mengecek status ${depositId} di gateway...`, 'info');
+    try {
+      const res = await fetch(`/admin/api/payments/${id}/check-gateway`, { method: 'POST' });
+      const data = await res.json();
+      if (data.ok) {
+        const r = data.result || {};
+        if (r.paid) {
+          showToast(`Berhasil! Transaksi ${depositId} terkonfirmasi LUNAS & plan telah aktif.`, 'success');
+        } else {
+          showToast(`Status di gateway: ${r.status || r.rawStatus || 'Pending / Belum Terbayar'}`, 'info');
+        }
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        showToast('Gagal: ' + (data.message || 'Terjadi kesalahan'), 'error');
+      }
+    } catch {
+      showToast('Gagal menghubungi server', 'error');
+    }
+  }
+
+  async function checkCurrentPaymentGateway() {
+    if (!currentActivePayment) return;
+    await checkGatewaySingle(currentActivePayment.id, currentActivePayment.depositId);
+  }
+</script>
+</body>
+</html>

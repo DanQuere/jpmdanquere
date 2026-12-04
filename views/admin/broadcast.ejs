@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — DANQUERE Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script>(function(){document.documentElement.setAttribute('data-theme','dark')})()</script>
+  <style>
+    .bc-studio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 992px) {
+      .bc-studio-grid {
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+    }
+    .bc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-sizing: border-box;
+    }
+    .bc-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .bc-type-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: 11px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .bc-type-btn {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .bc-type-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .media-dropzone {
+      border: 2px dashed rgba(0, 122, 255, 0.35);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 14px;
+    }
+    .media-dropzone:hover {
+      border-color: var(--blue);
+      background: rgba(0, 122, 255, 0.04);
+    }
+    .media-preview-container {
+      margin-top: 12px;
+      border-radius: 10px;
+      overflow: hidden;
+      display: none;
+    }
+    .media-preview-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+      object-fit: contain;
+      background: #000;
+    }
+    .media-preview-audio {
+      width: 100%;
+      margin-top: 10px;
+      outline: none;
+    }
+    .target-mode-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .target-mode-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .target-mode-card.active {
+      border-color: var(--blue);
+      background: rgba(0, 122, 255, 0.1);
+    }
+    .target-mode-card input {
+      display: none;
+    }
+    .progress-bar-wrap {
+      background: var(--surface-2);
+      border-radius: 20px;
+      height: 10px;
+      width: 100%;
+      overflow: hidden;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #007aff, #10b981);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .group-checklist-box {
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .group-check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background 0.15s;
+    }
+    .group-check-item:hover {
+      background: rgba(255,255,255,0.05);
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-sidebar', { page: typeof page !== 'undefined' ? page : 'broadcast' }) %>
+
+<div class="admin-main">
+  <%- include('../partials/admin-topbar', { title: 'Broadcast Sesi Bot User', subtitle: 'Kirim siaran pesan teks, gambar/foto, dan audio suara menggunakan sesi bot yang sedang online' }) %>
+
+  <div class="admin-content">
+
+    <!-- Active Broadcast Running Notification / Control Banner -->
+    <div id="active-bc-banner" class="admin-card" style="display:<%= (activeState && activeState.active) ? 'block' : 'none' %>;border-color:rgba(0,122,255,0.4);background:linear-gradient(135deg, rgba(0,122,255,0.12) 0%, rgba(16,185,129,0.1) 100%);margin-bottom:20px;padding:18px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px">
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px">
+            <span class="dot dot-green"></span>
+            Siaran Sedang Berjalan di Latar Belakang
+          </div>
+          <div id="active-bc-sub" style="font-size:12px;color:var(--text-2);margin-top:2px">
+            Mengirim ke <span id="active-current-target"><%= activeState?.currentJid || 'Menyiapkan...' %></span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" style="background:#ff3b30;color:#fff;border:none;font-size:12px;padding:6px 14px" onclick="stopActiveBroadcast()">
+          Hentikan Broadcast
+        </button>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div id="active-progress-fill" class="progress-bar-fill" style="width:<%= activeState ? Math.round((activeState.sent + activeState.failed) / (activeState.total || 1) * 100) : 0 %>%"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-3)">
+        <div>Terkirim: <strong id="active-sent-count" style="color:#10b981"><%= activeState?.sent || 0 %></strong> / Total: <strong id="active-total-count"><%= activeState?.total || 0 %></strong></div>
+        <div>Gagal: <strong id="active-failed-count" style="color:#ff3b30"><%= activeState?.failed || 0 %></strong></div>
+      </div>
+    </div>
+
+    <!-- Main Broadcast Studio Grid -->
+    <div class="bc-studio-grid">
+
+      <!-- Left Column: Form Setup -->
+      <div>
+        <form id="admin-bc-form" onsubmit="submitAdminBroadcast(event)">
+
+          <!-- Card 1: Pilih Bot Pengirim -->
+          <div class="bc-card">
+            <div class="bc-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--blue)"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>
+              Langkah 1: Pilih Bot Pengirim
+            </div>
+
+            <% if (connectedBots.length === 0) { %>
+              <div style="background:rgba(255,59,48,0.1);border:1px solid rgba(255,59,48,0.25);border-radius:10px;padding:12px 14px;font-size:12.5px;color:#ff3b30">
+                Tidak ada sesi bot user yang sedang online saat ini. Tunggu hingga user menghubungkan bot WhatsApp ke sistem.
+              </div>
+            <% } else { %>
+              <div style="margin-bottom:12px">
+                <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;cursor:pointer">
+                  <input type="radio" name="bot_select_mode" value="all" checked onchange="onBotModeChange()" style="accent-color:var(--blue);width:16px;height:16px" />
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--text)">Semua Bot Online (Rotasi Otomatis)</div>
+                    <div style="font-size:11.5px;color:var(--text-3)">Beban terbagi merata ke seluruh <%= connectedBots.length %> sesi bot yang terhubung</div>
+                  </div>
+                </label>
+              </div>
+
+              <div>
+                <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;cursor:pointer">
+                  <input type="radio" name="bot_select_mode" value="single" onchange="onBotModeChange()" style="accent-color:var(--blue);width:16px;height:16px" />
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--text)">Pilih 1 Bot Spesifik</div>
+                    <div style="font-size:11.5px;color:var(--text-3)">Kirim hanya menggunakan satu nomor bot tertentu</div>
+                  </div>
+                </label>
+              </div>
+
+              <div id="single-bot-dropdown" style="display:none;margin-top:10px">
+                <select id="selected-single-bot" class="form-input" style="width:100%" onchange="onSingleBotSelected()">
+                  <% connectedBots.forEach(b => { %>
+                    <option value="<%= b.sessionId %>">+<%= b.phone %> (<%= b.username %> - <%= b.pushName %>)</option>
+                  <% }) %>
+                </select>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Card 2: Target Broadcast -->
+          <div class="bc-card">
+            <div class="bc-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--blue)"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Langkah 2: Target Penerima
+            </div>
+
+            <div class="target-mode-selector">
+              <div class="target-mode-card active" onclick="setTargetMode('manual', this)">
+                <div style="font-size:13px;font-weight:700;color:var(--text)">Input Nomor</div>
+                <div style="font-size:10.5px;color:var(--text-3);margin-top:2px">Ketik / Paste Nomor</div>
+              </div>
+
+              <div class="target-mode-card" onclick="setTargetMode('groups', this)">
+                <div style="font-size:13px;font-weight:700;color:var(--text)">Grup WhatsApp</div>
+                <div style="font-size:10.5px;color:var(--text-3);margin-top:2px">Dari Bot Terpilih</div>
+              </div>
+
+              <div class="target-mode-card" onclick="setTargetMode('contacts', this)">
+                <div style="font-size:13px;font-weight:700;color:var(--text)">Database Kontak</div>
+                <div style="font-size:10.5px;color:var(--text-3);margin-top:2px">Seluruh Kontak App</div>
+              </div>
+            </div>
+
+            <!-- Manual JIDs / Phone Numbers input -->
+            <div id="target-wrap-manual">
+              <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">
+                Daftar Nomor WhatsApp (Pisahkan dengan baris baru atau koma):
+              </label>
+              <textarea id="manual_jids" class="form-input" rows="5" placeholder="Contoh:&#10;08123456789&#10;628987654321&#10;082112345678" style="width:100%;box-sizing:border-box;font-family:monospace;font-size:12.5px"></textarea>
+            </div>
+
+            <!-- Group list selection -->
+            <div id="target-wrap-groups" style="display:none">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <label style="font-size:12px;font-weight:600;color:var(--text-2)">Daftar Grup Bot:</label>
+                <div style="display:flex;gap:6px">
+                  <button type="button" class="btn btn-sm" onclick="fetchBotGroups()" style="font-size:11px;padding:3px 8px">Ambil Grup</button>
+                  <button type="button" class="btn btn-sm" onclick="toggleAllGroups(true)" style="font-size:11px;padding:3px 8px">Pilih Semua</button>
+                </div>
+              </div>
+              <div id="groups-loading" style="display:none;text-align:center;padding:16px;color:var(--text-3);font-size:12px">Memuat data grup...</div>
+              <div id="groups-checklist" class="group-checklist-box">
+                <div style="color:var(--text-3);font-size:12px;text-align:center;padding:12px">Pilih bot tunggal pada Langkah 1, lalu klik "Ambil Grup"</div>
+              </div>
+            </div>
+
+            <!-- Contacts info -->
+            <div id="target-wrap-contacts" style="display:none">
+              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12.5px;color:var(--text-2)">
+                Sistem akan mengirimkan siaran ke seluruh kontak yang telah tersimpan di dalam database aplikasi secara otomatis.
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Format Pesan & Media (Teks, Foto, Audio) -->
+          <div class="bc-card">
+            <div class="bc-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--blue)"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Langkah 3: Format Pesan &amp; Media (Foto / Audio)
+            </div>
+
+            <div class="bc-type-tabs">
+              <button type="button" class="bc-type-btn active" onclick="setMediaType('none', this)">
+                <span>Teks Saja</span>
+              </button>
+              <button type="button" class="bc-type-btn" onclick="setMediaType('image', this)">
+                <span>Foto / Gambar</span>
+              </button>
+              <button type="button" class="bc-type-btn" onclick="setMediaType('audio', this)">
+                <span>Audio / Suara</span>
+              </button>
+            </div>
+
+            <!-- Media Upload Box (Shown when mediaType is image or audio) -->
+            <div id="media-upload-section" style="display:none">
+              <input type="file" id="media_file_input" style="display:none" onchange="onFileSelected(this)" />
+              <div class="media-dropzone" onclick="document.getElementById('media_file_input').click()">
+                <div id="dropzone-label" style="font-size:13px;font-weight:600;color:var(--text)">
+                  Klik untuk memilih file media dari komputer / ponsel
+                </div>
+                <div style="font-size:11px;color:var(--text-3);margin-top:4px">
+                  Support format JPG, PNG, WEBP, MP3, WAV, OGG, M4A
+                </div>
+              </div>
+
+              <!-- Direct Media URL input -->
+              <div style="margin-top:12px">
+                <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">
+                  Atau Masukkan Link / URL Media Langsung:
+                </label>
+                <input type="url" id="media_url_input" class="form-input" placeholder="https://contoh.com/foto.jpg" style="width:100%" oninput="onMediaUrlEntered(this.value)" />
+                <div style="font-size:11px;color:var(--text-3);margin-top:3px">
+                  Bisa gunakan URL langsung foto (JPG, PNG, WEBP) atau audio online.
+                </div>
+              </div>
+
+              <!-- Audio specific options -->
+              <div id="audio-options-wrap" style="display:none;margin-top:12px;margin-bottom:12px">
+                <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);cursor:pointer">
+                  <input type="checkbox" id="audio_ptt_checkbox" style="width:16px;height:16px;accent-color:var(--blue)" />
+                  <span>Kirim sebagai Pesan Suara / Voice Note (PTT)</span>
+                </label>
+              </div>
+
+              <div id="media-preview-box" class="media-preview-container">
+                <img id="image-preview" class="media-preview-img" style="display:none" />
+                <audio id="audio-preview" class="media-preview-audio" controls style="display:none"></audio>
+              </div>
+            </div>
+
+            <!-- Message Textarea -->
+            <div style="margin-top:12px">
+              <label id="msg-text-label" style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">
+                Isi Pesan Teks:
+              </label>
+              <textarea id="message_text" class="form-input" rows="5" placeholder="Tuliskan pesan broadcast Anda di sini..." style="width:100%;box-sizing:border-box;font-size:13px;line-height:1.5"></textarea>
+            </div>
+          </div>
+
+          <!-- Card 4: Pengaturan & Submit -->
+          <div class="bc-card">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+              <div>
+                <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Jeda Antar Pesan (Detik)</label>
+                <input type="number" id="delay_seconds" class="form-input" value="3" min="1" max="30" style="width:100%" />
+              </div>
+              <div style="display:flex;flex-direction:column;justify-content:flex-end">
+                <div style="font-size:11px;color:var(--text-3);line-height:1.4">
+                  Rekomendasi jeda minimal 2-4 detik untuk menjaga reputasi nomor WhatsApp bot.
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-submit-bc" class="btn btn-primary" style="width:100%;padding:14px;font-size:14px;font-weight:700;border-radius:10px;justify-content:center" <%= connectedBots.length === 0 ? 'disabled' : '' %>>
+              Mulai Broadcast Sekarang
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Live Status & Riwayat Broadcast -->
+      <div>
+
+        <!-- Live Connected Bots Monitor -->
+        <div class="bc-card">
+          <div class="bc-title" style="justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:7px">
+              <span class="dot dot-green"></span>
+              Sesi Bot User yang Tersambung (<%= connectedBots.length %>)
+            </div>
+            <button type="button" class="btn btn-sm" onclick="location.reload()" style="font-size:11px;padding:3px 8px">Refresh</button>
+          </div>
+
+          <% if (connectedBots.length === 0) { %>
+            <div style="color:var(--text-3);font-size:12px;padding:10px 0">
+              Belum ada bot yang terhubung saat ini.
+            </div>
+          <% } else { %>
+            <div style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto">
+              <% connectedBots.forEach(b => { %>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px">
+                  <div>
+                    <div style="font-weight:700;color:var(--text);font-size:13px">+<%= b.phone %></div>
+                    <div style="font-size:11px;color:var(--text-3)"><%= b.pushName %> · Pemilik: @<%= b.username %></div>
+                  </div>
+                  <span class="status-pill success">Online</span>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Riwayat Broadcast Admin -->
+        <div class="bc-card">
+          <div class="bc-title" style="justify-content:space-between">
+            <span>Riwayat Broadcast Admin</span>
+            <span style="font-size:11.5px;color:var(--text-3)"><%= history.length %> Riwayat</span>
+          </div>
+
+          <% if (history.length === 0) { %>
+            <div style="text-align:center;padding:26px 10px;color:var(--text-3);font-size:12.5px">
+              Belum ada riwayat pengiriman siaran.
+            </div>
+          <% } else { %>
+            <div style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto">
+              <% history.forEach(h => { %>
+                <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+                    <div>
+                      <span class="status-pill <%= h.status === 'completed' ? 'success' : (h.status === 'running' ? 'pending' : 'failed') %>" style="font-size:10px">
+                        <%= (h.status || 'completed').toUpperCase() %>
+                      </span>
+                      <span style="font-size:11px;color:var(--text-3);margin-left:6px">
+                        <%= new Date(h.startedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+                      </span>
+                    </div>
+                    <button type="button" style="background:transparent;border:none;color:#ff3b30;cursor:pointer;font-size:11px" onclick="deleteHistoryItem('<%= h.id %>')">Hapus</button>
+                  </div>
+
+                  <div style="font-size:12px;color:var(--text);margin:6px 0;line-height:1.4">
+                    <%= h.messageText ? h.messageText.slice(0, 100) : (h.mediaType ? ('[Media ' + h.mediaType + ']') : '-') %>
+                  </div>
+
+                  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-3)">
+                    <div>Media: <strong style="color:var(--text)"><%= (h.mediaType || 'none').toUpperCase() %></strong></div>
+                    <div>Terkirim: <strong style="color:#10b981"><%= h.sent || 0 %></strong> / Total: <%= h.total || 0 %></div>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script src="/js/admin.js"></script>
+<script>
+  let currentTargetMode = 'manual';
+  let currentMediaType = 'none';
+  let selectedFile = null;
+  let statusPollTimer = null;
+
+  function onBotModeChange() {
+    const isSingle = document.querySelector('input[name="bot_select_mode"]:checked').value === 'single';
+    const dropdown = document.getElementById('single-bot-dropdown');
+    dropdown.style.display = isSingle ? 'block' : 'none';
+    if (isSingle && currentTargetMode === 'groups') {
+      fetchBotGroups();
+    }
+  }
+
+  function onSingleBotSelected() {
+    if (currentTargetMode === 'groups') {
+      fetchBotGroups();
+    }
+  }
+
+  function setTargetMode(mode, el) {
+    currentTargetMode = mode;
+    document.querySelectorAll('.target-mode-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+
+    document.getElementById('target-wrap-manual').style.display = mode === 'manual' ? 'block' : 'none';
+    document.getElementById('target-wrap-groups').style.display = mode === 'groups' ? 'block' : 'none';
+    document.getElementById('target-wrap-contacts').style.display = mode === 'contacts' ? 'block' : 'none';
+
+    if (mode === 'groups') {
+      fetchBotGroups();
+    }
+  }
+
+  function setMediaType(type, btn) {
+    currentMediaType = type;
+    document.querySelectorAll('.bc-type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const uploadSec = document.getElementById('media-upload-section');
+    const audioOpts = document.getElementById('audio-options-wrap');
+    const textLabel = document.getElementById('msg-text-label');
+
+    if (type === 'none') {
+      uploadSec.style.display = 'none';
+      audioOpts.style.display = 'none';
+      textLabel.textContent = 'Isi Pesan Teks:';
+    } else if (type === 'image') {
+      uploadSec.style.display = 'block';
+      audioOpts.style.display = 'none';
+      textLabel.textContent = 'Caption Gambar (Opsional):';
+      document.getElementById('media_file_input').accept = 'image/*';
+      document.getElementById('dropzone-label').textContent = 'Klik untuk memilih Foto / Gambar';
+    } else if (type === 'audio') {
+      uploadSec.style.display = 'block';
+      audioOpts.style.display = 'block';
+      textLabel.textContent = 'Keterangan Pesan (Opsional):';
+      document.getElementById('media_file_input').accept = 'audio/*';
+      document.getElementById('dropzone-label').textContent = 'Klik untuk memilih File Audio / Musik';
+    }
+  }
+
+  function onFileSelected(input) {
+    if (!input.files || input.files.length === 0) return;
+    selectedFile = input.files[0];
+    document.getElementById('dropzone-label').textContent = 'File terpilih: ' + selectedFile.name;
+
+    const previewBox = document.getElementById('media-preview-box');
+    const imgPreview = document.getElementById('image-preview');
+    const audioPreview = document.getElementById('audio-preview');
+
+    previewBox.style.display = 'block';
+
+    if (selectedFile.type.startsWith('image/')) {
+      imgPreview.style.display = 'block';
+      audioPreview.style.display = 'none';
+      imgPreview.src = URL.createObjectURL(selectedFile);
+    } else if (selectedFile.type.startsWith('audio/')) {
+      imgPreview.style.display = 'none';
+      audioPreview.style.display = 'block';
+      audioPreview.src = URL.createObjectURL(selectedFile);
+    }
+  }
+
+  function onMediaUrlEntered(url) {
+    url = (url || '').trim();
+    const previewBox = document.getElementById('media-preview-box');
+    const imgPreview = document.getElementById('image-preview');
+    const audioPreview = document.getElementById('audio-preview');
+
+    if (!url) {
+      if (!selectedFile) previewBox.style.display = 'none';
+      return;
+    }
+
+    previewBox.style.display = 'block';
+    if (/\.(mp3|wav|ogg|m4a)(\?.*)?$/i.test(url) || currentMediaType === 'audio') {
+      imgPreview.style.display = 'none';
+      audioPreview.style.display = 'block';
+      audioPreview.src = url;
+    } else {
+      imgPreview.style.display = 'block';
+      audioPreview.style.display = 'none';
+      imgPreview.src = url;
+    }
+  }
+
+  async function fetchBotGroups() {
+    const singleRadio = document.querySelector('input[name="bot_select_mode"]:checked');
+    let sessionId = '';
+    if (singleRadio && singleRadio.value === 'single') {
+      sessionId = document.getElementById('selected-single-bot').value;
+    } else {
+      const select = document.getElementById('selected-single-bot');
+      if (select && select.options.length > 0) {
+        sessionId = select.options[0].value;
+      }
+    }
+
+    if (!sessionId) {
+      alert('Pilih bot terlebih dahulu');
+      return;
+    }
+
+    const loader = document.getElementById('groups-loading');
+    const list = document.getElementById('groups-checklist');
+    loader.style.display = 'block';
+    list.innerHTML = '';
+
+    try {
+      const res = await fetch('/admin/api/broadcast/groups?sessionId=' + sessionId);
+      const data = await res.json();
+      loader.style.display = 'none';
+
+      if (data.ok && Array.isArray(data.groups) && data.groups.length > 0) {
+        list.innerHTML = data.groups.map((g, i) => `
+          <label class="group-check-item">
+            <input type="checkbox" name="group_jids" value="${g.jid}" checked style="width:16px;height:16px;accent-color:var(--blue)" />
+            <div style="flex:1">
+              <div style="color:var(--text);font-weight:600">${g.name}</div>
+              <div style="color:var(--text-3);font-size:11px">${g.size} Anggota · JID: ${g.jid}</div>
+            </div>
+          </label>
+        `).join('');
+      } else {
+        list.innerHTML = '<div style="color:var(--text-3);text-align:center;padding:10px">Bot ini tidak memiliki grup terdaftar.</div>';
+      }
+    } catch (err) {
+      loader.style.display = 'none';
+      list.innerHTML = '<div style="color:#ff3b30;text-align:center;padding:10px">Gagal memuat grup: ' + err.message + '</div>';
+    }
+  }
+
+  function toggleAllGroups(checked) {
+    document.querySelectorAll('input[name="group_jids"]').forEach(c => c.checked = checked);
+  }
+
+  async function submitAdminBroadcast(e) {
+    e.preventDefault();
+
+    const botMode = document.querySelector('input[name="bot_select_mode"]:checked')?.value || 'all';
+    let botSessionIds = [];
+    if (botMode === 'single') {
+      botSessionIds = [document.getElementById('selected-single-bot').value];
+    } else {
+      botSessionIds = ['all'];
+    }
+
+    let manualJids = document.getElementById('manual_jids').value;
+    let selectedGroupJids = [];
+    if (currentTargetMode === 'groups') {
+      document.querySelectorAll('input[name="group_jids"]:checked').forEach(c => selectedGroupJids.push(c.value));
+      if (selectedGroupJids.length === 0) {
+        alert('Pilih minimal 1 grup tujuan');
+        return;
+      }
+    }
+
+    if (currentTargetMode === 'manual' && !manualJids.trim()) {
+      alert('Masukkan nomor atau JID target');
+      return;
+    }
+
+    const messageText = document.getElementById('message_text').value;
+    const mediaUrlInput = document.getElementById('media_url_input')?.value?.trim() || '';
+
+    if (currentMediaType === 'none' && !messageText.trim()) {
+      alert('Tuliskan teks pesan broadcast');
+      return;
+    }
+
+    if ((currentMediaType === 'image' || currentMediaType === 'audio') && !selectedFile && !mediaUrlInput) {
+      alert('Pilih file media atau masukkan URL media yang akan dikirim');
+      return;
+    }
+
+    if (!confirm('Mulai pengiriman broadcast sekarang?')) return;
+
+    const btn = document.getElementById('btn-submit-bc');
+    btn.disabled = true;
+    btn.textContent = 'Memulai Broadcast...';
+
+    const formData = new FormData();
+    formData.append('botSessionIds', JSON.stringify(botSessionIds));
+    formData.append('targetMode', currentTargetMode);
+    formData.append('manualJids', manualJids);
+    formData.append('selectedGroupJids', JSON.stringify(selectedGroupJids));
+    formData.append('messageText', messageText);
+    formData.append('mediaType', currentMediaType);
+    formData.append('delayMs', (Number(document.getElementById('delay_seconds').value) || 3) * 1000);
+    formData.append('ptt', document.getElementById('audio_ptt_checkbox').checked);
+
+    if (selectedFile) {
+      formData.append('media', selectedFile);
+    }
+    if (mediaUrlInput) {
+      formData.append('mediaUrl', mediaUrlInput);
+    }
+
+    try {
+      const res = await fetch('/admin/api/broadcast/send', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      btn.disabled = false;
+      btn.textContent = 'Mulai Broadcast Sekarang';
+
+      if (data.ok) {
+        alert('Broadcast berhasil dimulai di latar belakang!');
+        startStatusPolling();
+      } else {
+        alert('Gagal: ' + (data.message || 'Terjadi kesalahan'));
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Mulai Broadcast Sekarang';
+      alert('Error: ' + err.message);
+    }
+  }
+
+  function startStatusPolling() {
+    if (statusPollTimer) clearInterval(statusPollTimer);
+    document.getElementById('active-bc-banner').style.display = 'block';
+
+    statusPollTimer = setInterval(async () => {
+      try {
+        const res = await fetch('/admin/api/broadcast/status');
+        const data = await res.json();
+        const state = data.state;
+
+        if (state && state.active) {
+          document.getElementById('active-bc-banner').style.display = 'block';
+          document.getElementById('active-current-target').textContent = state.currentJid || 'Memproses...';
+          document.getElementById('active-sent-count').textContent = state.sent || 0;
+          document.getElementById('active-total-count').textContent = state.total || 0;
+          document.getElementById('active-failed-count').textContent = state.failed || 0;
+
+          const pct = Math.round(((state.sent + state.failed) / (state.total || 1)) * 100);
+          document.getElementById('active-progress-fill').style.width = pct + '%';
+        } else {
+          clearInterval(statusPollTimer);
+          document.getElementById('active-bc-sub').textContent = 'Broadcast selesai!';
+          setTimeout(() => location.reload(), 2000);
+        }
+      } catch {}
+    }, 1500);
+  }
+
+  async function stopActiveBroadcast() {
+    if (!confirm('Hentikan proses broadcast yang sedang berjalan?')) return;
+    try {
+      const res = await fetch('/admin/api/broadcast/stop', { method: 'POST' });
+      const data = await res.json();
+      alert(data.message || 'Broadcast dihentikan');
+      location.reload();
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  async function deleteHistoryItem(id) {
+    if (!confirm('Hapus riwayat broadcast ini?')) return;
+    try {
+      await fetch('/admin/api/broadcast/history/' + id, { method: 'DELETE' });
+      location.reload();
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  // Auto poll if already active
+  <% if (activeState && activeState.active) { %>
+    startStatusPolling();
+  <% } %>
+</script>
+
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/dashboard.css?v=1.0.2" />
+</head>
+<body class="app-body">
+
+  <%- include('partials/navbar', { user, page }) %>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title">Kirim WA Story</div>
+          <div class="topbar-sub">Post foto, video, audio, atau teks ke WhatsApp Status</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <% if (botStatus === 'connected') { %>
+          <span class="badge badge-connected"><span class="dot dot-green"></span> Bot Aktif</span>
+        <% } else { %>
+          <span class="badge badge-disconnected"><span class="dot dot-gray"></span> Bot Tidak Aktif</span>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="page-content fade-in" style="max-width:860px">
+
+      <% if (botStatus !== 'connected') { %>
+        <div class="bot-warning-banner">
+          <div class="bot-warning-banner-body">
+            <div class="bot-warning-banner-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <div class="bot-warning-banner-content">
+              <div class="bot-warning-banner-title">Bot Belum Terhubung</div>
+              <div class="bot-warning-banner-desc">Hubungkan bot WhatsApp terlebih dahulu untuk menggunakan fitur ini.</div>
+            </div>
+          </div>
+          <a href="/connect" class="btn btn-sm btn-primary bot-warning-banner-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            Hubungkan Bot
+          </a>
+        </div>
+      <% } %>
+
+      <div class="<%= botStatus !== 'connected' ? 'bot-disconnected-locked' : '' %>">
+        <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start" id="story-layout">
+
+          <!-- ── Kolom kiri: Form ── -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+
+            <!-- Tipe konten -->
+            <div class="section-card">
+              <div class="section-card-header">
+                <div class="section-card-title">Buat Story</div>
+              </div>
+              <div class="section-card-body" style="display:flex;flex-direction:column;gap:14px">
+
+                <!-- Media type tabs -->
+                <div>
+                  <div class="form-label">Tipe Konten</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap" id="story-type-tabs">
+                    <button class="btn btn-sm bc-type-btn active" data-type="text">Teks</button>
+                    <button class="btn btn-sm bc-type-btn" data-type="image">Foto</button>
+                    <button class="btn btn-sm bc-type-btn" data-type="video">Video</button>
+                    <button class="btn btn-sm bc-type-btn" data-type="audio">Audio</button>
+                  </div>
+                </div>
+
+                <!-- Text story -->
+                <div id="section-text">
+                  <div class="form-label">Teks Story</div>
+                  <textarea id="story-text" class="form-input" rows="5"
+                    placeholder="Ketik teks story kamu di sini…"
+                    style="resize:vertical;min-height:120px;font-size:15px;line-height:1.7;white-space:pre-wrap"></textarea>
+                  <div style="margin-top:10px">
+                    <div class="form-label">Warna Latar</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="bg-palette">
+                      <button class="bg-swatch active" data-color="#000000" style="background:#000000" title="Hitam"></button>
+                      <button class="bg-swatch" data-color="#1a1a2e" style="background:#1a1a2e" title="Biru Tua"></button>
+                      <button class="bg-swatch" data-color="#0077b6" style="background:#0077b6" title="Biru"></button>
+                      <button class="bg-swatch" data-color="#2dc653" style="background:#2dc653" title="Hijau"></button>
+                      <button class="bg-swatch" data-color="#e63946" style="background:#e63946" title="Merah"></button>
+                      <button class="bg-swatch" data-color="#f77f00" style="background:#f77f00" title="Oranye"></button>
+                      <button class="bg-swatch" data-color="#9b5de5" style="background:#9b5de5" title="Ungu"></button>
+                      <button class="bg-swatch" data-color="#ffffff" style="background:#ffffff;border:1px solid var(--border)" title="Putih"></button>
+                      <input type="color" id="bg-custom" value="#000000"
+                        style="width:32px;height:32px;border:none;cursor:pointer;border-radius:8px;background:transparent;padding:2px"
+                        title="Warna custom" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Media story -->
+                <div id="section-media" style="display:none;flex-direction:column;gap:10px">
+                  <div class="form-label">Upload Media <span style="color:var(--text-3);font-weight:400">(auto upload ke CDN)</span></div>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                    <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+                      Pilih File
+                      <input id="story-file" type="file" style="display:none" />
+                    </label>
+                    <div id="story-upload-status" style="font-size:13px;color:var(--text-3)">Belum ada file</div>
+                  </div>
+                  <input id="story-media-url" class="form-input" type="url"
+                    placeholder="Atau tempel URL media langsung…" style="font-size:13px" />
+                  <div id="story-preview" style="display:none;margin-top:4px"></div>
+                  <!-- Caption (tidak untuk audio) -->
+                  <div id="section-caption">
+                    <div class="form-label" id="caption-label">Caption (opsional)</div>
+                    <textarea id="story-caption" class="form-input" rows="2"
+                      placeholder="Tulis caption story…"
+                      style="resize:vertical;font-size:13px;line-height:1.6"></textarea>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Target grup -->
+            <div class="section-card">
+              <div class="section-card-header">
+                <div class="section-card-title">Target Penerima</div>
+              </div>
+              <div class="section-card-body" style="display:flex;flex-direction:column;gap:12px">
+                <div style="font-size:12px;color:var(--text-3)">Story akan dikirim sebagai <strong>Group Story</strong> ke grup yang kamu pilih di bawah</div>
+
+                <!-- Group picker (selalu tampil) -->
+                <div id="group-picker" style="display:flex;flex-direction:column;gap:10px">
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <input id="grp-search" class="form-input" placeholder="Cari grup…"
+                      style="flex:1;min-width:160px;padding:8px 12px;font-size:13px" />
+                    <button class="btn btn-ghost btn-sm" id="btn-load-groups">↺ Muat Grup</button>
+                  </div>
+
+                  <!-- Checklist Pilihan Target Grup -->
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0">
+                    <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--green);padding:6px 12px;border:1.5px solid rgba(52,199,89,0.3);border-radius:8px;background:rgba(52,199,89,0.08);user-select:none">
+                      <input type="checkbox" id="chk-story-select-open" style="width:15px;height:15px;cursor:pointer;accent-color:var(--green)" />
+                      <span id="chk-story-open-lbl">Semua Grup Terbuka</span>
+                    </label>
+                    <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--text-1);padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);user-select:none">
+                      <input type="checkbox" id="chk-story-select-all" style="width:15px;height:15px;cursor:pointer;accent-color:var(--blue)" />
+                      <span id="chk-story-all-lbl">Pilih Semua</span>
+                    </label>
+                    <button type="button" id="btn-story-clear-all" class="btn btn-ghost btn-sm" style="font-size:12px;display:none">Reset</button>
+                  </div>
+
+                  <div id="grp-list-loading" style="font-size:13px;color:var(--text-3);display:none">
+                    <span class="spinner" style="display:inline-block;width:14px;height:14px;margin-right:6px"></span>Memuat…
+                  </div>
+                  <div id="grp-list" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto"></div>
+                  <div style="font-size:12px;color:var(--text-3)">
+                    · <span id="grp-selected-count" style="color:var(--blue)">0 grup dipilih</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <button id="btn-post-story" class="btn btn-primary" style="width:100%;padding:14px;font-size:15px;font-weight:700;letter-spacing:-.01em">
+              Post ke WA Story
+            </button>
+            <div id="post-result" style="display:none;text-align:center;padding:12px;border-radius:10px;font-size:14px"></div>
+          </div>
+
+          <!-- ── Kolom kanan: Preview ── -->
+          <div style="position:sticky;top:20px">
+            <div class="section-card">
+              <div class="section-card-header">
+                <div class="section-card-title">Preview Story</div>
+              </div>
+              <div class="section-card-body" style="padding:0">
+                <div id="story-preview-frame" style="
+                  width:100%;aspect-ratio:9/16;border-radius:10px;overflow:hidden;
+                  background:#000;display:flex;align-items:center;justify-content:center;
+                  position:relative;
+                ">
+                  <!-- Text preview -->
+                  <div id="preview-text-wrap" style="
+                    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+                    padding:24px;text-align:center;
+                  ">
+                    <span id="preview-text-content" style="
+                      font-size:20px;font-weight:600;color:#fff;line-height:1.5;
+                      text-shadow:0 1px 4px rgba(0,0,0,.5);white-space:pre-wrap;word-break:break-word;
+                    ">Ketik teks di sebelah kiri…</span>
+                  </div>
+                  <!-- Media preview -->
+                  <div id="preview-media-wrap" style="display:none;width:100%;height:100%"></div>
+                  <!-- Placeholder -->
+                  <div id="preview-placeholder" style="display:none;color:rgba(255,255,255,.3);font-size:13px;text-align:center">
+                    Upload media<br>untuk melihat preview
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="section-card mt-16" style="font-size:12px;color:var(--text-3);line-height:1.8">
+              <div class="section-card-body">
+                <div style="font-weight:600;color:var(--text-2);margin-bottom:8px">Tips Story</div>
+                <div>Foto/video terbaik: rasio 9:16 (portrait)</div>
+                <div>Video maks 15 detik di WA Story</div>
+                <div>Format: JPG, PNG, GIF, MP4, AAC, MP3</div>
+                <div>Pilih grup = story dikirim sebagai Group Story</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/story.js"></script>
+</body>
+</html>

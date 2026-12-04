@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/auth.css?v=1.0.2" />
+</head>
+<body class="auth-body">
+
+  <div class="auth-layout fade-in-up">
+
+    <!-- Left branding panel (desktop) -->
+    <div class="auth-brand-panel">
+      <div class="auth-brand-bg"></div>
+      <div class="auth-brand-grid"></div>
+      <div class="auth-brand-content">
+        <div class="auth-brand-icon">
+          <img src="/logo.png" alt="DANQUERE" style="width:100%;height:100%;object-fit:contain" />
+        </div>
+        <div class="auth-brand-name">DAN<span>QUERE</span></div>
+        <div class="auth-brand-tagline">Mulai gratis hari ini — tidak perlu kartu kredit,<br>tidak perlu setup yang rumit.</div>
+        <div class="auth-brand-features">
+          <div class="auth-brand-feature">
+            <div class="auth-brand-feature-dot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            Gratis 3 hari trial tanpa batasan
+          </div>
+          <div class="auth-brand-feature">
+            <div class="auth-brand-feature-dot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            Keamanan data terjamin penuh
+          </div>
+          <div class="auth-brand-feature">
+            <div class="auth-brand-feature-dot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            Setup dalam hitungan menit
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="auth-form-panel">
+      <div class="auth-header">
+        <div class="auth-logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        </div>
+        <div class="auth-title">Buat akun baru</div>
+        <div class="auth-subtitle">Daftar gratis, mulai broadcast dalam menit</div>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error mb-16">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <%= error %>
+        </div>
+      <% } %>
+
+      <form class="auth-form" action="/register" method="POST">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <div class="input-with-icon">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <input
+              class="form-input"
+              type="text"
+              name="username"
+              placeholder="username unik Anda"
+              autocomplete="username"
+              value="<%= typeof formValues !== 'undefined' && formValues && formValues.username ? formValues.username : '' %>"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <div class="input-with-icon">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </span>
+            <input
+              class="form-input"
+              type="email"
+              name="email"
+              placeholder="nama@email.com"
+              autocomplete="email"
+              value="<%= typeof formValues !== 'undefined' && formValues && formValues.email ? formValues.email : '' %>"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nomor WhatsApp / HP</label>
+          <div class="input-with-icon">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </span>
+            <input
+              class="form-input"
+              type="tel"
+              name="phone"
+              placeholder="08xxxxxxxxxx atau 628xxxxxxxxxx"
+              autocomplete="tel"
+              value="<%= typeof formValues !== 'undefined' && formValues && formValues.phone ? formValues.phone : '' %>"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="pw-wrap">
+            <span class="input-icon" style="left:14px;position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text-3)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:17px;height:17px"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input
+              class="form-input"
+              type="password"
+              id="reg-pw"
+              name="password"
+              placeholder="Minimal 6 karakter"
+              autocomplete="new-password"
+              style="padding-left:44px"
+              required
+            />
+            <button type="button" class="pw-toggle" onclick="togglePw('reg-pw','reg-pw-eye','reg-pw-eye-off')" tabindex="-1" aria-label="Tampilkan password">
+              <svg id="reg-pw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="reg-pw-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <div class="pw-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Minimal 6 karakter
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Konfirmasi Password</label>
+          <div class="pw-wrap">
+            <span class="input-icon" style="left:14px;position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text-3)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:17px;height:17px"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </span>
+            <input
+              class="form-input"
+              type="password"
+              id="reg-pw2"
+              name="confirm"
+              placeholder="Ulangi password Anda"
+              autocomplete="new-password"
+              style="padding-left:44px"
+              required
+            />
+            <button type="button" class="pw-toggle" onclick="togglePw('reg-pw2','reg-pw2-eye','reg-pw2-eye-off')" tabindex="-1" aria-label="Tampilkan password">
+              <svg id="reg-pw2-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="reg-pw2-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+
+                <div class="form-group" style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <label class="form-label" style="margin-bottom:0">Kode Referral <span style="font-size:11px;font-weight:normal;color:var(--text-3)">(Opsional)</span></label>
+            <span id="ref-status-badge" style="font-size:11px;display:none;padding:2px 8px;border-radius:6px;font-weight:600"></span>
+          </div>
+          <div class="input-with-icon">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M16 11h6m-3-3v6"/></svg>
+            </span>
+            <input
+              class="form-input"
+              type="text"
+              id="reg-ref-code"
+              name="referral_code"
+              placeholder="Contoh: DQ8K2L9"
+              value="<%= typeof refCode !== 'undefined' && refCode ? refCode : '' %>"
+              autocomplete="off"
+              maxlength="15"
+              style="text-transform:uppercase;letter-spacing:1px;font-weight:600"
+            />
+          </div>
+          <div id="ref-feedback" style="font-size:11.5px;margin-top:6px;display:<%= (typeof referrerUsername !== 'undefined' && referrerUsername) ? 'flex' : 'none' %>;align-items:center;gap:5px;color:#10b981">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span id="ref-feedback-text"><%= (typeof referrerUsername !== 'undefined' && referrerUsername) ? ('Kode referral valid dari @' + referrerUsername) : '' %></span>
+          </div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:4px;line-height:1.4">
+            Bonus reward akan otomatis masuk ke akun pengundang saat akun Anda meng-upgrade paket minimal Basic.
+          </div>
+        </div>
+
+<div class="form-group" style="margin-top:14px;margin-bottom:14px">
+          <label style="display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--text-2);cursor:pointer;line-height:1.45">
+            <input
+              type="checkbox"
+              name="agree_tos"
+              id="agree_tos"
+              required
+              style="margin-top:2px;accent-color:var(--blue);width:16px;height:16px;cursor:pointer;flex-shrink:0"
+            />
+            <span>
+              Saya telah membaca dan menyetujui <a href="/tos" target="_blank" style="color:var(--blue);text-decoration:underline;font-weight:600">Syarat &amp; Ketentuan</a> serta <a href="/faq" target="_blank" style="color:var(--blue);text-decoration:underline;font-weight:600">Kebijakan Layanan</a> DANQUERE.
+            </span>
+          </label>
+        </div>
+
+        <!-- Anti-Bypass Captcha -->
+        <div class="dq-captcha" style="margin:16px 0"></div>
+
+        <button type="submit" class="btn btn-primary auth-submit mt-8">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          Buat Akun Gratis
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Sudah punya akun?
+        <a href="/login">Masuk di sini</a>
+      </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:16px;font-size:12px;color:var(--text-3)">
+        <a href="/tutorial" target="_blank" style="color:var(--text-2);text-decoration:none;display:inline-flex;align-items:center;gap:4px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Panduan / Tutorial
+        </a>
+        <span>&bull;</span>
+        <a href="/faq" target="_blank" style="color:var(--text-2);text-decoration:none">FAQ</a>
+        <span>&bull;</span>
+        <a href="/tos" target="_blank" style="color:var(--text-2);text-decoration:none">Syarat &amp; Ketentuan</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/captcha.js"></script>
+  <script>
+    function togglePw(inputId, eyeId, offId) {
+      const input  = document.getElementById(inputId)
+      const isHide = input.type === 'password'
+      input.type   = isHide ? 'text' : 'password'
+      const eye    = document.getElementById(eyeId)
+      const eyeOff = document.getElementById(offId)
+      if (eye)    eye.style.display = isHide ? 'none' : ''
+      if (eyeOff) eyeOff.style.display = isHide ? '' : 'none'
+    }
+    if (typeof lucide !== 'undefined') lucide.createIcons()
+  </script>
+  <%- include('partials/pwa-modal') %>
+  <script>
+    (function() {
+      const refInput = document.getElementById('reg-ref-code');
+      const badge = document.getElementById('ref-status-badge');
+      const feedback = document.getElementById('ref-feedback');
+      const feedbackText = document.getElementById('ref-feedback-text');
+      let timer = null;
+
+      function checkCode(code) {
+        code = (code || '').trim().toUpperCase();
+        if (!code) {
+          if (badge) badge.style.display = 'none';
+          if (feedback) feedback.style.display = 'none';
+          return;
+        }
+        fetch('/auth/check-referral?code=' + encodeURIComponent(code))
+          .then(res => res.json())
+          .then(data => {
+            if (data.ok) {
+              if (feedback) {
+                feedback.style.display = 'flex';
+                feedback.style.color = '#10b981';
+              }
+              if (feedbackText) feedbackText.textContent = data.msg || ('Kode referral valid dari @' + data.username);
+              if (badge) {
+                badge.style.display = 'inline-block';
+                badge.style.background = 'rgba(16, 185, 129, 0.15)';
+                badge.style.color = '#10b981';
+                badge.textContent = 'Terverifikasi';
+              }
+            } else {
+              if (feedback) {
+                feedback.style.display = 'flex';
+                feedback.style.color = '#ef4444';
+              }
+              if (feedbackText) feedbackText.textContent = data.msg || 'Kode referral tidak ditemukan';
+              if (badge) {
+                badge.style.display = 'inline-block';
+                badge.style.background = 'rgba(239, 68, 68, 0.15)';
+                badge.style.color = '#ef4444';
+                badge.textContent = 'Tidak Valid';
+              }
+            }
+          })
+          .catch(() => {
+            if (badge) badge.style.display = 'none';
+          });
+      }
+
+      if (refInput) {
+        refInput.addEventListener('input', function() {
+          clearTimeout(timer);
+          const val = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+          this.value = val;
+          timer = setTimeout(() => checkCode(val), 350);
+        });
+        if (refInput.value.trim() && (!feedbackText || !feedbackText.textContent.trim())) {
+          checkCode(refInput.value.trim());
+        }
+      }
+    })();
+  </script>
+
+</body>
+</html>

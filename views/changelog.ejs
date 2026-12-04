@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/dashboard.css?v=1.0.2" />
+  <% if (!user) { %>
+    <link rel="stylesheet" href="/css/static-page.css" />
+  <% } %>
+  <style>
+    .changelog-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding-bottom: 40px;
+    }
+
+    .changelog-hero {
+      background: linear-gradient(135deg, rgba(0, 122, 255, 0.08) 0%, rgba(88, 86, 214, 0.05) 100%);
+      border: 1px solid rgba(0, 122, 255, 0.22);
+      border-radius: var(--radius-xl, 16px);
+      padding: 24px 26px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .changelog-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .changelog-badge-current {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 122, 255, 0.15);
+      border: 1px solid rgba(0, 122, 255, 0.35);
+      color: var(--blue, #007aff);
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .changelog-hero-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text, #fff);
+      letter-spacing: -0.02em;
+      margin: 0 0 8px 0;
+      line-height: 1.3;
+    }
+
+    .changelog-hero-desc {
+      font-size: 13.5px;
+      color: var(--text-2, #a1a1aa);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* Release Card */
+    .release-card {
+      background: var(--card, #1c1c1e);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+      border-radius: var(--radius-xl, 16px);
+      padding: 24px;
+      margin-bottom: 22px;
+      transition: border-color 0.15s ease;
+    }
+    .release-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .release-card.latest {
+      border-color: rgba(0, 122, 255, 0.35);
+      box-shadow: 0 8px 28px rgba(0, 122, 255, 0.06);
+    }
+
+    .release-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      margin-bottom: 20px;
+    }
+
+    .release-version-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .release-version {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text, #fff);
+      letter-spacing: -0.01em;
+    }
+
+    .release-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .release-tag.latest {
+      background: rgba(0, 122, 255, 0.15);
+      color: var(--blue, #007aff);
+      border: 1px solid rgba(0, 122, 255, 0.3);
+    }
+    .release-tag.stable {
+      background: rgba(52, 199, 89, 0.12);
+      color: var(--green, #34c759);
+      border: 1px solid rgba(52, 199, 89, 0.25);
+    }
+    .release-tag.archived {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-3, #71717a);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    }
+
+    .release-date {
+      font-size: 12px;
+      color: var(--text-3, #8e8e93);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Change Item Groups */
+    .change-group {
+      margin-bottom: 20px;
+    }
+    .change-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .change-group-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text, #fff);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .change-group-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .change-group-icon.blue   { background: rgba(0, 122, 255, 0.15); color: var(--blue, #007aff); }
+    .change-group-icon.green  { background: rgba(52, 199, 89, 0.15); color: var(--green, #34c759); }
+    .change-group-icon.yellow { background: rgba(255, 159, 10, 0.15); color: var(--yellow, #ff9f0a); }
+    .change-group-icon.purple { background: rgba(175, 82, 222, 0.15); color: #af52de; }
+
+    .change-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .change-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-2, #d1d1d6);
+      line-height: 1.55;
+    }
+
+    .change-bullet {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue, #007aff);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+    .change-bullet.green  { background: var(--green, #34c759); }
+    .change-bullet.yellow { background: var(--yellow, #ff9f0a); }
+    .change-bullet.purple { background: #af52de; }
+
+    /* Plan comparison mini card */
+    .mini-plan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .mini-plan-card {
+      background: var(--surface-2, rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .mini-plan-name {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .mini-plan-price {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text, #fff);
+    }
+
+    .mini-plan-sub {
+      font-size: 11px;
+      color: var(--text-3, #8e8e93);
+      margin-bottom: 8px;
+    }
+
+    .mini-plan-features {
+      font-size: 11.5px;
+      color: var(--text-2, #d1d1d6);
+      line-height: 1.5;
+      padding-left: 14px;
+      margin: 0;
+    }
+
+    /* Upgrade banner */
+    .changelog-cta {
+      background: linear-gradient(135deg, rgba(0, 122, 255, 0.12) 0%, rgba(0, 81, 168, 0.08) 100%);
+      border: 1px solid rgba(0, 122, 255, 0.3);
+      border-radius: var(--radius-xl, 16px);
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .changelog-cta-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text, #fff);
+      margin: 0 0 4px 0;
+    }
+
+    .changelog-cta-desc {
+      font-size: 12.5px;
+      color: var(--text-2, #a1a1aa);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .changelog-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue, #007aff);
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .changelog-cta-btn:hover {
+      background: #0062cc;
+      transform: translateY(-1px);
+    }
+
+    /* SVG Icon utility */
+    .ico {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: inline-block;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+
+<% if (user) { %>
+<body class="app-body">
+  <%- include('partials/navbar', { user, page: 'changelog' }) %>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title">Changelog &amp; Pembaruan Sistem</div>
+          <div class="topbar-sub">Catatan rilis fitur, optimalisasi performa, dan pembaruan sistem</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <% if (botStatus === 'connected') { %>
+          <span class="badge badge-connected"><span class="dot dot-green"></span> <span class="topbar-btn-mobile-hide">Bot</span> Aktif</span>
+        <% } else { %>
+          <span class="badge badge-disconnected"><span class="dot dot-gray"></span> Tidak Aktif</span>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="page-content fade-in" style="max-width:1100px">
+<% } else { %>
+<body class="sp-body">
+  <nav class="sp-nav">
+    <a href="/" class="sp-nav-brand">
+      <img src="/logo.png" alt="DANQUERE" class="sp-nav-logo" />
+      <span>DANQUERE</span>
+    </a>
+    <div class="sp-nav-right">
+      <a href="/login" class="sp-btn-ghost sp-btn-sm">Login</a>
+      <a href="/register" class="sp-btn-primary sp-btn-sm">Daftar</a>
+    </div>
+  </nav>
+
+  <div class="sp-container" style="max-width:960px">
+    <div class="sp-page-header" style="text-align:left; margin-bottom:24px;">
+      <div class="sp-page-badge">Informasi Pembaruan</div>
+      <h1 class="sp-page-title">Changelog &amp; Catatan Rilis</h1>
+      <p class="sp-page-sub">Transparansi penuh pembaruan fitur, peningkatan infrastruktur VPS, dan kebijakan layanan.</p>
+    </div>
+<% } %>
+
+      <div class="changelog-container">
+
+        <!-- Hero Overview -->
+        <div class="changelog-hero">
+          <div class="changelog-hero-top">
+            <span class="changelog-badge-current">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              Rilis Aktif v2.5.0
+            </span>
+            <span class="release-date">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              November 2026
+            </span>
+          </div>
+          <h2 class="changelog-hero-title">Optimalisasi Broadcast, Sinkronisasi Grup &amp; Pembaruan Paket</h2>
+          <p class="changelog-hero-desc">
+            Pembaruan ini mencakup integrasi penanganan buffer media lokal untuk menghilangkan kendala kegagalan unduh media eksternal, penambahan fitur sinkronisasi grup WhatsApp langsung, serta stabilitas sesi bot multi-paralel.
+          </p>
+        </div>
+
+        <!-- Release v2.5.0 (Latest) -->
+        <div class="release-card latest">
+          <div class="release-header">
+            <div class="release-version-wrap">
+              <span class="release-version">Versi 2.5.0</span>
+              <span class="release-tag latest">Terbaru</span>
+            </div>
+            <div class="release-date">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              18 Oktober 2026 · Diperbarui November 2026
+            </div>
+          </div>
+
+          <!-- Section: Optimalisasi Broadcast Media & Buffer -->
+          <div class="change-group">
+            <div class="change-group-title">
+              <span class="change-group-icon blue">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </span>
+              Optimalisasi Broadcast Media &amp; Buffer Lokal
+            </div>
+            <ul class="change-list">
+              <li class="change-item">
+                <span class="change-bullet"></span>
+                <span><strong>Pre-buffer Media Pengiriman:</strong> File gambar, video, dan dokumen kini di-buffer sekali di memori sebelum pengiriman massal dimulai. Bot tidak perlu mengunduh ulang URL media untuk setiap grup, sehingga broadcast jauh lebih cepat dan hemat bandwidth.</span>
+              </li>
+              <li class="change-item">
+                <span class="change-bullet"></span>
+                <span><strong>Bypass Kendala Sertifikat SSL Eksternal:</strong> Mengatasi kendala pengiriman media saat menggunakan server CDN atau hosting pihak ketiga yang sertifikat SSL-nya kedaluwarsa atau bermasalah (resolusi kendala fetch failed).</span>
+              </li>
+              <li class="change-item">
+                <span class="change-bullet"></span>
+                <span><strong>Penyimpanan Media Internal:</strong> File yang diunggah melalui formulir web disimpan langsung secara lokal pada server Danquere untuk menjamin ketersediaan file dan keandalan tautan pratinjau.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Section: Fitur Sinkronisasi & Reload Grup -->
+          <div class="change-group">
+            <div class="change-group-title">
+              <span class="change-group-icon green">
+                <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              </span>
+              Fitur Sinkronisasi &amp; Reload Grup
+            </div>
+            <ul class="change-list">
+              <li class="change-item">
+                <span class="change-bullet green"></span>
+                <span><strong>Tombol Reload Grup di Daftar &amp; Target Broadcast:</strong> Tersedia tombol khusus untuk memperbarui dan menyinkronkan data grup langsung dari WhatsApp secara instan dengan satu kali klik.</span>
+              </li>
+              <li class="change-item">
+                <span class="change-bullet green"></span>
+                <span><strong>Pembersihan Cache Otomatis:</strong> Setiap tindakan Reload Grup membersihkan data cache lama dan mengambil metadata partisipan terbaru dari server WhatsApp.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Section: Penyesuaian Paket Layanan -->
+          <div class="change-group">
+            <div class="change-group-title">
+              <span class="change-group-icon yellow">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              Penyesuaian Paket Layanan &amp; Kebijakan Akun Free
+            </div>
+            <ul class="change-list">
+              <li class="change-item">
+                <span class="change-bullet yellow"></span>
+                <span><strong>Akun Free (Mode Evaluasi):</strong> Dikhususkan untuk verifikasi koneksi bot dan broadcast dasar dengan kuota 50 pesan per hari, teks standar, dan watermark resmi.</span>
+              </li>
+              <li class="change-item">
+                <span class="change-bullet yellow"></span>
+                <span><strong>Paket Berbayar:</strong> Bebas watermark, dukungan penuh untuk pengiriman media (foto, video, audio, voice note, dokumen), broadcast kontak privat, dan pengiriman WA Story status.</span>
+              </li>
+            </ul>
+
+            <!-- Mini Plan Cards -->
+            <div class="mini-plan-grid">
+              <div class="mini-plan-card">
+                <div class="mini-plan-name" style="color:var(--blue, #007aff)">
+                  <span>BASIC</span>
+                  <span class="mini-plan-price">Rp 5.000</span>
+                </div>
+                <div class="mini-plan-sub">Aktif 3 Hari · Paling Hemat</div>
+                <ul class="mini-plan-features">
+                  <li>1.000 Pesan / Hari</li>
+                  <li>Tanpa Watermark</li>
+                  <li>Mendukung Media &amp; Story</li>
+                </ul>
+              </div>
+
+              <div class="mini-plan-card">
+                <div class="mini-plan-name" style="color:#06b6d4">
+                  <span>LITE</span>
+                  <span class="mini-plan-price">Rp 10.000</span>
+                </div>
+                <div class="mini-plan-sub">Aktif 7 Hari (1 Minggu)</div>
+                <ul class="mini-plan-features">
+                  <li>3.500 Pesan / Hari</li>
+                  <li>Riwayat 15 Hari</li>
+                  <li>Cari Link Grup WA</li>
+                </ul>
+              </div>
+
+              <div class="mini-plan-card">
+                <div class="mini-plan-name" style="color:#af52de">
+                  <span>PRO &amp; BUSINESS</span>
+                  <span class="mini-plan-price">Mulai Rp 25.000</span>
+                </div>
+                <div class="mini-plan-sub">Multi-Bot Aktif Paralel</div>
+                <ul class="mini-plan-features">
+                  <li>Pesan Tanpa Batas (Unlimited)</li>
+                  <li>Multi-Bot Berjalan Bersamaan</li>
+                  <li>Prioritas Server Tertinggi</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Sistem Pembayaran Otomatis QRIS -->
+          <div class="change-group">
+            <div class="change-group-title">
+              <span class="change-group-icon purple">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </span>
+              Sistem Pembayaran QRIS Otomatis 24 Jam
+            </div>
+            <ul class="change-list">
+              <li class="change-item">
+                <span class="change-bullet purple"></span>
+                <span>Integrasi gateway pembayaran QRIS otomatis terhubung 24 jam. Paket aktif langsung setelah pembayaran terverifikasi tanpa perlu konfirmasi manual.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Release v2.4.0 -->
+        <div class="release-card">
+          <div class="release-header">
+            <div class="release-version-wrap">
+              <span class="release-version">Versi 2.4.0</span>
+              <span class="release-tag stable">Stabil</span>
+            </div>
+            <div class="release-date">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              4 Oktober 2026
+            </div>
+          </div>
+
+          <div class="change-group">
+            <div class="change-group-title">
+              <span class="change-group-icon blue">
+                <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </span>
+              Peningkatan Fitur Hidetag &amp; Group Finder
+            </div>
+            <ul class="change-list">
+              <li class="change-item">
+                <span class="change-bullet"></span>
+                <span><strong>Hidetag Silent Mention:</strong> Menyisipkan mention seluruh anggota grup secara tersembunyi tanpa harus membanjiri teks pesan dengan tag nama.</span>
+              </li>
+              <li class="change-item">
+                <span class="change-bullet"></span>
+                <span><strong>Peningkatan Mesin Pencari Grup:</strong> Pengoptimalan algoritma pencarian grup WhatsApp publik berdasarkan kata kunci dan kategori topik.</span>
+              </li>
+              <li class="change-item">
+                <span class="change-bullet"></span>
+                <span><strong>Pelacak Kuota Realtime:</strong> Widget kuota harian untuk pesan, pencarian grup, dan mention hidetag ditampilkan transparan pada dashboard.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Release v2.3.0 -->
+        <div class="release-card">
+          <div class="release-header">
+            <div class="release-version-wrap">
+              <span class="release-version">Versi 2.3.0</span>
+              <span class="release-tag stable">Stabil</span>
+            </div>
+            <div class="release-date">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              20 September 2026
+            </div>
+          </div>
+
+          <div class="change-group">
+            <div class="change-group-title">
+              <span class="change-group-icon purple">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              </span>
+              Auto Broadcast Loop &amp; Broadcast WA Story
+            </div>
+            <ul class="change-list">
+              <li class="change-item">
+                <span class="change-bullet purple"></span>
+                <span><strong>Auto Broadcast Siklus Berulang:</strong> Pengiriman pesan berkelanjutan dengan interval jeda acak dinamis guna mencegah pemblokiran nomor oleh WhatsApp.</span>
+              </li>
+              <li class="change-item">
+                <span class="change-bullet purple"></span>
+                <span><strong>Broadcast Status / WA Story ke Grup:</strong> Kemampuan mempublikasikan konten cerita (story) ke grup target WhatsApp.</span>
+              </li>
+              <li class="change-item">
+                <span class="change-bullet purple"></span>
+                <span><strong>Jadwal Pengiriman Pesan:</strong> Fitur penentuan waktu kirim otomatis berdasarkan tanggal dan jam yang ditentukan pengguna.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Release v2.0.0 -->
+        <div class="release-card">
+          <div class="release-header">
+            <div class="release-version-wrap">
+              <span class="release-version">Versi 2.0.0</span>
+              <span class="release-tag archived">Arsip</span>
+            </div>
+            <div class="release-date">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              25 Agustus 2026
+            </div>
+          </div>
+
+          <div class="change-group">
+            <div class="change-group-title">
+              <span class="change-group-icon green">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </span>
+              Fondasi Arsitektur Multi-Bot WhatsApp Baileys
+            </div>
+            <ul class="change-list">
+              <li class="change-item">
+                <span class="change-bullet green"></span>
+                <span>Migrasi menyeluruh ke pustaka Baileys terbaru dengan arsitektur multi-sesi independen per pengguna.</span>
+              </li>
+              <li class="change-item">
+                <span class="change-bullet green"></span>
+                <span>Desain antarmuka dashboard baru berbasis dark mode dengan prinsip mobile-first yang responsif.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Upgrade Call to Action -->
+        <div class="changelog-cta">
+          <div>
+            <div class="changelog-cta-title">Tingkatkan Kapasitas Pesan &amp; Fitur Bot Anda</div>
+            <div class="changelog-cta-desc">Dapatkan kuota blast ribuan pesan tanpa watermark, dukungan media lengkap, dan multi-bot paralel mulai Rp 5.000.</div>
+          </div>
+          <a href="/pricing" class="changelog-cta-btn">
+            <span>Pilih Paket Layanan</span>
+            <svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+
+      </div>
+
+<% if (user) { %>
+    </div>
+  </main>
+  <script src="/js/main.js"></script>
+</body>
+<% } else { %>
+  </div>
+</body>
+<% } %>
+</html>

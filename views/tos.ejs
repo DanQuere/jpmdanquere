@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/static-page.css" />
+</head>
+<body class="sp-body">
+
+  <!-- Nav -->
+  <nav class="sp-nav">
+    <a href="/" class="sp-nav-brand">
+      <img src="/logo.png" alt="DANQUERE" class="sp-nav-logo" />
+      <span>DANQUERE</span>
+    </a>
+    <div class="sp-nav-right">
+      <% if (user) { %>
+        <a href="/home" class="sp-btn-primary sp-btn-sm">Dashboard</a>
+      <% } else { %>
+        <a href="/login" class="sp-btn-ghost sp-btn-sm">Login</a>
+        <a href="/register" class="sp-btn-primary sp-btn-sm">Daftar</a>
+      <% } %>
+    </div>
+  </nav>
+
+  <div class="sp-container sp-prose">
+    <div class="sp-page-header">
+      <div class="sp-page-badge">Legal &amp; Kepatuhan</div>
+      <h1 class="sp-page-title">Syarat &amp; Ketentuan Layanan</h1>
+      <p class="sp-page-sub">Terakhir diperbarui: 24 Agustus 2026. Harap baca dengan seksama sebelum mendaftar atau menggunakan layanan DANQUERE.</p>
+    </div>
+
+    <div class="sp-prose-body">
+
+      <div class="sp-disclaimer-box" style="border-left: 4px solid var(--red); background: rgba(255, 59, 48, 0.08); padding: 18px; border-radius: 10px; margin-bottom: 24px;">
+        <strong>PERINGATAN DAN PENAFIAN HUKUM:</strong><br>
+        DANQUERE adalah penyedia perangkat lunak otomasi perpesanan pihak ketiga. Seluruh konten pesan, target pengiriman, dan aktivitas akun WhatsApp yang dihubungkan merupakan tanggung jawab mutlak masing-masing pengguna. Kami menerapkan <strong>NOL TOLERANSI (Zero Tolerance)</strong> terhadap penipuan (phishing/fraud), judi online, pornografi, ujaran kebencian, serta pengiriman spam massal tanpa izin. Pelanggaran berat akan langsung mengakibatkan pemblokiran akun permanen tanpa kompensasi apa pun.
+      </div>
+
+      <h2>1. Penerimaan Ketentuan</h2>
+      <p>Dengan mendaftar, mengakses, atau menggunakan layanan DANQUERE (<strong>"Layanan"</strong>), Anda menyatakan telah berusia minimal 18 tahun, cakap secara hukum, serta menyetujui dan mengikatkan diri pada seluruh Syarat &amp; Ketentuan ini serta <a href="/faq">Kebijakan Privasi &amp; FAQ</a> kami.</p>
+
+      <h2>2. Ruang Lingkup Layanan</h2>
+      <p>DANQUERE menyediakan sistem berbasis web (*Software as a Service*) untuk membantu pengguna mengelola broadcast WhatsApp, koneksi Multi-Device, manajemen kontak, pencarian grup publik, serta otomasi grup WhatsApp secara mandiri melalui nomor WhatsApp pengguna sendiri.</p>
+
+      <h2>3. Kepatuhan dan Tanggung Jawab Pengguna</h2>
+      <p>Sebagai pengguna, Anda berkewajiban untuk:</p>
+      <ul>
+        <li>Hanya mengirimkan pesan kepada pihak yang telah memberikan persetujuan (*opt-in*) atau memiliki hubungan komunikasi yang sah dengan Anda.</li>
+        <li>Mematuhi <a href="https://www.whatsapp.com/legal/terms-of-service" target="_blank" rel="noopener">Ketentuan Layanan Resmi WhatsApp</a> dan regulasi Undang-Undang ITE yang berlaku di Republik Indonesia.</li>
+        <li>Mengatur jeda pengiriman (*delay*) yang wajar (minimal 3–5 detik) guna menjaga kesehatan dan integritas akun WhatsApp Anda.</li>
+        <li>Menjaga kerahasiaan kredensial akun (*username* &amp; *password*) dan tidak memindahtangankan akun kepada pihak lain.</li>
+      </ul>
+
+      <h2>4. Larangan Keras (Aktivitas Terlarang)</h2>
+      <p>Pengguna dilarang keras memanfaatkan Layanan DANQUERE untuk:</p>
+      <ul>
+        <li>Mengirim pesan spam, penipuan finansial, undian palsu, atau pencurian data (*phishing*).</li>
+        <li>Mempromosikan situs perjudian, narkotika, senjata api, konten dewasa/pornografi, atau konten yang melanggar norma hukum.</li>
+        <li>Menyebarkan hoaks, konten provokasi SARA, pencemaran nama baik, atau terorisme.</li>
+        <li>Melakukan *scraping*, *reverse-engineering*, atau serangan siber terhadap infrastruktur server DANQUERE.</li>
+        <li>Menyalahgunakan fitur Pencarian Grup (*Group Finder*) atau Auto Join untuk mengganggu (*raid/spam*) komunitas WhatsApp orang lain.</li>
+      </ul>
+
+      <h2>5. Pembatasan Tanggung Jawab &amp; Risiko Akun WhatsApp</h2>
+      <p>DANQUERE <strong>tidak terafiliasi secara resmi dengan WhatsApp Inc. / Meta Platforms, Inc.</strong></p>
+      <ul>
+        <li>Kami tidak bertanggung jawab atas tindakan penalti, pembatasan sementara (*banned*), atau pemblokiran permanen nomor WhatsApp oleh pihak WhatsApp/Meta yang diakibatkan oleh aktivitas pengguna.</li>
+        <li>Layanan disediakan atas dasar *"as-is"* (sebagaimana adanya) tanpa jaminan ketiadaan gangguan atau ketersediaan tanpa henti dari pihak ketiga (WhatsApp API).</li>
+        <li>Kami tidak bertanggung jawab atas kerugian materiil, immateriil, kehilangan data, atau kehilangan profit usaha akibat penggunaan layanan.</li>
+      </ul>
+
+      <h2>6. Ketentuan Paket, Pembayaran, &amp; Refund</h2>
+      <p>Setiap akun baru berhak mendapatkan masa uji coba gratis (*Free Trial 3 Hari*) dengan kuota dan batas fitur yang telah ditentukan. Untuk kebutuhan lebih tinggi, pengguna dapat meningkatkan ke paket Basic atau Pro:</p>
+      <ul>
+        <li>Pembayaran langganan dilakukan di muka melalui sistem otomatis (QRIS) atau konfirmasi manual via WhatsApp Admin resmi.</li>
+        <li>Setiap transaksi yang berhasil bersifat final dan tidak dapat di-refund, kecuali terjadi kesalahan sistem pemotongan ganda (*double charge*) yang terverifikasi.</li>
+      </ul>
+
+      <h2>7. Keamanan Data &amp; Privasi</h2>
+      <p>Kami sangat menghargai privasi Anda. Data nomor telepon, daftar kontak, dan sesi login WhatsApp disimpan dengan enkripsi standar industri dan tidak pernah diperjualbelikan atau dibagikan kepada pihak ketiga untuk keperluan periklanan.</p>
+
+      <h2>8. Pemutusan Layanan</h2>
+      <p>DANQUERE berhak secara sepihak membekukan atau menghapus akun tanpa pengembalian dana apabila ditemukan indikasi kuat pelanggaran terhadap Syarat &amp; Ketentuan ini.</p>
+
+      <h2>9. Kontak Bantuan &amp; Dukungan</h2>
+      <p>Jika ada pertanyaan, keluhan, atau pelaporan penyalahgunaan, silakan hubungi tim kami via WhatsApp resmi: <a href="https://wa.me/6282389924037" target="_blank" rel="noopener"><strong>+62 823-8992-4037</strong></a> atau kunjungi halaman <a href="/faq">FAQ</a>.</p>
+
+    </div>
+
+    <div class="sp-cta-bar">
+      <p>Dengan menggunakan DANQUERE, Anda telah menyetujui seluruh ketentuan di atas.</p>
+      <a href="/register" class="sp-btn-primary">Mulai Gunakan DANQUERE</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="sp-footer">
+    <div class="sp-footer-links">
+      <a href="/">Beranda</a>
+      <a href="/tutorial">Panduan / Guide</a>
+      <a href="/faq">FAQ</a>
+      <a href="/tos">Syarat &amp; Ketentuan</a>
+    </div>
+    <div class="sp-footer-copy">&copy; 2026 DANQUERE — Platform Broadcast WhatsApp Profesional</div>
+  </footer>
+
+</body>
+</html>

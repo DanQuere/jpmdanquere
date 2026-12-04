@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/static-page.css" />
+</head>
+<body class="sp-body">
+
+  <!-- Nav -->
+  <nav class="sp-nav">
+    <a href="/" class="sp-nav-brand">
+      <img src="/logo.png" alt="DANQUERE" class="sp-nav-logo" />
+      <span>DANQUERE</span>
+    </a>
+    <div class="sp-nav-right">
+      <% if (user) { %>
+        <a href="/home" class="sp-btn-primary sp-btn-sm">Dashboard</a>
+      <% } else { %>
+        <a href="/login" class="sp-btn-ghost sp-btn-sm">Login</a>
+        <a href="/register" class="sp-btn-primary sp-btn-sm">Daftar</a>
+      <% } %>
+    </div>
+  </nav>
+
+  <div class="sp-container">
+    <!-- Header -->
+    <div class="sp-page-header">
+      <div class="sp-page-badge">Pusat Bantuan</div>
+      <h1 class="sp-page-title">Pertanyaan yang Sering Ditanyakan (FAQ)</h1>
+      <p class="sp-page-sub">Panduan dan jawaban lengkap seputar fitur, operasional, dan keamanan DANQUERE.</p>
+    </div>
+
+    <!-- FAQ Items -->
+    <div class="sp-faq-list">
+
+      <div class="sp-faq-group">
+        <h2 class="sp-faq-group-title">Tentang Layanan &amp; Akun</h2>
+
+        <div class="sp-faq-item">
+          <button class="sp-faq-q" onclick="toggleFaq(this)">
+            Apa itu DANQUERE?
+            <span class="sp-faq-icon">+</span>
+          </button>
+          <div class="sp-faq-a">
+            DANQUERE adalah platform otomasi dan broadcast WhatsApp berbasis web modern. Anda dapat menghubungkan nomor WhatsApp pribadi atau bisnis tanpa install aplikasi rumit, mengunggah kontak, mengirim broadcast massal ke kontak atau grup, mencari grup WhatsApp terbuka, dan mengaktifkan fitur auto join secara otomatis.
+          </div>
+        </div>
+
+        <div class="sp-faq-item">
+          <button class="sp-faq-q" onclick="toggleFaq(this)">
+            Berapa lama masa uji coba gratis (Free Trial)?
+            <span class="sp-faq-icon">+</span>
+          </button>
+          <div class="sp-faq-a">
+            Setiap pengguna baru yang mendaftar langsung mendapatkan <strong>Free Trial selama 3 hari</strong> dengan kuota 1.000 pesan per hari dan 5 kali pencarian grup harian. Tidak perlu kartu kredit atau pembayaran awal.
+          </div>
+        </div>
+
+        <div class="sp-faq-item">
+          <button class="sp-faq-q" onclick="toggleFaq(this)">
+            Apakah data kontak dan sesi saya aman?
+            <span class="sp-faq-icon">+</span>
+          </button>
+          <div class="sp-faq-a">
+            Sangat aman. Kredensial sesi WhatsApp disimpan terenkripsi dan diproses secara aman. Kami tidak menjual data Anda atau mengintip riwayat percakapan pribadi Anda.
+          </div>
+        </div>
+      </div>
+
+      <div class="sp-faq-group">
+        <h2 class="sp-faq-group-title">Koneksi &amp; Operasional Bot WhatsApp</h2>
+
+        <div class="sp-faq-item">
+          <button class="sp-faq-q" onclick="toggleFaq(this)">
+            Bagaimana cara menghubungkan WhatsApp dengan Kode Pairing?
+            <span class="sp-faq-icon">+</span>
+          </button>
+          <div class="sp-faq-a">
+            Buka menu <strong>Hubungkan Bot</strong> di dashboard, masukkan nomor WhatsApp Anda (contoh: <code>6281234567890</code>), lalu klik tombol Dapatkan Kode Pairing. Buka WhatsApp di HP Anda &rarr; Perangkat Tertaut &rarr; Tautkan Perangkat &rarr; Tautkan dengan Nomor Telepon &rarr; masukkan 8 digit kode yang muncul di layar.
+          </div>
+        </div>
+
+        <div class="sp-faq-item">
+          <button class="sp-faq-q" onclick="toggleFaq(this)">
+            Apakah HP harus menyala terus-menerus saat broadcast?
+            <span class="sp-faq-icon">+</span>
+          </button>
+          <div class="sp-faq-a">
+            Karena menggunakan teknologi WhatsApp Multi-Device resmi, sistem bot berjalan di server kami. HP Anda tidak perlu membuka aplikasi WhatsApp secara terus-menerus, asalkan nomor tersebut tidak ter-logout.
+          </div>
+        </div>
+
+        <div class="sp-faq-item">
+          <button class="sp-faq-q" onclick="toggleFaq(this)">
+            Mengapa kode pairing kedaluwarsa (expired)?
+            <span class="sp-faq-icon">+</span>
+          </button>
+          <div class="sp-faq-a">
+            Kode pairing resmi WhatsApp memiliki batas waktu keamanan sekitar 60 detik. Jika kode kedaluwarsa sebelum dimasukkan, cukup klik tombol Dapatkan Kode Pairing kembali untuk mendapatkan kode yang baru.
+          </div>
+        </div>
+      </div>
+
+      <div class="sp-faq-group">
+        <h2 class="sp-faq-group-title">Broadcast, Auto Join, &amp; Pencarian Grup</h2>
+
+        <div class="sp-faq-item">
+          <button class="sp-faq-q" onclick="toggleFaq(this)">
+            Bagaimana cara menghindari risiko pemblokiran WhatsApp saat broadcast?
+            <span class="sp-faq-icon">+</span>
+          </button>
+          <div class="sp-faq-a">
+            Ikuti panduan berikut:
+            <ul>
+              <li><strong>Atur Jeda Pesan:</strong> Gunakan delay minimal 3–5 detik per pesan (bisa ditingkatkan ke 5–10 detik untuk nomor baru).</li>
+              <li><strong>Kirim Bertahap:</strong> Jangan kirim ribuan pesan ke nomor asing sekaligus dalam 1 hari jika nomor baru didaftarkan.</li>
+              <li><strong>Variasikan Teks:</strong> Gunakan tag personalisasi seperti <code>{{nama}}</code> agar pesan tidak terdeteksi identik terus-menerus.</li>
+              <li><strong>Gunakan Nomor yang Sudah Terbiasa Aktif (Warm Up):</strong> Nomor lama yang sering berinteraksi memiliki reputasi lebih baik.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sp-faq-item">
+          <button class="sp-faq-q" onclick="toggleFaq(this)">
+            Apa itu fitur Auto Join Group dan bagaimana cara kerjanya?
+            <span class="sp-faq-icon">+</span>
+          </button>
+          <div class="sp-faq-a">
+            Fitur Auto Join Group memungkinkan bot Anda secara otomatis mendeteksi link invite WhatsApp (<code>https://chat.whatsapp.com/...</code>) yang masuk ke chat pribadi atau grup. Bot akan otomatis bergabung ke grup tersebut dan mengirim laporan notifikasi ke nomor WhatsApp Owner Anda.
+          </div>
+        </div>
+
+        <div class="sp-faq-item">
+          <button class="sp-faq-q" onclick="toggleFaq(this)">
+            Bagaimana cara menggunakan fitur Pencarian Grup WhatsApp (Group Finder)?
+            <span class="sp-faq-icon">+</span>
+          </button>
+          <div class="sp-faq-a">
+            Buka menu <strong>Cari Grup WA</strong> di dashboard. Masukkan kata kunci topik (seperti: Bisnis, Jualan, Komunitas, Gaming, Kripto), lalu klik Cari. Anda dapat langsung menyalin tautan grup, membuka link, atau mengklik tombol <strong>Gabung via Bot</strong> agar bot Anda langsung masuk ke grup tersebut.
+          </div>
+        </div>
+      </div>
+
+      <div class="sp-faq-group">
+        <h2 class="sp-faq-group-title">Bantuan &amp; Layanan Pelanggan</h2>
+
+        <div class="sp-faq-item">
+          <button class="sp-faq-q" onclick="toggleFaq(this)">
+            Bagaimana cara menghubungi Admin untuk upgrade plan atau kendala teknis?
+            <span class="sp-faq-icon">+</span>
+          </button>
+          <div class="sp-faq-a">
+            Anda dapat menghubungi Admin Customer Service resmi kami secara langsung melalui WhatsApp di nomor <strong><a href="https://wa.me/6282389924037?text=Halo%20Admin%20Danquere,%20saya%20butuh%20bantuan" target="_blank" rel="noopener">+62 823-8992-4037</a></strong>. Tim kami siap membantu kendala aktivasi paket dan panduan teknis.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CTA -->
+    <div class="sp-cta-bar">
+      <p>Masih memiliki pertanyaan yang belum terjawab?</p>
+      <a href="https://wa.me/6282389924037?text=Halo%20Admin%20Danquere,%20saya%20mau%20tanya%20seputar%20layanan" target="_blank" rel="noopener" class="sp-btn-primary">Hubungi Customer Service WhatsApp</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="sp-footer">
+    <div class="sp-footer-links">
+      <a href="/">Beranda</a>
+      <a href="/tutorial">Panduan / Guide</a>
+      <a href="/faq">FAQ</a>
+      <a href="/tos">Syarat &amp; Ketentuan</a>
+    </div>
+    <div class="sp-footer-copy">&copy; 2026 DANQUERE — Platform Broadcast WhatsApp Profesional</div>
+  </footer>
+
+  <script>
+    function toggleFaq(btn) {
+      const item = btn.closest('.sp-faq-item')
+      const isOpen = item.classList.contains('open')
+      document.querySelectorAll('.sp-faq-item.open').forEach(el => el.classList.remove('open'))
+      if (!isOpen) item.classList.add('open')
+    }
+  </script>
+</body>
+</html>

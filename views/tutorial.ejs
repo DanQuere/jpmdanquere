@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/static-page.css" />
+  <style>
+    /* Tutorial Custom Styling */
+    .tut-quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 24px auto 36px;
+      max-width: 820px;
+    }
+    .tut-nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px;
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .tut-nav-pill:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border-color: rgba(255,255,255,0.25);
+      transform: translateY(-1px);
+    }
+    .tut-nav-pill.highlight {
+      background: rgba(245,158,11,0.12);
+      border-color: rgba(245,158,11,0.3);
+      color: #f59e0b;
+      font-weight: 600;
+    }
+    .tut-nav-pill.vip {
+      background: rgba(16,185,129,0.12);
+      border-color: rgba(16,185,129,0.3);
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    /* Multi-Bot Callout Box */
+    .multibot-box {
+      background: linear-gradient(135deg, rgba(245,158,11,0.08) 0%, rgba(16,185,129,0.06) 100%);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 18px 0;
+    }
+    .multibot-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .badge-bot-tier {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-bot-tier.business {
+      background: rgba(245,158,11,0.2);
+      color: #f59e0b;
+      border: 1px solid rgba(245,158,11,0.4);
+    }
+    .badge-bot-tier.premium {
+      background: rgba(16,185,129,0.2);
+      color: #10b981;
+      border: 1px solid rgba(16,185,129,0.4);
+    }
+
+    /* Plan Matrix Table */
+    .table-responsive {
+      overflow-x: auto;
+      margin: 24px 0 36px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.02);
+    }
+    .tut-plan-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    .tut-plan-table th, .tut-plan-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .tut-plan-table th {
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,255,255,0.85);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tut-plan-table tr:last-child td { border-bottom: none; }
+    .tut-plan-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .tut-plan-table .row-highlight-biz td {
+      background: rgba(245,158,11,0.04);
+    }
+    .tut-plan-table .row-highlight-prem td {
+      background: rgba(16,185,129,0.04);
+    }
+
+    /* Step Card Mini */
+    .dual-conn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 16px 0;
+    }
+    @media (max-width: 680px) {
+      .dual-conn-grid { grid-template-columns: 1fr; }
+    }
+    .conn-option-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .conn-option-card h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .conn-option-card p {
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* FAQ Details */
+    .tut-faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .tut-faq-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .tut-faq-item[open] {
+      border-color: rgba(255,255,255,0.2);
+    }
+    .tut-faq-item summary {
+      padding: 15px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .tut-faq-item summary::-webkit-details-marker { display: none; }
+    .tut-faq-item summary .arrow {
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+      transition: transform 0.2s;
+    }
+    .tut-faq-item[open] summary .arrow { transform: rotate(180deg); color: #fff; }
+    .tut-faq-body {
+      padding: 0 18px 16px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.65;
+    }
+    .tut-faq-body strong { color: rgba(255,255,255,0.9); }
+  </style>
+</head>
+<body class="sp-body">
+
+  <!-- Nav -->
+  <nav class="sp-nav">
+    <a href="/" class="sp-nav-brand">
+      <img src="/logo.png" alt="DANQUERE" class="sp-nav-logo" />
+      <span>DANQUERE</span>
+    </a>
+    <div class="sp-nav-right">
+      <a href="/pricing" class="sp-btn-ghost sp-btn-sm" style="border-color:rgba(255,255,255,0.15)">Pilihan Paket</a>
+      <% if (user) { %>
+        <a href="/home" class="sp-btn-primary sp-btn-sm">Dashboard</a>
+      <% } else { %>
+        <a href="/login" class="sp-btn-ghost sp-btn-sm">Login</a>
+        <a href="/register" class="sp-btn-primary sp-btn-sm">Daftar Akun</a>
+      <% } %>
+    </div>
+  </nav>
+
+  <div class="sp-container">
+
+    <!-- Page Header -->
+    <div class="sp-page-header">
+      <div class="sp-page-badge">Pusat Panduan &amp; Dokumentasi</div>
+      <h1 class="sp-page-title">Panduan Lengkap Menggunakan DanQuere</h1>
+      <p class="sp-page-sub">
+        Pelajari cara menghubungkan bot via Pairing Code atau QR, mengoptimalkan <strong>Multi-Bot Paralel (2 Bot di Business &amp; 3 Bot di Premium)</strong>, broadcast aman anti-banned, dan seluruh fitur otomatis DanQuere.
+      </p>
+
+      <!-- Quick Nav Pills -->
+      <div class="tut-quick-nav">
+        <a href="#step-1" class="tut-nav-pill">1. Daftar Akun</a>
+        <a href="#step-2" class="tut-nav-pill">2. Hubungkan Bot</a>
+        <a href="#step-3" class="tut-nav-pill highlight">3. Multi-Bot (2-3 Bot)</a>
+        <a href="#step-4" class="tut-nav-pill">4. Import Kontak</a>
+        <a href="#step-5" class="tut-nav-pill">5. Broadcast Grup</a>
+        <a href="#step-6" class="tut-nav-pill">6. WA Story &amp; SWGC</a>
+        <a href="#step-7" class="tut-nav-pill">7. Auto Join &amp; Finder</a>
+        <a href="#step-8" class="tut-nav-pill">8. Tips Anti-Banned</a>
+        <a href="#step-9" class="tut-nav-pill vip">9. Upgrade QRIS</a>
+        <a href="#tabel-paket" class="tut-nav-pill">Tabel Paket</a>
+        <a href="#faq" class="tut-nav-pill">Tanya Jawab</a>
+      </div>
+    </div>
+
+    <!-- Steps Container -->
+    <div class="sp-steps">
+
+      <!-- Step 1 -->
+      <div class="sp-step" id="step-1">
+        <div class="sp-step-num">1</div>
+        <div class="sp-step-body">
+          <h3 class="sp-step-title">Pendaftaran Akun &amp; Free Trial Otomatis</h3>
+          <p class="sp-step-desc">
+            Mulai eksplorasi DanQuere tanpa biaya dan tanpa kartu kredit:
+          </p>
+          <ol class="sp-step-list">
+            <li>Buka menu <a href="/register" style="color:#fff;text-decoration:underline">Pendaftaran Akun</a> dan masukkan username unik, alamat email aktif, dan password akun Anda.</li>
+            <li>Centang kotak persetujuan <em>Syarat &amp; Ketentuan Layanan</em> lalu klik <strong>Daftar Akun</strong>.</li>
+            <li>Buka email Anda dan temukan pesan dari <strong>Danquere OTP</strong> yang berisi 4 digit kode verifikasi. Masukkan kode tersebut untuk menyelesaikan aktivasi.</li>
+          </ol>
+          <div class="sp-step-tip">
+            <strong>Paket Free Trial Otomatis:</strong> Setelah kode OTP diverifikasi, akun Anda langsung memperoleh paket <strong>Free Trial 1 Hari</strong> dengan limit 1.000 pesan untuk mengevaluasi fitur broadcast dan integrasi bot WhatsApp.
+          </div>
+          <% if (!user) { %>
+            <a href="/register" class="sp-step-action">Daftar Akun Baru Sekarang &rarr;</a>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="sp-step" id="step-2">
+        <div class="sp-step-num">2</div>
+        <div class="sp-step-body">
+          <h3 class="sp-step-title">Hubungkan Bot WhatsApp (Pairing Code &amp; Scan QR)</h3>
+          <p class="sp-step-desc">
+            Masuk ke menu <strong>Hubungkan Bot</strong> (/connect). DanQuere menyediakan <strong>2 metode pairing nirkabel resmi</strong>:
+          </p>
+
+          <div class="dual-conn-grid">
+            <div class="conn-option-card">
+              <h4>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                Metode A: Kode Pairing 8-Digit
+              </h4>
+              <p>Praktis tanpa perlu kamera. Masukkan nomor WhatsApp diawali <code>62</code> (contoh: <code>628123456789</code>) lalu klik <em>Dapatkan Pairing Code</em>. Buka WhatsApp HP &rarr; Perangkat Tertaut &rarr; Tautkan Perangkat &rarr; Tautkan dengan nomor telepon &rarr; Ketik 8 digit kode yang tampil.</p>
+            </div>
+            <div class="conn-option-card">
+              <h4>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Metode B: Scan Barcode QR Code
+              </h4>
+              <p>Pilih tab <em>Scan QR Code</em> lalu klik <em>Tampilkan QR Code</em>. Buka WhatsApp di ponsel &rarr; Setelan / Menu Titik Tiga &rarr; Perangkat Tertaut &rarr; Tautkan Perangkat &rarr; Arahkan kamera ponsel Anda langsung ke kode QR di layar.</p>
+            </div>
+          </div>
+
+          <p class="sp-step-desc" style="margin-top:10px">
+            Dalam 3–5 detik setelah konfirmasi di HP, status bot akan otomatis berubah menjadi <span style="color:#10b981;font-weight:700">Connected (Terhubung)</span>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Step 3: Multi-Bot Special Guide -->
+      <div class="sp-step" id="step-3">
+        <div class="sp-step-num" style="background:rgba(245,158,11,0.2);color:#f59e0b;border-color:rgba(245,158,11,0.4)">3</div>
+        <div class="sp-step-body">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+            <h3 class="sp-step-title" style="margin:0">Manajemen Multi-Bot (2 Bot di Business &amp; 3 Bot di Premium)</h3>
+            <span class="badge-bot-tier business">FITUR UNGGULAN</span>
+          </div>
+          <p class="sp-step-desc">
+            Untuk kebutuhan blast skala menengah hingga korporasi besar, DanQuere menghadirkan arsitektur <strong>Multi-Bot Paralel</strong>. Anda dapat menghubungkan lebih dari satu nomor WhatsApp dalam satu akun dashboard yang sama!
+          </p>
+
+          <div class="multibot-box">
+            <div class="multibot-badge-row">
+              <span class="badge-bot-tier business">Paket Business: Maksimal 2 Bot WhatsApp</span>
+              <span class="badge-bot-tier premium">Paket Premium: Maksimal 3 Bot WhatsApp</span>
+            </div>
+            <div style="font-size:13px;color:rgba(255,255,255,0.75);line-height:1.6">
+              <strong>Mengapa Harus Menggunakan Multi-Bot?</strong><br/>
+              • <strong>Bagi Beban Blast (Load Balancing):</strong> Alih-alih mengirim 5.000 pesan dari satu nomor yang berisiko terblokir, Anda dapat membaginya ke 2 atau 3 nomor bot secara seimbang.<br/>
+              • <strong>Redundansi &amp; Cadangan:</strong> Jika salah satu bot mengalami gangguan koneksi di ponselnya, bot lainnya tetap online dan siap melanjutkan pengiriman.<br/>
+              • <strong>Segmentasi Nomor:</strong> Anda bisa mendedikasikan Bot #1 untuk pesan ke Grup, Bot #2 untuk broadcast kontak pribadi, dan Bot #3 untuk auto response / customer service.
+            </div>
+          </div>
+
+          <h4 style="font-size:14px;color:#fff;margin:16px 0 8px">Cara Menambahkan Bot Kedua &amp; Ketiga:</h4>
+          <ol class="sp-step-list">
+            <li>Pastikan akun Anda berlangganan paket <strong>Business</strong> atau <strong>Premium</strong>. Cek status di pojok kanan atas dashboard atau halaman <em>Pilih Plan</em>.</li>
+            <li>Buka menu <strong>Hubungkan Bot</strong>. Di sana terlihat indikator slot bot, misalnya <code>1/2 terhubung</code> (Business) atau <code>1/3 terhubung</code> (Premium).</li>
+            <li>Selama slot belum penuh, tombol <strong>+ Tambah Bot</strong> akan menyala aktif. Klik tombol tersebut.</li>
+            <li>Pilih metode pairing (Kode Pairing atau Scan QR) menggunakan nomor WhatsApp Anda yang kedua.</li>
+            <li>Setelah nomor kedua terverifikasi, kedua bot akan tampil berdampingan di daftar bot dengan nomor, foto profil, dan status masing-masing.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="sp-step" id="step-4">
+        <div class="sp-step-num">4</div>
+        <div class="sp-step-body">
+          <h3 class="sp-step-title">Manajemen Kontak &amp; Import Data (Excel / CSV)</h3>
+          <p class="sp-step-desc">
+            Kirim broadcast tepat sasaran ke ribuan nomor pelanggan melalui menu <strong>Kontak &amp; Broadcast Private</strong>:
+          </p>
+          <ul class="sp-step-list">
+            <li><strong>Format Penulisan Nomor:</strong> Gunakan kode negara tanpa spasi atau tanda tambah (contoh: <code>6281234567890</code>).</li>
+            <li><strong>Import Excel (.xlsx) / CSV:</strong> Unggah file spreadsheet database pelanggan Anda. Sistem otomatis memetakan kolom nomor dan nama.</li>
+            <li><strong>Personalisasi Variabel:</strong> Masukkan tag <code>{{nama}}</code> pada template pesan. Sistem akan otomatis mengganti tag tersebut dengan nama asli masing-masing kontak saat pesan dikirim.</li>
+            <li><strong>Fitur Blacklist:</strong> Nomor pelanggan yang melakukan unsubscribe atau meminta tidak dikirimi pesan dapat dimasukkan ke daftar <em>Blacklist</em> agar tidak pernah terkirim lagi di masa mendatang.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="sp-step" id="step-5">
+        <div class="sp-step-num">5</div>
+        <div class="sp-step-body">
+          <h3 class="sp-step-title">Broadcast Grup WhatsApp (Teks &amp; Media Lampiran)</h3>
+          <p class="sp-step-desc">
+            Kirimkan informasi promosi, pengumuman, atau buletin serentak ke ratusan grup WhatsApp:
+          </p>
+          <ol class="sp-step-list">
+            <li>Buka menu <strong>Grup WhatsApp</strong> (/groups). Sistem otomatis memuat daftar seluruh grup tempat nomor bot Anda tergabung.</li>
+            <li>Gunakan fitur <strong>Centang Semua (Select All)</strong> atau pilih grup-grup tertentu yang ingin ditargetkan.</li>
+            <li>Tulis pesan dengan format teks kaya WhatsApp: <code>*tebal*</code>, <code>_miring_</code>, <code>~coret~</code>, atau <code>```monospace```</code>.</li>
+            <li>Lampirkan file media (Foto JPG/PNG, Video MP4, atau Dokumen PDF) dengan ukuran maksimal hingga 50 MB per pengiriman.</li>
+            <li>Atur <strong>Jeda Delay Antar Pesan</strong> (rekomendasi: 3–10 detik) untuk menjaga pola pengiriman tetap natural.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Step 6 -->
+      <div class="sp-step" id="step-6">
+        <div class="sp-step-num">6</div>
+        <div class="sp-step-body">
+          <h3 class="sp-step-title">Kirim WhatsApp Story &amp; SWGC (Ceklis Semua Grup)</h3>
+          <p class="sp-step-desc">
+            Manfaatkan fitur <strong>Kirim WA Story</strong> (/story) untuk menjangkau audiens secara pasif tanpa mengganggu privasi chat mereka:
+          </p>
+          <ul class="sp-step-list">
+            <li>Kirim status cerita WhatsApp berupa teks dengan warna latar belakang pilihan, atau unggah foto/video promosi produk.</li>
+            <li><strong>Fitur SWGC (Status WhatsApp Grup Ceklis):</strong> Anda dapat mencentang opsi <em>"Sebarkan ke Seluruh Grup yang Terbuka"</em> agar status promosi Anda otomatis di-share serentak ke komunitas binaan Anda dalam satu kali klik.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Step 7 -->
+      <div class="sp-step" id="step-7">
+        <div class="sp-step-num">7</div>
+        <div class="sp-step-body">
+          <h3 class="sp-step-title">Pencarian Grup (Group Finder) &amp; Auto Join Otomatis</h3>
+          <p class="sp-step-desc">
+            Temukan ribuan prospek baru dan otomatisasi penambahan grup WhatsApp:
+          </p>
+          <ol class="sp-step-list">
+            <li>Buka menu <strong>Cari Grup WA</strong> (/group-finder). Masukkan kata kunci target audiens Anda (misal: <em>Reseller, Saham, Properti, Gamers, UMKM</em>).</li>
+            <li>Sistem akan menyajikan daftar link invite grup publik yang aktif dan terverifikasi.</li>
+            <li>Klik <strong>Gabung via Bot</strong> agar bot Anda otomatis memproses link dan langsung masuk ke grup tersebut tanpa perlu campur tangan manual di ponsel.</li>
+            <li><strong>Auto Join dari Pesan Masuk:</strong> Di menu <em>Hubungkan Bot &rarr; Fitur Otomatis</em>, Anda dapat mengaktifkan deteksi link invite otomatis dari chat DM maupun grup lain, lengkap dengan <strong>Nomor Owner Notifikasi</strong> agar bot otomatis mengirim laporan ke WA pribadi Anda setiap kali sukses bergabung.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Step 8 -->
+      <div class="sp-step" id="step-8">
+        <div class="sp-step-num" style="background:rgba(239,68,68,0.2);color:#ef4444;border-color:rgba(239,68,68,0.4)">8</div>
+        <div class="sp-step-body">
+          <h3 class="sp-step-title">Panduan Keamanan Akun &amp; Tips Anti-Banned (Wajib Baca)</h3>
+          <p class="sp-step-desc">
+            Algoritma WhatsApp mendeteksi perilaku pengiriman abnormal. Ikuti 4 prinsip utama kami agar nomor Anda tetap aman berjangka panjang:
+          </p>
+
+          <div class="sp-step-cards">
+            <div class="sp-step-card">
+              <strong>1. Jeda Delay Minimal 3–10 Detik</strong>
+              <p>Jangan pernah mengatur delay 0 atau 1 detik saat mengirim ratusan pesan. Berikan jeda wajar 3–8 detik agar menyerupai aktivitas manusia normal.</p>
+            </div>
+            <div class="sp-step-card">
+              <strong>2. Pemanasan Nomor Baru (Warm-Up)</strong>
+              <p>Nomor baru yang belum pernah aktif tidak boleh langsung membom 500 kontak. Mulai 20-30 pesan/hari pada minggu pertama, lalu naikkan secara bertahap.</p>
+            </div>
+            <div class="sp-step-card">
+              <strong>3. Personalisasi &amp; Variasi Pesan</strong>
+              <p>Gunakan tag nama <code>{{nama}}</code> dan hindari mengirim teks yang 100% identik ke ribuan nomor tanpa variasi kata pembuka.</p>
+            </div>
+            <div class="sp-step-card">
+              <strong>4. Gunakan Multi-Bot Paralel</strong>
+              <p>Jika target harian Anda mencapai ribuan, beralihlah ke paket <strong>Business (2 bot)</strong> atau <strong>Premium (3 bot)</strong> untuk membagi antrean blast antar nomor.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 9 -->
+      <div class="sp-step" id="step-9">
+        <div class="sp-step-num" style="background:rgba(16,185,129,0.2);color:#10b981;border-color:rgba(16,185,129,0.4)">9</div>
+        <div class="sp-step-body">
+          <h3 class="sp-step-title">Upgrade Paket &amp; Pembayaran QRIS Otomatis Realtime</h3>
+          <p class="sp-step-desc">
+            Tingkatkan kapasitas bot dan kuota pesan Anda kapan saja melalui halaman <strong>Pilih Plan</strong>:
+          </p>
+          <ol class="sp-step-list">
+            <li>Buka menu <a href="/pricing" style="color:#fff;text-decoration:underline">Pilih Plan</a> di sidebar atau topbar.</li>
+            <li>Pilih paket yang Anda inginkan (Basic, Lite, Pro, Business 2 Bot, atau Premium 3 Bot) lalu klik tombol <strong>Pilih [Nama Paket]</strong>.</li>
+            <li>Modal QRIS dinamis akan muncul dengan nominal tagihan unik dan countdown 30 menit.</li>
+            <li>Buka aplikasi mobile banking (BCA, Mandiri, BRI, BNI, Jago, dll) atau dompet digital (GoPay, OVO, DANA, ShopeePay, LinkAja) dan scan kode QRIS tersebut.</li>
+            <li>Setelah Anda menyelesaikan transfer, sistem akan memvalidasi pembayaran dalam hitungan detik dan plan akun Anda langsung aktif tanpa perlu reload halaman manual!</li>
+            <li>Daftar transaksi, invoice, dan status pembayaran Anda dapat dipantau di tabel <em>Riwayat Pembayaran &amp; Transaksi</em> di bawah kartu paket.</li>
+          </ol>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Plan Matrix Comparison Table -->
+    <div id="tabel-paket" style="margin-top: 50px;">
+      <div style="text-align:center;margin-bottom:20px">
+        <div class="sp-page-badge" style="background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.75)">Komparasi Fitur Lengkap</div>
+        <h2 style="font-size:22px;font-weight:800;color:#fff;margin:8px 0 6px">Tabel Perbandingan Paket DanQuere</h2>
+        <p style="font-size:13px;color:rgba(255,255,255,0.5)">Sesuaikan kebutuhan broadcast WhatsApp Anda dengan paket yang paling tepat dan efisien.</p>
+      </div>
+
+      <div class="table-responsive">
+        <table class="tut-plan-table">
+          <thead>
+            <tr>
+              <th>Paket</th>
+              <th>Masa Aktif</th>
+              <th>Harga</th>
+              <th>Kapasitas Bot</th>
+              <th>Pesan / Hari</th>
+              <th>Media &amp; Jadwal</th>
+              <th>Riwayat Log</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--text)">FREE</strong></td>
+              <td>1 Hari</td>
+              <td><span style="color:#10b981;font-weight:700">Rp 0</span></td>
+              <td>1 Bot WhatsApp</td>
+              <td>1.000 pesan</td>
+              <td><span style="color:rgba(255,255,255,0.35)">Teks (+Watermark)</span></td>
+              <td>3 Hari</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--blue)">BASIC</strong></td>
+              <td>3 Hari</td>
+              <td><strong>Rp 5.000</strong></td>
+              <td>1 Bot WhatsApp</td>
+              <td>3.000 pesan</td>
+              <td>Teks &amp; Media (No WM)</td>
+              <td>7 Hari</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#06b6d4">LITE</strong></td>
+              <td>7 Hari</td>
+              <td><strong>Rp 10.000</strong></td>
+              <td>1 Bot WhatsApp</td>
+              <td>7.000 pesan</td>
+              <td>Auto Broadcast + Jadwal</td>
+              <td>15 Hari</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#AF52DE">PRO</strong></td>
+              <td>15 Hari</td>
+              <td><strong>Rp 25.000</strong></td>
+              <td>1 Bot WhatsApp</td>
+              <td><span style="color:#AF52DE;font-weight:700">Unlimited</span></td>
+              <td>Semua Fitur Lengkap</td>
+              <td>30 Hari</td>
+            </tr>
+            <tr class="row-highlight-biz">
+              <td><strong style="color:#f59e0b">BUSINESS</strong> <span style="font-size:10px;padding:2px 6px;background:rgba(245,158,11,0.2);color:#f59e0b;border-radius:4px;font-weight:700">POPULER</span></td>
+              <td>30 Hari</td>
+              <td><strong>Rp 50.000</strong></td>
+              <td><strong style="color:#f59e0b">2 Bot WA (Dual)</strong></td>
+              <td><span style="color:#f59e0b;font-weight:700">Unlimited</span></td>
+              <td>Bagi Beban Blast + VIP</td>
+              <td>90 Hari</td>
+            </tr>
+            <tr class="row-highlight-prem">
+              <td><strong style="color:#10b981">PREMIUM</strong> <span style="font-size:10px;padding:2px 6px;background:rgba(16,185,129,0.2);color:#10b981;border-radius:4px;font-weight:700">ULTIMATE</span></td>
+              <td>60 Hari</td>
+              <td><strong>Rp 100.000</strong></td>
+              <td><strong style="color:#10b981">3 Bot WA (Triple)</strong></td>
+              <td><span style="color:#10b981;font-weight:700">Unlimited</span></td>
+              <td>Prioritas Anti-Delay &amp; CS 24/7</td>
+              <td>365 Hari</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FAQ & Troubleshooting -->
+    <div id="faq" style="margin-top: 50px;">
+      <div style="text-align:center;margin-bottom:20px">
+        <h2 style="font-size:20px;font-weight:800;color:#fff;margin:0 0 6px">Pertanyaan Seputar Penggunaan &amp; Troubleshooting</h2>
+        <p style="font-size:13px;color:rgba(255,255,255,0.5)">Kendala teknis umum dan solusi cepat pemakaian aplikasi.</p>
+      </div>
+
+      <div class="tut-faq-list">
+        <details class="tut-faq-item">
+          <summary>Bagaimana cara menambahkan bot kedua pada paket Business? <span class="arrow">▼</span></summary>
+          <div class="tut-faq-body">
+            Pastikan paket aktif akun Anda sudah ter-upgrade ke <strong>Business</strong> (2 bot) atau <strong>Premium</strong> (3 bot). Setelah bot pertama terhubung, buka kembali menu <strong>Hubungkan Bot</strong> (/connect). Tombol <strong>+ Tambah Bot</strong> akan tetap muncul. Klik tombol tersebut dan masukkan nomor WhatsApp kedua Anda melalui Kode Pairing atau Scan QR.
+          </div>
+        </details>
+
+        <details class="tut-faq-item">
+          <summary>Apa perbedaan antara Kode Pairing vs Scan QR Code? <span class="arrow">▼</span></summary>
+          <div class="tut-faq-body">
+            Keduanya memiliki fungsi yang sama persis untuk menghubungkan sesi WhatsApp resmi via protokol multi-device. <strong>Kode Pairing</strong> sangat cocok jika Anda membuka DanQuere langsung dari browser ponsel yang sama tanpa perlu kamera eksternal, sedangkan <strong>Scan QR</strong> sangat cepat jika Anda membuka DanQuere di laptop/PC dan memindai dengan kamera ponsel.
+          </div>
+        </details>
+
+        <details class="tut-faq-item">
+          <summary>Mengapa kode pairing tidak kunjung muncul atau gagal terhubung? <span class="arrow">▼</span></summary>
+          <div class="tut-faq-body">
+            Pastikan nomor WhatsApp yang dimasukkan sudah benar dan diawali kode negara <code>62</code> (bukan 08). Pastikan juga aplikasi WhatsApp di ponsel Anda aktif, memiliki koneksi internet yang stabil, dan versi WhatsApp di HP sudah terupdate ke versi terbaru. Jika terjadi konflik session, Anda bisa mengklik tombol <em>Reset Semua Session</em> lalu ulangi pairing.
+          </div>
+        </details>
+
+        <details class="tut-faq-item">
+          <summary>Apakah nomor WhatsApp bot bisa diganti dengan nomor lain? <span class="arrow">▼</span></summary>
+          <div class="tut-faq-body">
+            Ya, sangat bisa. Buka menu <em>Hubungkan Bot</em>, klik tombol <strong>Hapus Bot</strong> atau <strong>Putuskan</strong> pada kartu nomor yang ingin diganti, lalu klik <strong>+ Tambah Bot</strong> untuk menautkan nomor baru Anda.
+          </div>
+        </details>
+
+        <details class="tut-faq-item">
+          <summary>Bagaimana jika masa aktif paket saya telah berakhir? <span class="arrow">▼</span></summary>
+          <div class="tut-faq-body">
+            Ketika masa aktif paket berakhir, sesi bot akan dijeda sementara demi keamanan akun. Database kontak, grup, riwayat, dan template Anda tetap aman tersimpan. Anda cukup membuka menu <a href="/pricing" style="color:#fff;text-decoration:underline">Pilih Plan</a> dan melakukan perpanjangan paket via QRIS agar seluruh bot dan kuota kembali online seketika.
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Call To Action -->
+    <div class="sp-cta-bar">
+      <h3 style="font-size:18px;font-weight:800;color:#fff;margin:0">Siap Maksimalkan Broadcast WhatsApp Bisnis Anda?</h3>
+      <p style="font-size:13.5px;max-width:540px">
+        Gunakan teknologi multi-bot dan broadcast otomatis DanQuere untuk menjangkau ribuan pelanggan dalam hitungan menit.
+      </p>
+      <% if (user) { %>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <a href="/home" class="sp-btn-primary">Buka Dashboard &rarr;</a>
+          <a href="/pricing" class="sp-btn-ghost">Upgrade Plan</a>
+        </div>
+      <% } else { %>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <a href="/register" class="sp-btn-primary">Mulai Gratis Sekarang &rarr;</a>
+          <a href="/login" class="sp-btn-ghost">Masuk ke Akun</a>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="sp-footer">
+    <div class="sp-footer-links">
+      <a href="/">Beranda</a>
+      <a href="/tutorial">Panduan &amp; Tutorial</a>
+      <a href="/pricing">Pilih Plan</a>
+      <a href="/faq">FAQ</a>
+      <a href="/tos">Syarat &amp; Ketentuan</a>
+    </div>
+    <div class="sp-footer-copy">&copy; 2026 DANQUERE — Platform Broadcast WhatsApp Profesional</div>
+  </footer>
+
+</body>
+</html>

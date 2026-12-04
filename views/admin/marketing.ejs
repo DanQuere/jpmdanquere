@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — DANQUERE Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script>(function(){document.documentElement.setAttribute('data-theme','dark')})()</script>
+  <style>
+    .template-preset-btn {
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+    }
+    .template-preset-btn:hover {
+      background: rgba(0,122,255,0.12);
+      border-color: rgba(0,122,255,0.3);
+      color: var(--text);
+    }
+    .template-preset-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .email-preview-frame {
+      background: #0b0c16;
+      border: 1px solid #232742;
+      border-radius: 14px;
+      padding: 20px;
+      color: #cbd5e1;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+    .routine-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(52,199,89,0.15);
+      color: #34c759;
+      border: 1px solid rgba(52,199,89,0.3);
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-sidebar', { page }) %>
+
+<div class="admin-main">
+  <%- include('../partials/admin-topbar', { title: 'Marketing & Email Broadcast', subtitle: 'Automasi email retensi ke user expired (per 3 hari) & pengiriman broadcast kampanye promosi' }) %>
+
+  <div class="admin-content">
+
+    <!-- Stats Grid -->
+    <div class="admin-stats-grid">
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon orange">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.expiredUsers %></div>
+        <div class="admin-stat-label">User Expired / Inaktif</div>
+        <div class="admin-stat-sub">Target retensi per 3 hari</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.sentToday %> / <%= stats.dailyLimit %></div>
+        <div class="admin-stat-label">Kuota Brevo Hari Ini</div>
+        <div class="admin-stat-sub">Free Brevo: 300 email/hari</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="admin-stat-value">Per <%= stats.intervalDays %> Hari</div>
+        <div class="admin-stat-label">Rutin Otomatis</div>
+        <div class="admin-stat-sub"><span class="routine-badge">● Aktif Berjalan</span></div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.eligibleNow %></div>
+        <div class="admin-stat-label">Siap Dikirim Hari Ini</div>
+        <div class="admin-stat-sub">User yang belum dapat email 3 hari</div>
+      </div>
+    </div>
+
+    <div class="admin-dashboard-layout">
+
+      <!-- Left Column: Manual Broadcast Form -->
+      <div class="admin-section" style="margin-bottom:0">
+        <div class="admin-section-header">
+          <div class="admin-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Kirim Broadcast Email Manual (Blast)
+          </div>
+        </div>
+
+        <div class="admin-section-body">
+          <form id="broadcast-form" onsubmit="sendBroadcast(event)">
+
+            <!-- Preset Templates -->
+            <div class="admin-form-group">
+              <label class="admin-label">Pilih Template Cepat</label>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px">
+                <button type="button" class="template-preset-btn active" onclick="applyPreset(1, this)">
+                  Promo Perpanjangan (Diskon Spesial)
+                </button>
+                <button type="button" class="template-preset-btn" onclick="applyPreset(2, this)">
+                  Follow Up Pelanggan — Pulihkan Bot
+                </button>
+                <button type="button" class="template-preset-btn" onclick="applyPreset(3, this)">
+                  Update Fitur Baru & Kecepatan Server
+                </button>
+                <button type="button" class="template-preset-btn" onclick="applyPreset(4, this)">
+                  Pengumuman Resmi Platform
+                </button>
+              </div>
+            </div>
+
+            <!-- Target Audience -->
+            <div class="admin-form-group">
+              <label class="admin-label">Target Penerima Email *</label>
+              <select class="admin-select" id="bm-target" onchange="updateTargetInfo()">
+                <option value="expired">User Expired / Inaktif Saja (<%= stats.expiredUsers %> User)</option>
+                <option value="free">Semua User Paket Free (<%= stats.freeUsers %> User)</option>
+                <option value="all">Semua User Terdaftar (<%= stats.totalUsers %> User)</option>
+              </select>
+              <div class="admin-helper" id="bm-target-note">
+                Sistem akan mempersonalisasi setiap email dengan nama username pelanggan masing-masing.
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:12px">
+              <div class="admin-form-group">
+                <label class="admin-label">Subjek Email *</label>
+                <input type="text" class="admin-input" id="bm-subject" required placeholder="Contoh: Promo Eksklusif: Aktifkan Bot WhatsApp Kamu..." oninput="updatePreview()" />
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-label">Label Badge</label>
+                <input type="text" class="admin-input" id="bm-badge" value="PROMO KHUSUS" placeholder="PROMO KHUSUS" oninput="updatePreview()" />
+              </div>
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-label">Judul Utama Banner Email *</label>
+              <input type="text" class="admin-input" id="bm-title" required placeholder="Contoh: Kembalikan Performa Bot WhatsApp Bisnis Anda" oninput="updatePreview()" />
+            </div>
+
+            <div class="admin-form-group">
+              <label class="admin-label">Isi Pesan Email * (Gunakan tag <code>{username}</code> untuk nama pelanggan)</label>
+              <textarea class="admin-input" id="bm-body" rows="5" required placeholder="Tuliskan pesan promosi Anda di sini..." oninput="updatePreview()"></textarea>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1.5fr; gap:12px">
+              <div class="admin-form-group">
+                <label class="admin-label">Teks Tombol CTA</label>
+                <input type="text" class="admin-input" id="bm-cta-label" value="Perpanjang & Aktifkan Sekarang →" oninput="updatePreview()" />
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-label">Link Tombol CTA</label>
+                <input type="url" class="admin-input" id="bm-cta-url" value="https://danquere.cloud/pricing" oninput="updatePreview()" />
+              </div>
+            </div>
+
+            <!-- Test Email Section -->
+            <div style="background:var(--surface-2); padding:14px; border-radius:10px; border:1px solid var(--border); margin: 16px 0;">
+              <div style="font-size:12.5px; font-weight:700; color:var(--text); margin-bottom:6px">Uji Coba Pengiriman (Test Send)</div>
+              <div style="font-size:11.5px; color:var(--text-3); margin-bottom:10px">Kirim 1 email contoh ke alamat kamu sendiri sebelum melakukan blast ke seluruh user.</div>
+              <div style="display:flex; gap:8px">
+                <input type="email" class="admin-input" id="bm-test-email" placeholder="email-kamu@gmail.com" style="flex:1" />
+                <button type="button" class="admin-btn admin-btn-secondary" onclick="sendTestEmail()">Kirim Test</button>
+              </div>
+            </div>
+
+            <!-- Live Preview -->
+            <div>
+              <label class="admin-label">Live Preview Template Email</label>
+              <div class="email-preview-frame">
+                <div style="text-align:center; padding-bottom:14px; border-bottom:1px solid #232742">
+                  <div style="font-size:18px; font-weight:800; color:#fff">DAN<span style="color:#38bdf8">QUERE</span></div>
+                  <div id="pv-badge" style="display:inline-block; margin-top:6px; font-size:10px; font-weight:700; color:#38bdf8; padding:2px 8px; border-radius:10px; background:rgba(56,189,248,0.15)">PROMO KHUSUS</div>
+                  <div id="pv-title" style="font-size:15px; font-weight:700; color:#fff; margin-top:8px">Judul Banner Email</div>
+                </div>
+                <div style="padding-top:14px">
+                  <p style="margin:0 0 8px; font-size:13px; color:#e2e8f0">Hai <strong>{username}</strong>,</p>
+                  <div id="pv-body" style="font-size:12.5px; color:#94a3b8; line-height:1.6; margin-bottom:16px">Isi pesan akan tampil di sini...</div>
+                  <div style="text-align:center; margin: 14px 0">
+                    <span id="pv-btn" style="background:#2563eb; color:#fff; padding:8px 18px; border-radius:8px; font-size:12px; font-weight:700; display:inline-block">Tombol CTA</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; margin-top:20px">
+              <button type="submit" class="admin-btn admin-btn-primary" id="btn-submit-broadcast" style="padding:10px 24px; font-weight:700">
+                Kirim Broadcast Email Sekarang
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Column: Routine Automation & History -->
+      <div style="display:flex; flex-direction:column; gap:16px">
+
+        <!-- Routine Automation Card -->
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <div class="admin-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              Automasi Rutin Per 3 Hari
+            </div>
+          </div>
+          <div class="admin-section-body">
+            <p style="font-size:12.5px; color:var(--text-2); line-height:1.6; margin-bottom:14px">
+              Sistem secara otomatis mendeteksi akun user yang paketnya sudah expired atau bot nonaktif, lalu mengirimkan email retensi <strong>setiap 3 hari sekali</strong> secara berkala.
+            </p>
+            <div style="background:var(--surface-2); padding:12px; border-radius:10px; border:1px solid var(--border); font-size:12px; margin-bottom:14px">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px">
+                <span style="color:var(--text-3)">Status Automasi:</span>
+                <span style="color:#34c759; font-weight:700">Aktif Berjalan</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px">
+                <span style="color:var(--text-3)">Interval Rutin:</span>
+                <span style="color:var(--text); font-weight:600">Tiap 3 Hari Sekali</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px">
+                <span style="color:var(--text-3)">Batas Kuota Aman:</span>
+                <span style="color:var(--text); font-weight:600">Maks <%= stats.dailyLimit %>/hari</span>
+              </div>
+              <div style="display:flex; justify-content:space-between">
+                <span style="color:var(--text-3)">Terakhir Berjalan:</span>
+                <span style="color:var(--text); font-weight:600"><%= stats.lastRoutineRun ? new Date(stats.lastRoutineRun).toLocaleDateString('id-ID', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit', timeZone: 'Asia/Jakarta'}) : 'Menunggu antrean' %></span>
+              </div>
+            </div>
+
+            <button class="admin-btn admin-btn-secondary" onclick="triggerRoutineNow()" id="btn-trigger-routine" style="width:100%; justify-content:center">
+              Jalankan Cek Rutin Sekarang
+            </button>
+          </div>
+        </div>
+
+        <!-- History Card -->
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <div class="admin-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Riwayat Kampanye Terakhir
+            </div>
+          </div>
+          <div class="admin-section-body" style="padding:0">
+            <% if (stats.recentHistory && stats.recentHistory.length > 0) { %>
+              <div style="display:flex; flex-direction:column">
+                <% stats.recentHistory.forEach(h => { %>
+                  <div style="padding:12px 16px; border-bottom:1px solid var(--border); font-size:12px">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px">
+                      <span style="font-weight:700; color:var(--text)"><%= h.subject || 'Broadcast Email' %></span>
+                      <span style="font-size:11px; color:#34c759; font-weight:700"><%= h.sentCount || 0 %> Sukses</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; color:var(--text-3); font-size:11px">
+                      <span>Target: <%= h.target === 'expired' ? 'User Expired' : (h.target === 'free' ? 'User Free' : 'Semua User') %></span>
+                      <span><%= new Date(h.timestamp).toLocaleDateString('id-ID', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit', timeZone: 'Asia/Jakarta'}) %></span>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            <% } else { %>
+              <div style="text-align:center; padding:24px 16px; color:var(--text-3); font-size:12px">
+                Belum ada riwayat broadcast yang dikirim.
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<div id="admin-toast-container"></div>
+<script src="/js/admin.js"></script>
+<script>
+  const presets = {
+    1: {
+      badge: "PENAWARAN RETENSI SPESIAL",
+      title: "Kembalikan Performa Bot WhatsApp Bisnis Anda",
+      subject: "Promo Eksklusif: Aktifkan Kembali Bot WhatsApp DanQuere Kamu & Raih Lebih Banyak Penjualan!",
+      body: "Halo <strong>{username}</strong>, kami melihat bot WhatsApp Anda saat ini dalam status tidak aktif karena masa aktif paket telah berakhir.<br/><br/>Jangan biarkan pesan pelanggan terlewat begitu saja. Dapatkan kembali akses broadcast ribuan kontak, delay anti-banned, dan respon otomatis 24/7 tanpa perlu menyalakan HP terus-menerus!",
+      ctaLabel: "Perpanjang & Aktifkan Bot Sekarang →",
+      ctaUrl: "https://danquere.cloud/pricing"
+    },
+    2: {
+      badge: "KAMI MERINDUKANMU",
+      title: "Kangen Kamu! Bot WhatsApp Anda Menunggu Diaktifkan Kembali",
+      subject: "{username}, pelanggan kamu menunggu! Aktifkan kembali bot WhatsApp kamu sekarang",
+      body: "Halo <strong>{username}</strong>, bisnis yang berkembang membutuhkan respon yang cepat dan stabil.<br/><br/>Kami merindukan aktivitas broadcast Anda di DanQuere! Perpanjang paket Anda hari ini dan nikmati performa bot yang lebih stabil dan cepat langsung dari server cloud kami.",
+      ctaLabel: "Masuk & Pulihkan Bot →",
+      ctaUrl: "https://danquere.cloud/login"
+    },
+    3: {
+      badge: "PEMBARUAN FITUR",
+      title: "Update Fitur Terbaru DanQuere: Lebih Cepat & Lebih Aman",
+      subject: "Fitur Baru DanQuere Sudah Rilis! Coba Kecepatan Terbaru Sekarang",
+      body: "Halo <strong>{username}</strong>, kami baru saja merilis pembaruan besar pada server DanQuere dengan optimasi kecepatan kirim pesan, sistem proteksi nomor yang lebih aman, dan integrasi multi-device tanpa putus.<br/><br/>Upgrade plan kamu sekarang dan rasakan perbedaannya!",
+      ctaLabel: "Lihat Paket & Fitur Baru →",
+      ctaUrl: "https://danquere.cloud/pricing"
+    },
+    4: {
+      badge: "PENGUMUMAN RESMI",
+      title: "Pemberitahuan Resmi dari Manajemen DanQuere",
+      subject: "Informasi Penting untuk Seluruh Pelanggan DanQuere",
+      body: "Halo <strong>{username}</strong>, terima kasih telah menjadi bagian dari keluarga DanQuere.<br/><br/>Kami terus meningkatkan kualitas layanan dan server agar bisnis Anda berjalan lancar tanpa kendala. Pastikan akun WhatsApp Anda selalu terhubung dan paket plan Anda aktif.",
+      ctaLabel: "Buka Dashboard Akun →",
+      ctaUrl: "https://danquere.cloud/dashboard"
+    }
+  };
+
+  function applyPreset(id, btn) {
+    document.querySelectorAll('.template-preset-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    const p = presets[id];
+    if (!p) return;
+
+    document.getElementById('bm-badge').value = p.badge;
+    document.getElementById('bm-title').value = p.title;
+    document.getElementById('bm-subject').value = p.subject;
+    document.getElementById('bm-body').value = p.body;
+    document.getElementById('bm-cta-label').value = p.ctaLabel;
+    document.getElementById('bm-cta-url').value = p.ctaUrl;
+
+    updatePreview();
+  }
+
+  function updatePreview() {
+    document.getElementById('pv-badge').textContent = document.getElementById('bm-badge').value || 'PROMO';
+    document.getElementById('pv-title').textContent = document.getElementById('bm-title').value || 'Judul Banner Email';
+    document.getElementById('pv-body').innerHTML = document.getElementById('bm-body').value || 'Isi pesan...';
+    document.getElementById('pv-btn').textContent = document.getElementById('bm-cta-label').value || 'Tombol CTA';
+  }
+
+  function updateTargetInfo() {
+    const t = document.getElementById('bm-target').value;
+    const note = document.getElementById('bm-target-note');
+    if (t === 'expired') {
+      note.textContent = 'Menargetkan akun yang masa aktif plan-nya telah berakhir atau tidak memiliki bot aktif.';
+    } else if (t === 'free') {
+      note.textContent = 'Menargetkan seluruh akun yang saat ini terdaftar pada paket Free.';
+    } else {
+      note.textContent = 'Menargetkan seluruh database pengguna terdaftar di DanQuere.';
+    }
+  }
+
+  async function sendTestEmail() {
+    const email = document.getElementById('bm-test-email').value.trim();
+    if (!email) return showToast('Masukkan alamat email test kamu terlebih dahulu', 'warning');
+
+    const payload = {
+      testEmail: email,
+      subject: document.getElementById('bm-subject').value.trim(),
+      title: document.getElementById('bm-title').value.trim(),
+      body: document.getElementById('bm-body').value.trim(),
+      promoBadge: document.getElementById('bm-badge').value.trim(),
+      ctaUrl: document.getElementById('bm-cta-url').value.trim(),
+      ctaLabel: document.getElementById('bm-cta-label').value.trim()
+    };
+
+    showToast('Mengirim email test...', 'info');
+
+    try {
+      const res = await fetch('/admin/api/marketing/broadcast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.ok) {
+        showToast('Email test berhasil dikirim ke ' + email, 'success');
+      } else {
+        showToast('Gagal: ' + (data.message || 'Terjadi kesalahan'), 'error');
+      }
+    } catch {
+      showToast('Gagal menghubungi server', 'error');
+    }
+  }
+
+  async function sendBroadcast(e) {
+    e.preventDefault();
+    const target = document.getElementById('bm-target').value;
+    const targetText = target === 'expired' ? 'User Expired' : (target === 'free' ? 'User Free' : 'Semua User');
+
+    showConfirm({
+      title: 'Kirim Broadcast Email Massal?',
+      desc: `Apakah kamu yakin ingin mengirimkan broadcast email ke target ${targetText}? Pengiriman akan dibatasi sesuai kuota harian Brevo untuk keamanan.`,
+      type: 'primary',
+      confirmLabel: 'Ya, Kirim Sekarang',
+      onConfirm: async () => {
+        const btn = document.getElementById('btn-submit-broadcast');
+        btn.disabled = true;
+        btn.textContent = 'Mengirim broadcast...';
+
+        const payload = {
+          target,
+          subject: document.getElementById('bm-subject').value.trim(),
+          title: document.getElementById('bm-title').value.trim(),
+          body: document.getElementById('bm-body').value.trim(),
+          promoBadge: document.getElementById('bm-badge').value.trim(),
+          ctaUrl: document.getElementById('bm-cta-url').value.trim(),
+          ctaLabel: document.getElementById('bm-cta-label').value.trim()
+        };
+
+        try {
+          const res = await fetch('/admin/api/marketing/broadcast', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data.ok) {
+            showToast(`Broadcast selesai! ${data.result.sent} terkirim.`, 'success');
+            setTimeout(() => location.reload(), 1200);
+          } else {
+            showToast('Gagal: ' + (data.message || 'Terjadi kesalahan'), 'error');
+            btn.disabled = false;
+            btn.textContent = 'Kirim Broadcast Email Sekarang';
+          }
+        } catch {
+          showToast('Gagal menghubungi server', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Kirim Broadcast Email Sekarang';
+        }
+      }
+    });
+  }
+
+  async function triggerRoutineNow() {
+    const btn = document.getElementById('btn-trigger-routine');
+    btn.disabled = true;
+    btn.textContent = 'Memeriksa & mengirim...';
+
+    try {
+      const res = await fetch('/admin/api/marketing/routine/run', { method: 'POST' });
+      const data = await res.json();
+      if (data.ok) {
+        if (data.result.sent > 0) {
+          showToast(`Rutin selesai: ${data.result.sent} email retensi terkirim!`, 'success');
+        } else {
+          showToast('Tidak ada user expired yang belum dikirim 3 hari ini.', 'info');
+        }
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        showToast('Gagal: ' + (data.message || 'Terjadi kesalahan'), 'error');
+        btn.disabled = false;
+        btn.textContent = 'Jalankan Cek Rutin Sekarang';
+      }
+    } catch {
+      showToast('Gagal menghubungi server', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Jalankan Cek Rutin Sekarang';
+    }
+  }
+
+  // Inisialisasi default preset 1 saat dibuka
+  applyPreset(1);
+</script>
+</body>
+</html>

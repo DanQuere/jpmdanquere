@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — DANQUERE Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script>(function(){document.documentElement.setAttribute('data-theme','dark')})()</script>
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-sidebar', { page }) %>
+
+<div class="admin-main">
+  <%- include('../partials/admin-topbar', { title: 'Manajemen Data', subtitle: 'Backup, restore & kontrol database' }) %>
+
+  <div class="admin-content">
+
+    <!-- Backup & Restore -->
+    <div class="admin-two-col-grid" style="margin-bottom:20px">
+
+      <!-- Backup -->
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <div class="admin-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export / Backup
+          </div>
+        </div>
+        <div class="admin-section-body">
+          <p style="font-size:13px; color:var(--text-2); margin-bottom:16px; line-height:1.6">
+            Download seluruh data aplikasi dalam format JSON. Password user <strong>tidak disertakan</strong> dalam backup untuk keamanan.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <button class="admin-btn admin-btn-primary" onclick="downloadBackup('full')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download Backup Lengkap
+            </button>
+            <button class="admin-btn admin-btn-ghost" onclick="downloadBackup('users')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              Download Data User Saja
+            </button>
+          </div>
+          <div style="margin-top:14px; padding:10px 12px; border-radius:10px; background:rgba(52,199,89,0.08); border:1px solid rgba(52,199,89,0.2); font-size:12px; color:var(--text-2); line-height:1.5">
+            Backup mencakup: user, kontak, template, history, blacklist, jadwal
+          </div>
+        </div>
+      </div>
+
+      <!-- Restore -->
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <div class="admin-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import / Restore
+          </div>
+        </div>
+        <div class="admin-section-body">
+          <p style="font-size:13px; color:var(--text-2); margin-bottom:14px; line-height:1.6">
+            Upload file backup JSON untuk memulihkan data. User yang sudah ada tidak akan ditimpa. User baru perlu reset password setelah dipulihkan.
+          </p>
+
+          <div class="upload-zone" id="restore-drop-zone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p>Klik atau drop file backup di sini</p>
+            <small>Format: JSON · Maks 50MB</small>
+          </div>
+          <input type="file" id="restore-file-input" accept=".json" style="display:none" />
+
+          <div id="restore-file-info" style="display:none; align-items:center; gap:10px; margin-top:10px; padding:10px 12px; border-radius:9px; background:var(--bg); border:1px solid var(--card-border)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color:var(--green)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span id="restore-filename" style="font-size:13px; color:var(--text); flex:1"></span>
+            <button class="action-btn danger" style="flex-shrink:0" onclick="window._restoreFile=null; document.getElementById('restore-file-info').style.display='none'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <button class="admin-btn admin-btn-warning" id="restore-confirm-btn" style="margin-top:12px; width:100%" onclick="doRestore()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Restore Backup
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Database Tables -->
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          Tabel Database
+        </div>
+        <div style="font-size:12px; color:var(--text-3)">Klik tombol untuk mengosongkan tabel</div>
+      </div>
+
+      <div class="admin-section-body">
+        <div class="data-card-grid">
+
+          <!-- Users — no clear button, use user management instead -->
+          <div class="data-card">
+            <div class="data-card-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <div class="data-card-title">Users</div>
+              <div class="data-card-count" id="count-users"><%= counts.users %> <span>records</span></div>
+              <div class="data-card-desc">Data akun pengguna. Gunakan halaman Manajemen User untuk edit/hapus.</div>
+            </div>
+            <div class="data-card-actions">
+              <a href="/admin/users" class="admin-btn admin-btn-ghost admin-btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                Kelola
+              </a>
+            </div>
+          </div>
+
+          <!-- Contacts -->
+          <div class="data-card">
+            <div class="data-card-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <div class="data-card-title">Contacts</div>
+              <div class="data-card-count" id="count-contacts"><%= counts.contacts %> <span>records</span></div>
+              <div class="data-card-desc">Daftar kontak WhatsApp yang telah diimport oleh semua user.</div>
+            </div>
+            <div class="data-card-actions">
+              <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="clearTable('contacts','Contacts')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                Kosongkan
+              </button>
+            </div>
+          </div>
+
+          <!-- Templates -->
+          <div class="data-card">
+            <div class="data-card-icon purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </div>
+            <div>
+              <div class="data-card-title">Templates</div>
+              <div class="data-card-count" id="count-templates"><%= counts.templates %> <span>records</span></div>
+              <div class="data-card-desc">Template pesan broadcast yang tersimpan oleh semua user.</div>
+            </div>
+            <div class="data-card-actions">
+              <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="clearTable('templates','Templates')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                Kosongkan
+              </button>
+            </div>
+          </div>
+
+          <!-- Broadcast History -->
+          <div class="data-card">
+            <div class="data-card-icon orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div>
+              <div class="data-card-title">Broadcast History</div>
+              <div class="data-card-count" id="count-broadcast_history"><%= counts.broadcast_history %> <span>records</span></div>
+              <div class="data-card-desc">Riwayat pengiriman broadcast dari semua user.</div>
+            </div>
+            <div class="data-card-actions">
+              <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="clearTable('broadcast_history','Broadcast History')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                Kosongkan
+              </button>
+            </div>
+          </div>
+
+          <!-- Blacklist -->
+          <div class="data-card">
+            <div class="data-card-icon red">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            </div>
+            <div>
+              <div class="data-card-title">Blacklist</div>
+              <div class="data-card-count" id="count-blacklist"><%= counts.blacklist %> <span>records</span></div>
+              <div class="data-card-desc">Daftar kontak/grup yang diblokir dari broadcast.</div>
+            </div>
+            <div class="data-card-actions">
+              <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="clearTable('blacklist','Blacklist')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                Kosongkan
+              </button>
+            </div>
+          </div>
+
+          <!-- Scheduled -->
+          <div class="data-card">
+            <div class="data-card-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <div class="data-card-title">Scheduled</div>
+              <div class="data-card-count" id="count-scheduled"><%= counts.scheduled %> <span>records</span></div>
+              <div class="data-card-desc">Broadcast terjadwal (pending & done) dari semua user.</div>
+            </div>
+            <div class="data-card-actions">
+              <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="clearTable('scheduled','Scheduled')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                Kosongkan
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Warning -->
+        <div style="margin-top:16px; padding:12px 16px; border-radius:10px; background:rgba(255,59,48,0.07); border:1px solid rgba(255,59,48,0.2); font-size:12.5px; color:var(--text-2); line-height:1.6; display:flex; align-items:flex-start; gap:10px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color:#FF3B30; flex-shrink:0; margin-top:2px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span><strong>Perhatian:</strong> Mengosongkan tabel bersifat permanen dan tidak dapat dibatalkan. Selalu buat backup sebelum melakukan operasi ini.</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="admin-toast-container"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

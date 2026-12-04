@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — DANQUERE Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script>(function(){document.documentElement.setAttribute('data-theme','dark')})()</script>
+  <style>
+    .admin-stats-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .promo-preview-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .promo-preview-item:hover {
+      background: rgba(255,255,255,0.04);
+    }
+    .promo-preview-thumb {
+      width: 58px;
+      height: 42px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #000;
+    }
+    .status-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .status-pill.success { background: rgba(52,199,89,0.15); color: #34c759; border: 1px solid rgba(52,199,89,0.3); }
+    .status-pill.pending { background: rgba(255,149,0,0.15); color: #ff9500; border: 1px solid rgba(255,149,0,0.3); }
+    .status-pill.expired { background: rgba(142,142,147,0.15); color: #8e8e93; border: 1px solid rgba(142,142,147,0.3); }
+    .status-pill.failed, .status-pill.canceled { background: rgba(255,59,48,0.15); color: #ff3b30; border: 1px solid rgba(255,59,48,0.3); }
+  </style>
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-sidebar', { page }) %>
+
+<div class="admin-main">
+  <%- include('../partials/admin-topbar', { title: 'Dashboard', subtitle: 'Ikhtisar sistem, omset, bot & statistik aplikasi' }) %>
+
+  <div class="admin-content">
+
+    <!-- Stats Grid (6 Cards) -->
+    <div class="admin-stats-grid-6">
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.users %></div>
+        <div class="admin-stat-label">Total User</div>
+        <div class="admin-stat-sub">Free: <%= planCounts.free %> · Basic: <%= planCounts.basic %> · Pro: <%= planCounts.pro %></div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.connectedBots %></div>
+        <div class="admin-stat-label">Bot Terhubung</div>
+        <div class="admin-stat-sub">Total bot terdaftar: <%= stats.totalBots %></div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="admin-stat-value">Rp <%= Number(stats.totalRevenue || 0).toLocaleString('id-ID') %></div>
+        <div class="admin-stat-label">Omset Pembelian</div>
+        <div class="admin-stat-sub"><%= stats.successPayments || 0 %> Transaksi Sukses / Paid</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.adsCount || 0 %></div>
+        <div class="admin-stat-label">Iklan Banner</div>
+        <div class="admin-stat-sub"><%= stats.activeAdsCount || 0 %> Iklan Aktif di User Dashboard</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon orange">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.historyCount %></div>
+        <div class="admin-stat-label">Riwayat Broadcast</div>
+        <div class="admin-stat-sub">Jadwal pending: <%= stats.scheduledPending %></div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.contacts %></div>
+        <div class="admin-stat-label">Total Kontak</div>
+        <div class="admin-stat-sub">Template: <%= stats.templates %> · Blacklist: <%= stats.blacklist %></div>
+      </div>
+    </div>
+
+    <div class="admin-dashboard-layout">
+
+      <!-- Left Column: Recent Users & Recent Payments -->
+      <div style="display:flex; flex-direction:column; gap:20px">
+
+        <!-- Recent Users -->
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <div class="admin-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              User Terbaru
+            </div>
+            <a href="/admin/users" class="admin-btn admin-btn-ghost admin-btn-sm">Lihat Semua</a>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Plan & Status</th>
+                  <th>Bot</th>
+                  <th>Bergabung</th>
+                  <th style="text-align:center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% recentUsers.forEach(u => { %>
+                <% const isAdm = u.role === 'admin' || u.isAdmin === true %>
+                <% const now = new Date() %>
+                <% const expDate = u.plan_expires_at ? new Date(u.plan_expires_at) : null %>
+                <% const isExpired = expDate ? (now > expDate) : false %>
+                <% const diffDays = expDate ? Math.ceil((expDate - now) / (1000 * 60 * 60 * 24)) : null %>
+                <tr>
+                  <td>
+                    <div class="table-user-cell" style="cursor:pointer" onclick="openUserDetail('<%= u.id %>')" title="Klik untuk lihat detail user">
+                      <div class="table-avatar" style="background:linear-gradient(135deg,<%= ['#007AFF','#5E5CE6','#34C759','#FF9500','#FF3B30'][u.username.charCodeAt(0)%5] %>,<%= ['#5E5CE6','#AF52DE','#007AFF','#FF6B35','#FF9F0A'][u.email.charCodeAt(0)%5] %>)">
+                        <%= u.username.charAt(0).toUpperCase() %>
+                      </div>
+                      <div class="table-user-info">
+                        <div class="table-user-name" style="display:flex;align-items:center;gap:5px">
+                          <span><%= u.username %></span>
+                          <% if (isAdm) { %><span style="font-size:10px;padding:1px 5px;background:rgba(0,122,255,0.15);color:var(--blue);border-radius:4px;font-weight:700">ADMIN</span><% } %>
+                        </div>
+                        <div class="table-user-email"><%= u.email %></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start">
+                      <span class="plan-badge <%= u.plan || 'free' %>"><%= (u.plan || 'free').toUpperCase() %></span>
+                      <% if (expDate) { %>
+                        <% if (isExpired) { %>
+                          <span class="badge-plan-exp expired" style="font-size:10px" title="Expired: <%= expDate.toLocaleDateString('id-ID') %>">Expired</span>
+                        <% } else { %>
+                          <span class="badge-plan-exp active" style="font-size:10px" title="Sisa <%= diffDays %> hari">Sisa <%= diffDays %>h</span>
+                        <% } %>
+                      <% } else if (u.plan && u.plan !== 'free') { %>
+                        <span class="badge-plan-exp lifetime" style="font-size:10px">Lifetime</span>
+                      <% } %>
+                    </div>
+                  </td>
+                  <td><%= (u.bots || []).length %></td>
+                  <td style="font-size:11px;color:var(--text-3);white-space:nowrap"><%= new Date(u.created_at).toLocaleDateString('id-ID', {day:'2-digit',month:'short',year:'numeric'}) %></td>
+                  <td style="text-align:center">
+                    <button class="action-btn info" title="Lihat Detail User" onclick="openUserDetail('<%= u.id %>')">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </td>
+                </tr>
+                <% }) %>
+                <% if (!recentUsers.length) { %>
+                <tr><td colspan="5" class="admin-empty" style="padding:24px">Belum ada user</td></tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Payments Widget -->
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <div class="admin-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              Pembelian Plan Terbaru
+            </div>
+            <a href="/admin/payments" class="admin-btn admin-btn-ghost admin-btn-sm">Semua Riwayat</a>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Invoice</th>
+                  <th>User</th>
+                  <th>Plan</th>
+                  <th>Nominal</th>
+                  <th>Status</th>
+                  <th>Tanggal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (typeof recentPayments !== 'undefined' && recentPayments && recentPayments.length > 0) { %>
+                  <% recentPayments.forEach(p => { %>
+                    <% const st = (p.status || 'pending').toLowerCase() %>
+                    <% const isSuccess = st === 'success' || st === 'paid' || st === 'settlement' %>
+                    <% const isPending = st === 'pending' %>
+                    <% const isExpired = st === 'expired' %>
+                    <tr>
+                      <td style="font-family:monospace; font-size:12px; font-weight:600">
+                        <%= p.invoiceNumber || ('INV-' + p.id.slice(0,6).toUpperCase()) %>
+                      </td>
+                      <td style="font-size:12.5px; font-weight:600"><%= p.userName || 'User' %></td>
+                      <td>
+                        <span class="plan-badge <%= (p.planKey||'basic').toLowerCase() %>" style="font-size:10px">
+                          <%= (p.planKey || 'Basic').toUpperCase() %>
+                        </span>
+                      </td>
+                      <td style="font-weight:700; font-size:12.5px">
+                        Rp <%= Number(p.amount || p.total || p.nominal || 0).toLocaleString('id-ID') %>
+                      </td>
+                      <td>
+                        <% if (isSuccess) { %>
+                          <span class="status-pill success">Sukses</span>
+                        <% } else if (isPending) { %>
+                          <span class="status-pill pending">Pending</span>
+                        <% } else if (isExpired) { %>
+                          <span class="status-pill expired">Expired</span>
+                        <% } else { %>
+                          <span class="status-pill failed"><%= st %></span>
+                        <% } %>
+                      </td>
+                      <td style="font-size:11px; color:var(--text-3); white-space:nowrap">
+                        <%= p.createdAt ? new Date(p.createdAt).toLocaleDateString('id-ID', {day:'2-digit',month:'short'}) : '-' %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="6" class="admin-empty" style="padding:20px; text-align:center; color:var(--text-3)">
+                      Belum ada transaksi pembelian plan
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Status, Ads, Plan Distribution, Quick Actions -->
+      <div style="display:flex; flex-direction:column; gap:16px">
+
+        <!-- System Status -->
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <div class="admin-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Status Sistem
+            </div>
+          </div>
+          <div class="admin-section-body">
+            <div class="toggle-row" style="border-bottom:none; padding:8px 0">
+              <div class="toggle-info">
+                <div class="toggle-title">Registrasi</div>
+                <div class="toggle-desc">Pendaftaran akun baru</div>
+              </div>
+              <% if (config.app && config.app.registrationOpen) { %>
+              <span class="status-badge connected" style="font-size:11px">Buka</span>
+              <% } else { %>
+              <span class="status-badge disconnected" style="font-size:11px">Tutup</span>
+              <% } %>
+            </div>
+            <div class="toggle-row" style="padding:8px 0">
+              <div class="toggle-info">
+                <div class="toggle-title">Maintenance</div>
+                <div class="toggle-desc">Mode pemeliharaan</div>
+              </div>
+              <% if (config.app && config.app.maintenanceMode) { %>
+              <span class="status-badge stopped" style="font-size:11px">Aktif</span>
+              <% } else { %>
+              <span class="status-badge connected" style="font-size:11px">Normal</span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner Ads Preview Widget in Dashboard -->
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <div class="admin-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              Iklan Banner (<%= (typeof ads !== 'undefined' ? ads.length : 0) %>)
+            </div>
+            <a href="/admin/ads" class="admin-btn admin-btn-ghost admin-btn-sm">Kelola Iklan</a>
+          </div>
+          <div class="admin-section-body" style="display:flex; flex-direction:column; gap:10px">
+            <% if (typeof ads !== 'undefined' && ads && ads.length > 0) { %>
+              <% ads.forEach(ad => { %>
+                <div class="promo-preview-item">
+                  <img src="<%= ad.image %>" alt="<%= ad.title %>" class="promo-preview-thumb" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'80\' height=\'60\' fill=\'%23222\'><rect width=\'100%25\' height=\'100%25\'/></svg>'" />
+                  <div style="flex:1; min-width:0">
+                    <div style="display:flex; align-items:center; gap:6px; margin-bottom:2px">
+                      <span style="font-size:9.5px; font-weight:700; padding:1px 6px; border-radius:10px; background:rgba(255,255,255,0.1); color:var(--text-2); text-transform:uppercase"><%= ad.badge || 'Sponsored' %></span>
+                      <span class="status-pill <%= ad.active ? 'success' : 'expired' %>" style="font-size:9.5px; padding:1px 6px">
+                        <%= ad.active ? 'Aktif' : 'Nonaktif' %>
+                      </span>
+                    </div>
+                    <div style="font-size:12.5px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis">
+                      <%= ad.title %>
+                    </div>
+                    <div style="font-size:11px; color:var(--blue); white-space:nowrap; overflow:hidden; text-overflow:ellipsis">
+                      <%= ad.link %>
+                    </div>
+                  </div>
+                </div>
+              <% }) %>
+            <% } else { %>
+              <div style="text-align:center; padding:16px 0; color:var(--text-3); font-size:12px">
+                Belum ada iklan banner terpasang.
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Plan Distribution -->
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <div class="admin-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Distribusi Plan
+            </div>
+          </div>
+          <div class="admin-section-body">
+            <% const total = Math.max(stats.users, 1) %>
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <% [['free','Free', 'var(--text-3)'], ['basic','Basic','var(--blue)'], ['lite','Lite','#06b6d4'], ['pro','Pro','#AF52DE'], ['business','Business','#f59e0b'], ['premium','Premium','#10b981']].forEach(([key, label, color]) => { %>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px">
+                  <span style="color:var(--text-2); font-weight:600"><%= label %></span>
+                  <span style="color:var(--text-3)"><%= planCounts[key] || 0 %> user</span>
+                </div>
+                <div style="height:6px; border-radius:3px; background:var(--border); overflow:hidden">
+                  <div style="height:100%; border-radius:3px; background:<%= color %>; width:<%= Math.round(((planCounts[key]||0)/total)*100) %>%; transition: width 0.5s ease"></div>
+                </div>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <div class="admin-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Aksi Cepat
+            </div>
+          </div>
+          <div class="admin-section-body">
+            <div style="display:flex; flex-direction:column; gap:7px">
+              <a href="/admin/users" class="admin-btn admin-btn-ghost" style="justify-content:flex-start">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                Kelola User
+              </a>
+              <a href="/admin/payments" class="admin-btn admin-btn-ghost" style="justify-content:flex-start">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                Riwayat Pembelian Plan
+              </a>
+              <a href="/admin/ads" class="admin-btn admin-btn-ghost" style="justify-content:flex-start">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                Manajemen Iklan Banner
+              </a>
+              <a href="/admin/data" class="admin-btn admin-btn-ghost" style="justify-content:flex-start">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                Manajemen Data & Backup
+              </a>
+              <a href="/admin/config" class="admin-btn admin-btn-ghost" style="justify-content:flex-start">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                Konfigurasi Sistem
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Detail User Lengkap (Accessible from Dashboard) -->
+<div class="admin-modal-backdrop" id="modal-user-detail">
+  <div class="admin-modal admin-modal-lg">
+    <div class="admin-modal-header">
+      <div style="display:flex; align-items:center; gap:10px">
+        <div class="admin-stat-icon blue" style="width:34px; height:34px; margin-bottom:0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <div class="admin-modal-title">Detail Lengkap User</div>
+          <div class="admin-modal-subtitle" id="ud-subtitle">Memuat data user...</div>
+        </div>
+      </div>
+      <button class="admin-modal-close" onclick="closeModal('modal-user-detail')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body" id="ud-content-body" style="padding:18px 20px">
+      <div style="text-align:center; padding:40px 0; color:var(--text-3)">
+        <div class="spinner" style="margin:0 auto 12px; width:28px; height:28px"></div>
+        Memuat detail user...
+      </div>
+    </div>
+    <div class="admin-modal-footer" id="ud-footer" style="justify-content:space-between; flex-wrap:wrap; gap:8px">
+      <div id="ud-left-actions" style="display:flex; gap:8px; flex-wrap:wrap"></div>
+      <button class="admin-btn admin-btn-ghost" onclick="closeModal('modal-user-detail')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="admin-toast-container"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

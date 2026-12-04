@@ -1,0 +1,189 @@
+{
+  "payment": {
+    "activeGateway": "paydisini",
+    "waNumber": "6282389924037",
+    "paydisini": {
+      "apiId": "3998",
+      "apiKey": "b30dc938b39a8cbca69139d8dde2edca",
+      "service": "11",
+      "typeFee": 1,
+      "validTime": 1800
+    },
+    "dqpay": {
+      "apiUrl": "https://dqpay.danquere.cloud",
+      "apiKey": "pgk_99afd6437274431aa2d756eaaa49bdbe",
+      "secretKey": "pgs_ee5a0b595def4eab935d924d53653136b44dc2e74956463db8f0edac18f9b3f9"
+    },
+    "apiUrl": "https://dqpay.danquere.cloud",
+    "apiKey": "pgk_99afd6437274431aa2d756eaaa49bdbe",
+    "secretKey": "pgs_ee5a0b595def4eab935d924d53653136b44dc2e74956463db8f0edac18f9b3f9"
+  },
+  "notify": {
+    "from": "Danquere Reminder Plan <notify@danquere.cloud>"
+  },
+  "smtp": {
+    "host": "smtp-relay.brevo.com",
+    "port": 2525,
+    "user": "a38a0f001@smtp-brevo.com",
+    "pass": "xsmtpsib-1b4362a65243506eb856ef8db3272e7c50f09ce2aed45ab7de2d4ad9c015fe24-VxOsYFZF1vl6fz7a",
+    "from": "Danquere OTP <otp@danquere.cloud>"
+  },
+  "admin": {
+    "username": "admin001",
+    "email": "xwbygood@gmail.com",
+    "passwordHash": "$2a$12$ExqNznws2/anNBTg3KghP.2/dwkCK5.I4ASaBEY0y7Ighmdrp3Dk2"
+  },
+  "app": {
+    "siteName": "DANQUERE",
+    "siteTagline": "Platform Broadcast WhatsApp Profesional",
+    "registrationOpen": true,
+    "maintenanceMode": false,
+    "maxFileUploadMB": 50
+  },
+  "plans": {
+    "free": {
+      "name": "Free",
+      "price": 0,
+      "maxBots": 1,
+      "maxMsgsPerDay": 50,
+      "historyDays": 1,
+      "durationDays": 1,
+      "watermark": true,
+      "features": [
+        "broadcast_group",
+        "story"
+      ]
+    },
+    "basic": {
+      "name": "Basic",
+      "price": 5000,
+      "maxBots": 1,
+      "maxMsgsPerDay": 1000,
+      "historyDays": 7,
+      "durationDays": 3,
+      "watermark": false,
+      "features": [
+        "broadcast_group",
+        "broadcast_contact",
+        "media",
+        "story",
+        "schedule"
+      ]
+    },
+    "lite": {
+      "name": "Lite",
+      "price": 10000,
+      "maxBots": 1,
+      "maxMsgsPerDay": 3500,
+      "historyDays": 15,
+      "durationDays": 7,
+      "watermark": false,
+      "features": [
+        "broadcast_group",
+        "broadcast_contact",
+        "media",
+        "story",
+        "schedule",
+        "auto_broadcast"
+      ]
+    },
+    "pro": {
+      "name": "Pro",
+      "price": 25000,
+      "maxBots": 1,
+      "maxMsgsPerDay": -1,
+      "historyDays": 30,
+      "durationDays": 15,
+      "watermark": false,
+      "features": [
+        "broadcast_group",
+        "broadcast_contact",
+        "media",
+        "story",
+        "schedule",
+        "auto_broadcast",
+        "blacklist",
+        "export"
+      ]
+    },
+    "business": {
+      "name": "Business",
+      "price": 50000,
+      "maxBots": 2,
+      "maxMsgsPerDay": -1,
+      "historyDays": 90,
+      "durationDays": 30,
+      "watermark": false,
+      "features": [
+        "broadcast_group",
+        "broadcast_contact",
+        "media",
+        "story",
+        "schedule",
+        "auto_broadcast",
+        "blacklist",
+        "export"
+      ]
+    },
+    "premium": {
+      "name": "Premium",
+      "price": 100000,
+      "maxBots": 3,
+      "maxMsgsPerDay": -1,
+      "historyDays": 365,
+      "durationDays": 60,
+      "watermark": false,
+      "features": [
+        "broadcast_group",
+        "broadcast_contact",
+        "media",
+        "story",
+        "schedule",
+        "auto_broadcast",
+        "blacklist",
+        "export"
+      ]
+    }
+  },
+  "referral": {
+    "enabled": true,
+    "minPlanToQualify": "basic",
+    "allowedQualifyPlans": [
+      "basic",
+      "lite",
+      "pro",
+      "business",
+      "premium"
+    ],
+    "rewardPlan": "basic",
+    "rewardDays": 3,
+    "milestones": [
+      {
+        "count": 1,
+        "rewardPlan": "basic",
+        "rewardDays": 3,
+        "title": "1 Teman: Bonus Basic 3 Hari"
+      },
+      {
+        "count": 3,
+        "rewardPlan": "lite",
+        "rewardDays": 7,
+        "title": "3 Teman: Bonus Lite 7 Hari"
+      },
+      {
+        "count": 5,
+        "rewardPlan": "pro",
+        "rewardDays": 15,
+        "title": "5 Teman: Bonus PRO 15 Hari"
+      },
+      {
+        "count": 10,
+        "rewardPlan": "pro",
+        "rewardDays": 30,
+        "title": "10 Teman: Bonus PRO 30 Hari (Sultan)"
+      }
+    ],
+    "blockSameIp": true,
+    "autoGrantReward": true
+  }
+}

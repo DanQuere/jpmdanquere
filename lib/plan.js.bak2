@@ -1,0 +1,210 @@
+/**
+ * Plan Enforcement Helper
+ * 
+ * Menyediakan semua fungsi untuk memeriksa hak akses plan user:
+ * - Cek fitur tersedia
+ * - Cek batas pesan harian
+ * - Watermark untuk Free
+ * - Expiry check untuk Basic
+ */
+
+import { Config, Users } from '../database.js'
+
+export const WATERMARK = '\n\n_Bot oleh danquere.cloud_'
+
+/**
+ * Ambil plan config yang berlaku untuk user.
+ * Jika plan user expired → kembalikan config "free".
+ */
+export function getUserPlanConfig(user) {
+  if (!user) return { name: 'Free', maxBots: 1, features: [], _key: 'free', _expired: false }
+  const planKey = user.plan || 'free'
+  const plans   = Config.getPlans()
+
+  // Cek expiry — termasuk free trial 3 hari
+  if (user.plan_expires_at && new Date() > new Date(user.plan_expires_at)) {
+    return { ...plans['free'], _key: planKey, _expired: true }
+  }
+
+  const cfg = plans[planKey] || plans['free']
+  return { ...cfg, _key: planKey, _expired: false }
+}
+
+/**
+ * Cek apakah user punya akses fitur tertentu.
+ * @param {object} user
+ * @param {string} feature  — contoh: 'media', 'auto_broadcast', 'schedule', 'blacklist', 'export', 'story'
+ * @returns {{ ok: boolean, message?: string }}
+ */
+export function checkFeature(user, feature) {
+  const cfg = getUserPlanConfig(user)
+
+  if (cfg._expired) {
+    const msg = cfg._key === 'free'
+      ? `Masa trial Free kamu sudah habis (3 hari). Upgrade ke Basic atau Pro untuk melanjutkan.`
+      : `Plan ${cfg._key.charAt(0).toUpperCase() + cfg._key.slice(1)} kamu sudah habis masa aktifnya. Upgrade ulang untuk melanjutkan.`
+    return { ok: false, message: msg }
+  }
+
+  const allowed = Array.isArray(cfg.features) ? cfg.features : []
+  if (!allowed.includes(feature)) {
+    const names = { media: 'Broadcast Media', auto_broadcast: 'Auto Broadcast', schedule: 'Jadwal Broadcast', blacklist: 'Blacklist', export: 'Export CSV', story: 'Kirim WA Story' }
+    return {
+      ok:      false,
+      message: `Fitur ${names[feature] || feature} tidak tersedia di plan ${cfg.name}. Upgrade plan untuk mengakses fitur ini.`
+    }
+  }
+  return { ok: true }
+}
+
+/**
+ * Cek jumlah bot yang boleh dibuat user.
+ */
+export function checkBotLimit(user) {
+  const cfg = getUserPlanConfig(user)
+
+  // Blok jika plan expired — tidak boleh konek bot apapun
+  if (cfg._expired) {
+    const label = cfg._key === 'free'
+      ? 'Masa trial Free sudah habis'
+      : `Plan ${cfg._key.charAt(0).toUpperCase() + cfg._key.slice(1)} sudah expired`
+    return { ok: false, message: `${label}. Upgrade atau perpanjang plan untuk menghubungkan bot.` }
+  }
+
+  const maxBots = cfg.maxBots || 1
+  const current = (user.bots || []).filter(b => ['connected','connecting','stopped'].includes(b.status)).length
+
+  if (current >= maxBots) {
+    return {
+      ok:      false,
+      message: `Slot bot sudah penuh (${current}/${maxBots} bot). Upgrade plan untuk menambah kapasitas.`
+    }
+  }
+  return { ok: true }
+}
+
+/**
+ * Ambil sisa kuota pesan harian user.
+ * @returns {{ ok: boolean, remaining: number, limit: number, message?: string }}
+ */
+export function getDailyQuota(user) {
+  const cfg   = getUserPlanConfig(user)
+  const limit = cfg.maxMsgsPerDay
+
+  // Unlimited
+  if (limit === -1) return { ok: true, remaining: Infinity, limit: -1 }
+
+  const today = _today()
+  const dm    = user.daily_msgs || {}
+  const count = (dm.date === today) ? (dm.count || 0) : 0
+  const remaining = limit - count
+
+  if (remaining <= 0) {
+    return {
+      ok:        false,
+      remaining: 0,
+      limit,
+      message: `Kuota pesan harian plan ${cfg.name} sudah habis (${limit.toLocaleString('id-ID')} pesan/hari). Reset besok pukul 00:00.`
+    }
+  }
+  return { ok: true, remaining, limit }
+}
+
+/**
+ * Tambahkan jumlah pesan terkirim ke counter harian user.
+ */
+export function incrementDailyCount(userId, count = 1) {
+  const user  = Users.findById(userId)
+  if (!user) return
+
+  const today = _today()
+  const dm    = user.daily_msgs || {}
+  const prev  = (dm.date === today) ? (dm.count || 0) : 0
+
+  Users.update(userId, {
+    daily_msgs: { date: today, count: prev + count }
+  })
+}
+
+/**
+ * Cek batas kuota pencarian grup harian user.
+ * Free: 5x pencarian/hari
+ * Basic: 50x pencarian/hari
+ * Pro / Admin: Tanpa batas (-1)
+ */
+export function getDailySearchQuota(user) {
+  const plan = user.plan || 'free'
+  const isAdm = user.role === 'admin' || user.isAdmin === true
+
+  let limit = 5
+  if (isAdm || ['pro', 'business', 'premium'].includes(plan)) limit = -1
+  else if (plan === 'lite') limit = 100
+  else if (plan === 'basic') limit = 50
+
+  if (limit === -1) return { ok: true, remaining: Infinity, limit: -1, used: 0 }
+
+  const today = _today()
+  const ds = user.daily_searches || {}
+  const count = (ds.date === today) ? (ds.count || 0) : 0
+  const remaining = Math.max(0, limit - count)
+
+  if (remaining <= 0) {
+    return {
+      ok: false,
+      remaining: 0,
+      limit,
+      used: count,
+      message: `Batas pencarian grup harian untuk paket ${plan.toUpperCase()} sudah habis (${limit}x pencarian per hari). Reset otomatis besok pukul 00:00 atau upgrade paket untuk pencarian lebih banyak.`
+    }
+  }
+
+  return { ok: true, remaining, limit, used: count }
+}
+
+/**
+ * Tambahkan hitungan pencarian grup harian user.
+ */
+export function incrementDailySearchCount(userId) {
+  const user = Users.findById(userId)
+  if (!user) return
+
+  const today = _today()
+  const ds = user.daily_searches || {}
+  const prev = (ds.date === today) ? (ds.count || 0) : 0
+
+  Users.update(userId, {
+    daily_searches: { date: today, count: prev + 1 }
+  })
+}
+
+/**
+ * Apakah pesan user harus diberi watermark?
+ */
+export function needsWatermark(user) {
+  const cfg = getUserPlanConfig(user)
+  return cfg.watermark === true
+}
+
+/**
+ * Terapkan watermark ke teks pesan jika plan Free.
+ * Untuk media, watermark ditambahkan ke caption.
+ */
+export function applyWatermark(message) {
+  if (!message) return WATERMARK.trimStart()
+  return message + WATERMARK
+}
+
+/**
+ * Ambil jumlah hari history yang diperbolehkan plan user.
+ */
+export function getHistoryDays(user) {
+  const cfg = getUserPlanConfig(user)
+  return cfg.historyDays || 7
+}
+
+// ── Internal ──────────────────────────────────────────────────────────────────
+
+function _today() {
+  // Gunakan zona waktu WIB (Asia/Jakarta, UTC+7)
+  return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }) // "YYYY-MM-DD"
+}

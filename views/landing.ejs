@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/landing.css?v=2.2.0" />
+</head>
+<body class="landing-body">
+
+  <%- include('partials/loader', { storageKey: 'dq-landing-loaded' }) %>
+
+  <!-- Frosted Blurred Background Backdrop (Mt. Fuji / Lawson bokeh) -->
+  <div class="lp-bg-stage" aria-hidden="true">
+    <div class="lp-bg-img"></div>
+    <div class="lp-bg-overlay"></div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="lp-nav">
+    <a href="/" class="lp-brand">
+      <img src="/logo.png" alt="DANQUERE" class="lp-brand-logo" />
+      <span>DANQUERE</span>
+    </a>
+    <div class="lp-nav-links">
+      <a href="/listbot" class="lp-link">List Bot</a>
+      <a href="#features" class="lp-link">Fitur</a>
+      <a href="#how-it-works" class="lp-link">Cara Kerja</a>
+      <a href="/tutorial" class="lp-link">Tutorial</a>
+      <a href="/faq" class="lp-link">FAQ</a>
+      <a href="/login" class="lp-link">Login</a>
+      <a href="/register" class="lp-link">Daftar</a>
+    </div>
+    <div class="lp-nav-right">
+      <a href="/listbot" class="lp-btn-ghost lp-btn-nav-listbot" style="padding:7px 14px;font-size:12.5px">Pantau Bot</a>
+      <a href="/register" class="lp-btn-nav-cta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+        <span>Mulai Gratis</span>
+      </a>
+      <button type="button" class="lp-nav-toggle" id="lp-nav-toggle" aria-label="Menu Navigasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:20px;height:20px"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation Dropdown -->
+  <div class="lp-mobile-menu" id="lp-mobile-menu">
+    <a href="/listbot" class="lp-mobile-link">List Bot</a>
+    <a href="#features" class="lp-mobile-link">Fitur Unggulan</a>
+    <a href="#how-it-works" class="lp-mobile-link">Cara Kerja</a>
+    <a href="#pricing" class="lp-mobile-link">Pilihan Paket</a>
+    <a href="/tutorial" class="lp-mobile-link">Tutorial</a>
+    <a href="/faq" class="lp-mobile-link">FAQ</a>
+    <div class="lp-mobile-divider"></div>
+    <div class="lp-mobile-auth">
+      <a href="/login" class="lp-btn-ghost" style="flex:1;justify-content:center">Login</a>
+      <a href="/register" class="lp-btn-primary" style="flex:1;justify-content:center">Daftar</a>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="lp-hero-section">
+    <div class="lp-hero-content fade-in-up">
+      <h1 class="lp-title">
+        Built For The<br/>
+        <span class="lp-title-accent">Future Automation</span>
+      </h1>
+      <p class="lp-sub">
+        Jalankan broadcast WhatsApp massal dengan mudah via cloud server. Bangun otomatisasi pengiriman pesan ke ribuan kontak dan grup tanpa perlu HP terus online. Aman, stabil, dan dilengkapi algoritma anti-banned.
+      </p>
+      <div class="lp-hero-btns">
+        <a href="/register" class="lp-btn-hero-primary">
+          <span class="lp-hero-btn-icon-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </span>
+          <span class="lp-hero-btn-label">Mulai Sekarang</span>
+          <svg class="lp-hero-btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="#group-finder-spotlight" class="lp-btn-hero-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:17px;height:17px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Cari Grup WA (Only Indo)</span>
+        </a>
+        <button type="button" onclick="document.getElementById('pwa-float-btn')?.click()" class="lp-btn-hero-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:17px;height:17px"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><polyline points="9 10 12 13 15 10"/><line x1="12" y1="6" x2="12" y2="13"/></svg>
+          <span>Pasang APK</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="lp-hero-visual-wrap fade-in-up">
+      <div class="lp-hero-visual">
+        <div class="lp-hero-glow"></div>
+        <div class="lp-podium-wrap">
+          <img src="/logo.png" alt="DANQUERE" class="lp-hero-logo" />
+          <div class="lp-podium">
+            <div class="lp-podium-ring"></div>
+            <div class="lp-podium-cylinder"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Trust Highlights (4 icons from reference design) -->
+      <div class="lp-hero-highlights">
+        <div class="lp-highlight-item">
+          <div class="lp-highlight-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+          </div>
+          <span class="lp-highlight-label">Cepat</span>
+        </div>
+        <div class="lp-highlight-item">
+          <div class="lp-highlight-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <span class="lp-highlight-label">Aman</span>
+        </div>
+        <div class="lp-highlight-item">
+          <div class="lp-highlight-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          </div>
+          <span class="lp-highlight-label">Stabil</span>
+        </div>
+        <div class="lp-highlight-item">
+          <div class="lp-highlight-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <span class="lp-highlight-label">Anti Banned</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Platform Metrics Bar -->
+  <section class="lp-metrics-section">
+    <div class="lp-metrics-card">
+      <div class="lp-metric-item">
+        <div class="lp-metric-num" style="color:#ffffff">99.8%</div>
+        <div class="lp-metric-label">Tingkat Pengiriman Berhasil</div>
+      </div>
+      <div class="lp-metric-item">
+        <div class="lp-metric-num" style="color:#38bdf8">Multi-Bot</div>
+        <div class="lp-metric-label">Dukungan Hingga 3 Nomor Sekaligus</div>
+      </div>
+      <div class="lp-metric-item">
+        <div class="lp-metric-num" style="color:#34d399">&lt; 500ms</div>
+        <div class="lp-metric-label">Latensi Eksekusi Cloud Engine</div>
+      </div>
+      <div class="lp-metric-item">
+        <div class="lp-metric-num" style="color:#facc15">24/7</div>
+        <div class="lp-metric-label">Server Standby Tanpa Kuota HP</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="lp-section-container" id="features">
+    <div class="lp-section-header">
+      <div class="lp-section-tag">Keunggulan Teknologi</div>
+      <h2 class="lp-section-title">Semua Kebutuhan Pemasaran WhatsApp Dalam Satu Dasbor</h2>
+      <p class="lp-section-desc">Dirancang untuk efisiensi tinggi, keamanan nomor bisnis, dan kemudahan automasi dari mana saja.</p>
+    </div>
+
+    <div class="lp-features-grid">
+      <!-- Card 1 -->
+      <div class="lp-feature-card">
+        <div class="lp-feature-icon" style="background:rgba(56,189,248,0.15);color:#38bdf8">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </div>
+        <div class="lp-feature-title">Pairing Code Instan 30 Detik</div>
+        <div class="lp-feature-desc">Sambungkan nomor WhatsApp tanpa kamera kedua atau scan QR. Cukup masukkan 8 digit kode pairing langsung dari notifikasi ponsel Anda.</div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="lp-feature-card">
+        <div class="lp-feature-icon" style="background:rgba(129,140,248,0.15);color:#818cf8">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="lp-feature-title">Pencarian Grup WhatsApp Tertarget</div>
+        <div class="lp-feature-desc">Temukan ribuan tautan grup komunitas publik dengan filter khusus <strong>Grup Indonesia (Only Indo)</strong> maupun pencarian global, lalu gabung otomatis dengan satu klik.</div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="lp-feature-card">
+        <div class="lp-feature-icon" style="background:rgba(52,199,89,0.15);color:#34d399">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="lp-feature-title">Sistem Anti-Banned Dinamis</div>
+        <div class="lp-feature-desc">Dilengkapi delay adaptif acak (jitter delay) dan simulasi ketikan manusia (typing presence) untuk meminimalisir risiko blokir dari pihak WhatsApp.</div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="lp-feature-card">
+        <div class="lp-feature-icon" style="background:rgba(250,204,21,0.15);color:#facc15">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="lp-feature-title">Broadcast Kontak &amp; Grup Massal</div>
+        <div class="lp-feature-desc">Kirim pesan personal teks, gambar, video, dan dokumen ke ribuan penerima dengan progress bar realtime, kontrol jeda, dan resume cerdas.</div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="lp-feature-card">
+        <div class="lp-feature-icon" style="background:rgba(244,114,182,0.15);color:#f472b6">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div class="lp-feature-title">Posting WhatsApp Story Otomatis</div>
+        <div class="lp-feature-desc">Publikasikan status WhatsApp berupa teks atau media langsung dari browser dengan pemilihan target audiens kontak secara fleksibel.</div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="lp-feature-card">
+        <div class="lp-feature-icon" style="background:rgba(168,85,247,0.15);color:#c084fc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="lp-feature-title">Panel Monitoring &amp; PWA Mobile</div>
+        <div class="lp-feature-desc">Akses dari laptop maupun pasang sebagai aplikasi di ponsel via PWA. Pantau live status seluruh bot dan riwayat broadcast secara transparan.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Group Finder Spotlight Section -->
+  <section class="lp-section-container" id="group-finder-spotlight">
+    <div class="lp-spotlight-wrap">
+      <div class="lp-spotlight-grid">
+        <div class="lp-spotlight-content">
+          <div class="lp-spotlight-badge">
+            <span style="width:6px;height:6px;border-radius:50%;background:#38bdf8"></span>
+            <span>Pencarian Grup WhatsApp Indonesia</span>
+          </div>
+          <h2 class="lp-spotlight-title">
+            Temukan Ribuan Grup WhatsApp <span class="lp-title-accent">Only Indo &amp; Global</span>
+          </h2>
+          <p class="lp-spotlight-desc">
+            Perluas jangkauan promosi ke komunitas tertarget di seluruh Indonesia. Cari grup berdasarkan topik bisnis, reseller, UMKM, loker, hingga hobi. Dilengkapi filter <strong>Only Indo</strong> dan tombol gabung otomatis menggunakan bot WhatsApp Anda.
+          </p>
+          <div class="lp-spotlight-btns">
+            <a href="/login" class="lp-btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Eksplorasi Grup Sekarang</span>
+            </a>
+            <a href="/tutorial" class="lp-btn-ghost">
+              Pelajari Cara Kerja
+            </a>
+          </div>
+        </div>
+
+        <!-- Interactive Mock Card Preview -->
+        <div class="lp-spotlight-mock">
+          <div class="lp-mock-header">
+            <div class="lp-mock-dots">
+              <div class="lp-mock-dot" style="background:#ef4444"></div>
+              <div class="lp-mock-dot" style="background:#eab308"></div>
+              <div class="lp-mock-dot" style="background:#22c55e"></div>
+              <span style="font-size:11.5px;font-weight:600;color:#94a3b8;margin-left:6px">DanQuere Group Explorer</span>
+            </div>
+            <span class="lp-mock-tag">Filter: Only Indo</span>
+          </div>
+
+          <div class="lp-mock-list">
+            <!-- Mock Group 1 -->
+            <div class="lp-mock-item">
+              <div class="lp-mock-item-left">
+                <div class="lp-mock-avatar" style="background:rgba(56,189,248,0.15);color:#38bdf8">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </div>
+                <div class="lp-mock-info">
+                  <div class="lp-mock-title">Komunitas UMKM &amp; Bisnis Indo</div>
+                  <div class="lp-mock-sub">Indonesia &bull; Terverifikasi Aktif</div>
+                </div>
+              </div>
+              <span class="lp-mock-badge">Gabung</span>
+            </div>
+
+            <!-- Mock Group 2 -->
+            <div class="lp-mock-item">
+              <div class="lp-mock-item-left">
+                <div class="lp-mock-avatar" style="background:rgba(52,199,89,0.15);color:#34d399">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>
+                </div>
+                <div class="lp-mock-info">
+                  <div class="lp-mock-title">Peluang Reseller Nusantara</div>
+                  <div class="lp-mock-sub">Indonesia &bull; Terverifikasi Aktif</div>
+                </div>
+              </div>
+              <span class="lp-mock-badge">Gabung</span>
+            </div>
+
+            <!-- Mock Group 3 -->
+            <div class="lp-mock-item">
+              <div class="lp-mock-item-left">
+                <div class="lp-mock-avatar" style="background:rgba(250,204,21,0.15);color:#facc15">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </div>
+                <div class="lp-mock-info">
+                  <div class="lp-mock-title">Lowongan Kerja &amp; Karir Indo</div>
+                  <div class="lp-mock-sub">Indonesia &bull; Terverifikasi Aktif</div>
+                </div>
+              </div>
+              <span class="lp-mock-badge">Gabung</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works (3 Steps) -->
+  <section class="lp-section-container" id="how-it-works">
+    <div class="lp-section-header">
+      <div class="lp-section-tag">Alur Penggunaan</div>
+      <h2 class="lp-section-title">3 Langkah Cepat Memulai</h2>
+      <p class="lp-section-desc">Mulai otomatisasi pengiriman pesan bisnis dalam hitungan menit.</p>
+    </div>
+
+    <div class="lp-steps-grid">
+      <div class="lp-step-card">
+        <div class="lp-step-num" style="color:rgba(56,189,248,0.45)">01</div>
+        <div class="lp-step-title">Buat Akun Gratis</div>
+        <div class="lp-step-desc">Registrasi akun baru dalam 1 menit tanpa syarat kartu kredit, lengkap dengan perlindungan captcha anti-bypass.</div>
+      </div>
+
+      <div class="lp-step-card">
+        <div class="lp-step-num" style="color:rgba(129,140,248,0.45)">02</div>
+        <div class="lp-step-title">Sambungkan Nomor WA</div>
+        <div class="lp-step-desc">Masukkan nomor WhatsApp bisnis Anda dan konfirmasikan pairing code 8-digit langsung dari perangkat Anda.</div>
+      </div>
+
+      <div class="lp-step-card">
+        <div class="lp-step-num" style="color:rgba(52,199,89,0.45)">03</div>
+        <div class="lp-step-title">Mulai Broadcast &amp; Automasi</div>
+        <div class="lp-step-desc">Pilih target audiens kontak atau ribuan grup, susun pesan kampanye, dan jalankan broadcast secara terjadwal.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Plans Section (From neww.txt) -->
+  <section class="lp-section-container" id="pricing">
+    <div class="lp-section-header">
+      <div class="lp-section-tag">Pilihan Paket Transparan</div>
+      <h2 class="lp-section-title">Investasi Terjangkau Untuk Bisnis Anda</h2>
+      <p class="lp-section-desc">Mulai dari gratis untuk uji coba hingga solusi bisnis enterprise dengan dukungan multi-bot.</p>
+    </div>
+
+    <div class="lp-pricing-grid">
+      <!-- Plan 1: FREE -->
+      <div class="lp-price-card">
+        <div>
+          <div class="lp-price-plan">Paket Free</div>
+          <div class="lp-price-val">Rp0</div>
+          <div class="lp-price-duration">Masa Aktif 1 Hari</div>
+          <div class="lp-price-features">
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>1 Slot Bot WhatsApp</span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Broadcast Kontak &amp; Grup</span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Cari Grup WA (Only Indo)</span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>WA Story Grup (3x/hari)</span>
+            </div>
+          </div>
+        </div>
+        <a href="/register" class="lp-btn-ghost lp-price-btn">Mulai Gratis</a>
+      </div>
+
+      <!-- Plan 2: BASIC -->
+      <div class="lp-price-card">
+        <div>
+          <div class="lp-price-plan">Paket Basic</div>
+          <div class="lp-price-val">Rp5.000</div>
+          <div class="lp-price-duration">Masa Aktif 3 Hari</div>
+          <div class="lp-price-features">
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>1 Slot Bot WhatsApp</span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Broadcast Teks &amp; Media</span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Anti-Banned Delay Protection</span>
+            </div>
+          </div>
+        </div>
+        <a href="/register" class="lp-btn-ghost lp-price-btn">Pilih Basic</a>
+      </div>
+
+      <!-- Plan 3: LITE -->
+      <div class="lp-price-card">
+        <div>
+          <div class="lp-price-plan">Paket Lite</div>
+          <div class="lp-price-val">Rp10.000</div>
+          <div class="lp-price-duration">Masa Aktif 7 Hari</div>
+          <div class="lp-price-features">
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>1 Slot Bot WhatsApp</span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Kuota Broadcast Mingguan Hemat</span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Jadwal Pengiriman Otomatis</span>
+            </div>
+          </div>
+        </div>
+        <a href="/register" class="lp-btn-ghost lp-price-btn">Pilih Lite</a>
+      </div>
+
+      <!-- Plan 4: PRO (Best Value) -->
+      <div class="lp-price-card popular">
+        <div class="lp-popular-pill">Paling Populer</div>
+        <div>
+          <div class="lp-price-plan">Paket Pro</div>
+          <div class="lp-price-val">Rp25.000</div>
+          <div class="lp-price-duration">Masa Aktif 15 Hari</div>
+          <div class="lp-price-features">
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Dukungan 2 Bot Paralel</strong></span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Broadcast Tanpa Batas Kuota</span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Auto Post WhatsApp Story</span>
+            </div>
+          </div>
+        </div>
+        <a href="/register" class="lp-btn-primary lp-price-btn">Pilih Pro</a>
+      </div>
+
+      <!-- Plan 5: BUSINESS -->
+      <div class="lp-price-card">
+        <div>
+          <div class="lp-price-plan">Paket Business</div>
+          <div class="lp-price-val">Rp50.000</div>
+          <div class="lp-price-duration">Masa Aktif 30 Hari</div>
+          <div class="lp-price-features">
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Dukungan 3 Bot Paralel</strong></span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Group Finder Tanpa Batas</span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Dukungan Teknis Prioritas</span>
+            </div>
+          </div>
+        </div>
+        <a href="/register" class="lp-btn-ghost lp-price-btn">Pilih Business</a>
+      </div>
+
+      <!-- Plan 6: PREMIUM -->
+      <div class="lp-price-card">
+        <div>
+          <div class="lp-price-plan">Paket Premium</div>
+          <div class="lp-price-val">Rp100.000</div>
+          <div class="lp-price-duration">Masa Aktif 60 Hari</div>
+          <div class="lp-price-features">
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Multi-Bot Maksimal Paralel</span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Arsip Riwayat Lengkap 60 Hari</span>
+            </div>
+            <div class="lp-price-feature-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Layanan Cloud Dedicated Server</span>
+            </div>
+          </div>
+        </div>
+        <a href="/register" class="lp-btn-ghost lp-price-btn">Pilih Premium</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="lp-faq-container" id="faq">
+    <div class="lp-section-header">
+      <div class="lp-section-tag">Tanya Jawab</div>
+      <h2 class="lp-section-title">Pertanyaan yang Sering Diajukan</h2>
+      <p class="lp-section-desc">Jawaban ringkas seputar platform otomasi DanQuere.</p>
+    </div>
+
+    <div class="lp-faq-list">
+      <!-- FAQ 1 -->
+      <div class="lp-faq-item">
+        <div class="lp-faq-q">Bagaimana cara menyambungkan WhatsApp tanpa scan kamera?</div>
+        <div class="lp-faq-a">DanQuere menggunakan teknologi pairing code 8-digit. Cukup masukkan nomor WhatsApp bisnis Anda di menu manajemen bot, lalu Anda akan menerima notifikasi di ponsel untuk memasukkan kode verifikasi 8 karakter tanpa perlu kamera kedua.</div>
+      </div>
+
+      <!-- FAQ 2 -->
+      <div class="lp-faq-item">
+        <div class="lp-faq-q">Apakah aman dari risiko blokir atau banned WhatsApp?</div>
+        <div class="lp-faq-a">Sistem kami dilengkapi delay acak antar pesan (jitter delay), simulasi status mengetik (human typing simulation), dan kontrol jeda otomatis untuk mematuhi ritme interaksi alami manusia sehingga meminimalisir risiko blokir akun.</div>
+      </div>
+
+      <!-- FAQ 3 -->
+      <div class="lp-faq-item">
+        <div class="lp-faq-q">Apakah DanQuere bisa diinstal seperti aplikasi APK di ponsel?</div>
+        <div class="lp-faq-a">Ya, DanQuere mendukung Progressive Web App (PWA). Cukup buka situs ini di Chrome atau Edge di Android, klik tombol floating di pojok kanan bawah, dan pilih 'Tambahkan ke Layar Utama' untuk memasangnya menjadi aplikasi mandiri.</div>
+      </div>
+
+      <!-- FAQ 4 -->
+      <div class="lp-faq-item">
+        <div class="lp-faq-q">Bagaimana cara mencari grup WhatsApp Indonesia (Only Indo)?</div>
+        <div class="lp-faq-a">Di fitur Pencarian Grup WhatsApp, pilih opsi filter 'Hanya Indonesia (Only Indo)' lalu masukkan topik yang Anda cari seperti bisnis, reseller, atau loker. Anda dapat langsung bergabung menggunakan bot aktif atau menyalin tautannya.</div>
+      </div>
+
+      <!-- FAQ 5 -->
+      <div class="lp-faq-item">
+        <div class="lp-faq-q">Apakah ponsel harus terus online saat broadcast berlangsung?</div>
+        <div class="lp-faq-a">Tidak. Engine broadcast berjalan di cloud server 24/7. Setelah sesi nomor WhatsApp Anda terhubung, Anda dapat menutup browser atau mematikan koneksi ponsel Anda tanpa menghentikan proses pengiriman.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="lp-cta-section">
+    <div class="lp-cta-card fade-in-up">
+      <h2 class="lp-cta-title">Siap Memaksimalkan Pemasaran WhatsApp Anda?</h2>
+      <p class="lp-cta-sub">Bergabunglah bersama ribuan pebisnis yang telah mengotomatiskan broadcast dan meningkatkan penjualan dengan DanQuere.</p>
+      <a href="/register" class="lp-btn-primary lp-btn-lg">Buat Akun Gratis Sekarang</a>
+      <div style="margin-top:16px;font-size:13px;color:#94a3b8">Sudah memiliki akun? <a href="/login" style="color:#38bdf8;font-weight:600;text-decoration:none">Masuk di sini</a></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="lp-footer">
+    <div class="lp-footer-links">
+      <a href="/listbot" class="lp-link">List Bot</a>
+      <a href="/faq" class="lp-link">FAQ</a>
+      <a href="/tutorial" class="lp-link">Tutorial</a>
+      <a href="/tos" class="lp-link">Syarat &amp; Ketentuan</a>
+      <a href="/login" class="lp-link">Login</a>
+      <a href="/register" class="lp-link">Daftar</a>
+    </div>
+    <div class="lp-footer-copy">&copy; 2026 DANQUERE &mdash; Platform Otomasi WhatsApp Enterprise Profesional</div>
+  </footer>
+
+  <%- include('partials/pwa-modal') %>
+
+  <script src="/js/main.js"></script>
+  <script>
+    (function() {
+      const toggleBtn = document.getElementById('lp-nav-toggle');
+      const mobileMenu = document.getElementById('lp-mobile-menu');
+      if (!toggleBtn || !mobileMenu) return;
+      toggleBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        mobileMenu.classList.toggle('open');
+      });
+      document.addEventListener('click', function(e) {
+        if (!mobileMenu.contains(e.target) && !toggleBtn.contains(e.target)) {
+          mobileMenu.classList.remove('open');
+        }
+      });
+      mobileMenu.querySelectorAll('a').forEach(function(link) {
+        link.addEventListener('click', function() {
+          mobileMenu.classList.remove('open');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

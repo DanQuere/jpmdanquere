@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — DANQUERE Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script>(function(){document.documentElement.setAttribute('data-theme','dark')})()</script>
+  <style>
+    .ref-status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-transform: capitalize;
+    }
+    .ref-status-pill.rewarded { background: rgba(52,199,89,0.15); color: #34c759; border: 1px solid rgba(52,199,89,0.3); }
+    .ref-status-pill.qualified { background: rgba(0,122,255,0.15); color: #007aff; border: 1px solid rgba(0,122,255,0.3); }
+    .ref-status-pill.pending { background: rgba(255,149,0,0.15); color: #ff9500; border: 1px solid rgba(255,149,0,0.3); }
+    .ref-status-pill.rejected { background: rgba(255,59,48,0.15); color: #ff3b30; border: 1px solid rgba(255,59,48,0.3); }
+    
+    .fraud-warning-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255,59,48,0.15);
+      color: #ff3b30;
+      border: 1px solid rgba(255,59,48,0.3);
+      padding: 2px 7px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .filter-tab-btn {
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-tab-btn:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.08);
+    }
+    .filter-tab-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .config-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+    .form-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-switch-row:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-sidebar', { page }) %>
+
+<div class="admin-main">
+  <%- include('../partials/admin-topbar', { title: 'Manajemen Referral & Afiliasi', subtitle: 'Monitoring program undang teman, audit pencegahan kecurangan, dan konfigurasi bonus' }) %>
+
+  <div class="admin-content">
+
+    <!-- Stats Grid -->
+    <div class="admin-stats-grid">
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.total %></div>
+        <div class="admin-stat-label">Total Referral</div>
+        <div class="admin-stat-sub">Pendaftaran dengan kode</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon orange">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.pending %></div>
+        <div class="admin-stat-label">Menunggu Upgrade (Free)</div>
+        <div class="admin-stat-sub">Tertahan sampai user upgrade</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="admin-stat-value"><%= stats.qualified %></div>
+        <div class="admin-stat-label">Memenuhi Syarat</div>
+        <div class="admin-stat-sub"><%= stats.rewarded %> reward tersalurkan</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon" style="background:rgba(255,59,48,0.15);color:#ff3b30">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="admin-stat-value" style="color:#ff3b30"><%= stats.fraudCount %></div>
+        <div class="admin-stat-label">Potensi Fraud (IP Sama)</div>
+        <div class="admin-stat-sub">Terdeteksi multi-akun / abuse</div>
+      </div>
+    </div>
+
+    <!-- Referral System Configuration Card (Collapsible) -->
+    <div class="config-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="toggleConfigPanel()">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(0,122,255,0.15);color:var(--blue);display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--text)">Pengaturan &amp; Kebijakan Referral</div>
+            <div style="font-size:11.5px;color:var(--text-3)">Konfigurasi syarat upgrade, reward, pencegahan fraud, dan milestone</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-toggle-cfg" style="font-size:12px">
+          Buka Pengaturan ▾
+        </button>
+      </div>
+
+      <form id="ref-config-form" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+        <div class="form-switch-row">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text)">Status Fitur Referral</div>
+            <div style="font-size:11.5px;color:var(--text-3)">Aktifkan atau nonaktifkan program referral bagi seluruh pengguna</div>
+          </div>
+          <input type="checkbox" id="cfg-enabled" name="enabled" <%= refConfig.enabled ? 'checked' : '' %> style="width:20px;height:20px;accent-color:var(--blue)" />
+        </div>
+
+        <div class="form-switch-row">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text)">Blokir Kesamaan IP (Anti-Fraud)</div>
+            <div style="font-size:11.5px;color:var(--text-3)">Otomatis tahan reward jika pendaftar memiliki alamat IP yang sama dengan pengundang</div>
+          </div>
+          <input type="checkbox" id="cfg-blockSameIp" name="blockSameIp" <%= refConfig.blockSameIp ? 'checked' : '' %> style="width:20px;height:20px;accent-color:var(--blue)" />
+        </div>
+
+        <div class="form-switch-row">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text)">Auto-Grant Reward</div>
+            <div style="font-size:11.5px;color:var(--text-3)">Otomatis berikan perpanjangan hari/plan ke pengundang begitu teman upgrade</div>
+          </div>
+          <input type="checkbox" id="cfg-autoGrantReward" name="autoGrantReward" <%= refConfig.autoGrantReward ? 'checked' : '' %> style="width:20px;height:20px;accent-color:var(--blue)" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;margin-top:14px">
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Minimal Paket Untuk Lolos</label>
+            <select id="cfg-minPlan" class="form-input" style="width:100%">
+              <option value="basic" <%= (refConfig.minPlanToQualify === 'basic') ? 'selected' : '' %>>Basic (Rekomendasi)</option>
+              <option value="lite" <%= (refConfig.minPlanToQualify === 'lite') ? 'selected' : '' %>>Lite</option>
+              <option value="pro" <%= (refConfig.minPlanToQualify === 'pro') ? 'selected' : '' %>>PRO</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Reward Plan Default</label>
+            <select id="cfg-rewardPlan" class="form-input" style="width:100%">
+              <option value="basic" <%= (refConfig.rewardPlan === 'basic') ? 'selected' : '' %>>Basic</option>
+              <option value="lite" <%= (refConfig.rewardPlan === 'lite') ? 'selected' : '' %>>Lite</option>
+              <option value="pro" <%= (refConfig.rewardPlan === 'pro') ? 'selected' : '' %>>PRO</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text-2);display:block;margin-bottom:4px">Bonus Hari Default</label>
+            <input type="number" id="cfg-rewardDays" class="form-input" value="<%= refConfig.rewardDays || 3 %>" min="1" max="90" style="width:100%" />
+          </div>
+        </div>
+
+        <div style="margin-top:16px;text-align:right">
+          <button type="button" class="btn btn-primary" onclick="saveReferralConfig()">
+            Simpan Konfigurasi
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Quick Info Guide for Admin -->
+    <div style="background:rgba(0,122,255,0.06);border:1px solid rgba(0,122,255,0.2);border-radius:12px;padding:14px 18px;margin-bottom:18px;font-size:12.5px;color:var(--text-2);line-height:1.6">
+      <div style="font-weight:700;color:var(--blue);margin-bottom:4px;display:flex;align-items:center;gap:6px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        Panduan Alur Status Program Afiliasi &amp; Referral:
+      </div>
+      <div>• <b>Menunggu (Pending):</b> Teman baru mendaftar (akun Free) dan belum upgrade paket. Bonus akan <i>otomatis aktif</i> saat teman membeli paket berbayar (jika Auto-Grant aktif).</div>
+      <div>• <b>Beri Reward:</b> Tombol untuk memberikan bonus langsung ke pengundang secara manual tanpa menunggu teman upgrade.</div>
+      <div>• <b>Tolak:</b> Tombol untuk membatalkan referral jika terindikasi tuyul / pendaftar multi-akun dari IP yang sama.</div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <button type="button" class="filter-tab-btn active" onclick="filterTable('all', this)">Semua (<%= referrals.length %>)</button>
+        <button type="button" class="filter-tab-btn" onclick="filterTable('pending', this)">Menunggu (<%= stats.pending %>)</button>
+        <button type="button" class="filter-tab-btn" onclick="filterTable('qualified', this)">Memenuhi Syarat (<%= stats.qualified %>)</button>
+        <button type="button" class="filter-tab-btn" onclick="filterTable('rewarded', this)">Rewarded (<%= stats.rewarded %>)</button>
+        <button type="button" class="filter-tab-btn" onclick="filterTable('rejected', this)">Ditolak (<%= referrals.filter(r => r.status === 'rejected').length %>)</button>
+        <button type="button" class="filter-tab-btn" onclick="filterTable('fraud', this)">Potensi Fraud (<%= stats.fraudCount %>)</button>
+      </div>
+
+      <div style="width:260px">
+        <input type="text" id="ref-search-input" class="form-input" placeholder="Cari username, kode, IP..." oninput="searchTable(this.value)" style="width:100%;font-size:12.5px" />
+      </div>
+    </div>
+
+    <!-- Referrals Table -->
+    <div class="admin-card" style="padding:0;overflow:hidden">
+      <div style="overflow-x:auto">
+        <table class="admin-table" id="referrals-table">
+          <thead>
+            <tr>
+              <th>Waktu &amp; Kode</th>
+              <th>Pengundang (Referrer)</th>
+              <th>Pendaftar (Referee)</th>
+              <th>Plan Pendaftar</th>
+              <th>Status</th>
+              <th>Deteksi Keamanan</th>
+              <th style="text-align:right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (referrals.length === 0) { %>
+              <tr>
+                <td colspan="7" style="text-align:center;padding:30px;color:var(--text-3)">
+                  Belum ada transaksi referral yang tercatat.
+                </td>
+              </tr>
+            <% } else { %>
+              <% referrals.forEach(r => { %>
+                <tr class="ref-row" data-status="<%= r.status %>" data-fraud="<%= r.isPotentialFraud ? '1' : '0' %>" data-search="<%= (r.code + ' ' + r.referrerUsername + ' ' + r.refereeUsername + ' ' + (r.refereeIp||'') + ' ' + (r.referrerIp||'')).toLowerCase() %>">
+                  <td>
+                    <div style="font-weight:700;color:var(--text);font-family:monospace;font-size:12.5px"><%= r.code %></div>
+                    <div style="font-size:11px;color:var(--text-3)">
+                      <%= new Date(r.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+                    </div>
+                  </td>
+
+                  <td>
+                    <div style="font-weight:600;color:var(--text)"><%= r.referrerUsername %></div>
+                    <div style="font-size:11px;color:var(--text-3);font-family:monospace">IP: <%= r.referrerIp || '-' %></div>
+                  </td>
+
+                  <td>
+                    <div style="font-weight:600;color:var(--text)"><%= r.refereeUsername %></div>
+                    <div style="font-size:11px;color:var(--text-3)"><%= r.refereeEmail || '-' %></div>
+                    <div style="font-size:11px;color:var(--text-3);font-family:monospace">IP: <%= r.refereeIp || '-' %></div>
+                  </td>
+
+                  <td>
+                    <span class="plan-tag <%= r.refereePlan || 'free' %>" style="font-size:10.5px">
+                      <%= (r.refereePlan || 'free').toUpperCase() %>
+                    </span>
+                  </td>
+
+                  <td>
+                    <% if (r.status === 'rewarded') { %>
+                      <span class="ref-status-pill rewarded">Rewarded (+<%= r.rewardDays %>d <%= (r.rewardPlan||'').toUpperCase() %>)</span>
+                    <% } else if (r.status === 'qualified') { %>
+                      <span class="ref-status-pill qualified">Qualified</span>
+                    <% } else if (r.status === 'rejected') { %>
+                      <span class="ref-status-pill rejected">Ditolak</span>
+                    <% } else { %>
+                      <span class="ref-status-pill pending">Menunggu Upgrade</span>
+                    <% } %>
+                  </td>
+
+                  <td>
+                    <% if (r.isPotentialFraud) { %>
+                      <div class="fraud-warning-tag">
+                        IP Sama (<%= r.refereeIp %>)
+                      </div>
+                      <% if (r.fraudReason) { %>
+                        <div style="font-size:10.5px;color:var(--text-3);margin-top:2px"><%= r.fraudReason %></div>
+                      <% } %>
+                    <% } else { %>
+                      <span style="font-size:11px;color:#10b981">Valid / Bersih</span>
+                    <% } %>
+                    <% if (r.adminNotes) { %>
+                      <div style="font-size:10px;color:#f59e0b;margin-top:2px"><%= r.adminNotes %></div>
+                    <% } %>
+                  </td>
+
+                  <td style="text-align:right">
+                    <div style="display:inline-flex;gap:5px;align-items:center">
+                      <% if (!r.rewardGranted && r.status !== 'rejected') { %>
+                        <button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 8px;background:rgba(52,199,89,0.15);color:#34c759;border:1px solid rgba(52,199,89,0.3)" title="Beri Reward Manual" onclick="grantReward('<%= r.id %>')">
+                          Beri Reward
+                        </button>
+                      <% } %>
+
+                      <% if (r.isPotentialFraud) { %>
+                        <button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 8px;background:rgba(0,122,255,0.15);color:#007aff;border:1px solid rgba(0,122,255,0.3)" title="Loloskan & Approve Fraud" onclick="approveFraud('<%= r.id %>')">
+                          Loloskan
+                        </button>
+                      <% } %>
+
+                      <% if (r.status !== 'rejected') { %>
+                        <button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 8px;background:rgba(255,59,48,0.12);color:#ff3b30;border:1px solid rgba(255,59,48,0.25)" title="Tolak Referral" onclick="rejectRef('<%= r.id %>')">
+                          Tolak
+                        </button>
+                      <% } %>
+
+                      <button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 8px;background:rgba(255,255,255,0.06);color:var(--text-3);border:1px solid var(--border)" title="Hapus Referral" onclick="deleteRef('<%= r.id %>')">
+                        Hapus
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function toggleConfigPanel() {
+  const form = document.getElementById('ref-config-form');
+  const btn = document.getElementById('btn-toggle-cfg');
+  if (form.style.display === 'none') {
+    form.style.display = 'block';
+    btn.textContent = 'Tutup Pengaturan ▴';
+  } else {
+    form.style.display = 'none';
+    btn.textContent = 'Buka Pengaturan ▾';
+  }
+}
+
+function filterTable(filter, btn) {
+  document.querySelectorAll('.filter-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const rows = document.querySelectorAll('.ref-row');
+  rows.forEach(r => {
+    const st = r.getAttribute('data-status');
+    const isFraud = r.getAttribute('data-fraud') === '1';
+    let match = false;
+    if (filter === 'all') match = true;
+    else if (filter === 'fraud') match = isFraud;
+    else if (filter === st) match = true;
+    else if (filter === 'qualified' && (st === 'qualified' || st === 'rewarded')) match = true;
+    r.style.display = match ? '' : 'none';
+  });
+}
+
+function searchTable(val) {
+  val = (val || '').toLowerCase().trim();
+  const rows = document.querySelectorAll('.ref-row');
+  rows.forEach(r => {
+    const searchData = r.getAttribute('data-search') || '';
+    r.style.display = searchData.includes(val) ? '' : 'none';
+  });
+}
+
+function grantReward(id) {
+  if (!confirm('Berikan reward referral ini ke pengundang secara manual?')) return;
+  fetch('/admin/api/referrals/' + id + '/grant', { method: 'POST' })
+    .then(res => res.json())
+    .then(data => {
+      if (data.ok) {
+        alert(data.msg || 'Reward berhasil diberikan!');
+        location.reload();
+      } else {
+        alert('Gagal: ' + (data.msg || 'Terjadi kesalahan'));
+      }
+    })
+    .catch(err => alert('Error: ' + err.message));
+}
+
+function approveFraud(id) {
+  if (!confirm('Loloskan status fraud untuk referral ini dan berikan reward?')) return;
+  fetch('/admin/api/referrals/' + id + '/approve', { method: 'POST' })
+    .then(res => res.json())
+    .then(data => {
+      if (data.ok) {
+        alert(data.msg || 'Referral berhasil disetujui!');
+        location.reload();
+      } else {
+        alert('Gagal: ' + (data.msg || 'Terjadi kesalahan'));
+      }
+    })
+    .catch(err => alert('Error: ' + err.message));
+}
+
+function rejectRef(id) {
+  const reason = prompt('Masukkan alasan penolakan referral ini:', 'Terindikasi kecurangan / multi-akun');
+  if (reason === null) return;
+  fetch('/admin/api/referrals/' + id + '/reject', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason })
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.ok) {
+        alert(data.msg || 'Referral berhasil ditolak.');
+        location.reload();
+      } else {
+        alert('Gagal: ' + (data.msg || 'Terjadi kesalahan'));
+      }
+    })
+    .catch(err => alert('Error: ' + err.message));
+}
+
+function deleteRef(id) {
+  if (!confirm('Hapus data transaksi referral ini secara permanen?')) return;
+  fetch('/admin/api/referrals/' + id, { method: 'DELETE' })
+    .then(res => res.json())
+    .then(data => {
+      if (data.ok) {
+        alert('Data berhasil dihapus');
+        location.reload();
+      } else {
+        alert('Gagal: ' + (data.msg || 'Terjadi kesalahan'));
+      }
+    })
+    .catch(err => alert('Error: ' + err.message));
+}
+
+function saveReferralConfig() {
+  const payload = {
+    enabled: document.getElementById('cfg-enabled').checked,
+    blockSameIp: document.getElementById('cfg-blockSameIp').checked,
+    autoGrantReward: document.getElementById('cfg-autoGrantReward').checked,
+    minPlanToQualify: document.getElementById('cfg-minPlan').value,
+    rewardPlan: document.getElementById('cfg-rewardPlan').value,
+    rewardDays: Number(document.getElementById('cfg-rewardDays').value) || 3
+  };
+
+  fetch('/admin/api/referrals/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.ok) {
+        alert('Pengaturan referral berhasil disimpan!');
+      } else {
+        alert('Gagal: ' + (data.msg || 'Gagal menyimpan pengaturan'));
+      }
+    })
+    .catch(err => alert('Error: ' + err.message));
+}
+</script>
+
+<script src="/js/admin.js"></script>
+<script>
+(function initAdminSidebarToggle() {
+  const adminSidebar = document.getElementById('admin-sidebar');
+  const adminOverlay = document.getElementById('admin-overlay');
+  const adminMenuBtn = document.getElementById('admin-menu-btn');
+  if (adminMenuBtn && adminSidebar && adminOverlay) {
+    adminMenuBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      adminSidebar.classList.toggle('open');
+      adminOverlay.classList.toggle('open');
+    });
+    adminOverlay.addEventListener('click', function(e) {
+      e.preventDefault();
+      adminSidebar.classList.remove('open');
+      adminOverlay.classList.remove('open');
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        adminSidebar.classList.remove('open');
+        adminOverlay.classList.remove('open');
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

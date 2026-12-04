@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — DANQUERE Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script>(function(){document.documentElement.setAttribute('data-theme','dark')})()</script>
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-sidebar', { page }) %>
+
+<div class="admin-main">
+  <%- include('../partials/admin-topbar', { title: 'Manajemen User', subtitle: users.length + ' user terdaftar (' + (typeof adminCount !== 'undefined' ? adminCount : users.filter(u => u.role === 'admin' || u.isAdmin === true).length) + ' Admin)' }) %>
+
+  <div class="admin-content">
+
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          Daftar User (<%= users.length %>)
+        </div>
+        <div class="admin-search-bar">
+          <div class="admin-search-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="search-users" name="search_users_query_no_autofill" placeholder="Cari username, email..." oninput="filterUsers()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" />
+          </div>
+          <select class="admin-filter-select" id="filter-role" onchange="filterUsers()">
+            <option value="">Semua Role</option>
+            <option value="admin">Admin</option>
+            <option value="user">User Biasa</option>
+          </select>
+          <select class="admin-filter-select" id="filter-plan" onchange="filterUsers()">
+            <option value="">Semua Plan</option>
+            <option value="free">Free</option>
+            <option value="basic">Basic</option>
+            <option value="lite">Lite</option>
+            <option value="pro">Pro</option>
+            <option value="business">Business</option>
+            <option value="premium">Premium</option>
+          </select>
+          <button type="button" class="admin-btn admin-btn-sm admin-btn-warning" onclick="cleanDeadSessionsAdmin()" style="display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:600" title="Bersihkan sesi WhatsApp yang mati > 7 hari dan folder yatim">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            Bersihkan Sesi Mati
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap admin-section-body p0">
+        <table class="admin-table" id="users-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Role</th>
+              <th>Plan & Masa Aktif</th>
+              <th>Bot</th>
+              <th>Status Bot</th>
+              <th>Bergabung</th>
+              <th style="text-align:center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(u => { %>
+            <% const isAdminUser = u.role === 'admin' || u.isAdmin === true %>
+            <% const activeBots = (u.bots||[]).filter(b => b.status === 'connected').length %>
+            <% const anyBot = (u.bots||[]).find(b => ['connected','connecting','stopped'].includes(b.status)) %>
+            <% const now = new Date() %>
+            <% const expDate = u.plan_expires_at ? new Date(u.plan_expires_at) : null %>
+            <% const isExpired = expDate ? (now > expDate) : false %>
+            <% const diffDays = expDate ? Math.ceil((expDate - now) / (1000 * 60 * 60 * 24)) : null %>
+            <tr id="user-row-<%= u.id %>" data-plan="<%= u.plan || 'free' %>" data-role="<%= isAdminUser ? 'admin' : 'user' %>">
+              <td>
+                <div class="table-user-cell" style="cursor:pointer" onclick="openUserDetail('<%= u.id %>')" title="Klik untuk lihat detail user">
+                  <div class="table-avatar" style="background:linear-gradient(135deg,<%= ['#007AFF','#5E5CE6','#34C759','#FF9500','#FF3B30'][u.username.charCodeAt(0)%5] %>,<%= ['#5E5CE6','#AF52DE','#007AFF','#FF6B35','#FF9F0A'][u.email.charCodeAt(0)%5] %>)">
+                    <%= u.username.charAt(0).toUpperCase() %>
+                  </div>
+                  <div class="table-user-info">
+                    <div class="table-user-name" style="display:flex;align-items:center;gap:6px">
+                      <span><%= u.username %></span>
+                      <% if (isAdminUser) { %>
+                        <span style="font-size:10px;padding:1px 5px;background:rgba(0,122,255,0.15);color:var(--blue);border-radius:4px;font-weight:700">ADMIN</span>
+                      <% } %>
+                    </div>
+                    <div class="table-user-email">
+                      <%= u.email %>
+                      <% if (u.phone) { %> &bull; <span style="color:var(--text-3);font-family:monospace">+<%= u.phone %></span><% } %>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <% if (isAdminUser) { %>
+                  <span class="role-badge admin">Admin</span>
+                <% } else { %>
+                  <span class="role-badge user">User</span>
+                <% } %>
+              </td>
+              <td>
+                <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start">
+                  <span class="plan-badge <%= u.plan || 'free' %>"><%= (u.plan || 'free').toUpperCase() %></span>
+                  <% if (expDate) { %>
+                    <% if (isExpired) { %>
+                      <span class="badge-plan-exp expired" title="Expired pada <%= expDate.toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'}) %> WIB">
+                        Expired (<%= expDate.toLocaleDateString('id-ID', {day:'2-digit',month:'short',timeZone:'Asia/Jakarta'}) %>)
+                      </span>
+                    <% } else { %>
+                      <span class="badge-plan-exp active" title="Berakhir pada <%= expDate.toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'}) %> WIB">
+                        Sisa <%= diffDays %> hari
+                      </span>
+                    <% } %>
+                  <% } else if (u.plan && u.plan !== 'free') { %>
+                    <span class="badge-plan-exp lifetime">Lifetime</span>
+                  <% } else { %>
+                    <span class="badge-plan-exp free">Gratis</span>
+                  <% } %>
+                </div>
+              </td>
+              <td style="font-size:13px; color:var(--text-2)"><%= (u.bots||[]).length %></td>
+              <td>
+                <% if (anyBot) { %>
+                <span class="status-badge <%= anyBot.status %>"><%= anyBot.status === 'connected' ? 'Connected' : anyBot.status === 'connecting' ? 'Connecting' : 'Stopped' %></span>
+                <% } else { %>
+                <span style="font-size:12px; color:var(--text-4)">—</span>
+                <% } %>
+              </td>
+              <td style="font-size:12px; color:var(--text-3); white-space:nowrap">
+                <%= new Date(u.created_at).toLocaleDateString('id-ID', {day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Jakarta'}) %>
+              </td>
+              <td>
+                <div class="user-action-group">
+                  <button type="button" class="action-btn-pill primary" title="Lihat & Kelola Detail User" onclick="openUserDetail('<%= u.id %>')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>Detail</span>
+                  </button>
+                  <button type="button" class="action-btn-pill warning" title="Ubah Plan & Durasi" onclick="openSetPlan('<%= u.id %>','<%= u.username.replace(/'/g,'\\\'') %>','<%= u.plan || 'free' %>','<%= u.plan_expires_at || '' %>')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <span>Plan</span>
+                  </button>
+                  <div class="user-dropdown-wrap">
+                    <button type="button" class="action-btn-pill ghost dropdown-toggle" onclick="toggleUserDropdown(event, '<%= u.id %>')" title="Menu Aksi Lainnya">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+                    </button>
+                    <div class="user-dropdown-menu" id="dropdown-<%= u.id %>">
+                      <button type="button" class="dropdown-item highlight" onclick="resetUserLimit('<%= u.id %>', '<%= u.username.replace(/'/g,'\\\'') %>')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                        <span>Reset Limit Harian</span>
+                      </button>
+                      <button type="button" class="dropdown-item" onclick="openEditUser('<%= u.id %>')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        <span>Edit Profil</span>
+                      </button>
+                      <button type="button" class="dropdown-item" onclick="openResetPassword('<%= u.id %>','<%= u.username.replace(/'/g,'\\\'') %>')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Reset Password</span>
+                      </button>
+                      <button type="button" class="dropdown-item" onclick="openManageSessions('<%= u.id %>','<%= u.username.replace(/'/g,'\\\'') %>')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        <span>Kelola Sesi Bot</span>
+                      </button>
+                      <div class="dropdown-divider"></div>
+                      <button type="button" class="dropdown-item danger" onclick="deleteUser('<%= u.id %>','<%= u.username.replace(/'/g,'\\\'') %>')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                        <span>Hapus User</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+            <% if (!users.length) { %>
+            <tr class="table-empty-row"><td colspan="7"><div class="admin-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><div class="admin-empty-title">Belum ada user</div></div></td></tr>
+            <% } %>
+            <tr class="table-noresult-row" style="display:none"><td colspan="7"><div class="admin-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><div class="admin-empty-title">Tidak ada user yang cocok</div><div class="admin-empty-desc">Coba kata kunci lain atau hapus filter</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Detail User Lengkap -->
+<div class="admin-modal-backdrop" id="modal-user-detail">
+  <div class="admin-modal admin-modal-lg">
+    <div class="admin-modal-header">
+      <div style="display:flex; align-items:center; gap:10px">
+        <div class="admin-stat-icon blue" style="width:34px; height:34px; margin-bottom:0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <div class="admin-modal-title">Detail Lengkap User</div>
+          <div class="admin-modal-subtitle" id="ud-subtitle">Memuat data user...</div>
+        </div>
+      </div>
+      <button class="admin-modal-close" onclick="closeModal('modal-user-detail')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body" id="ud-content-body" style="padding:18px 20px">
+      <!-- Injected by JavaScript -->
+      <div style="text-align:center; padding:40px 0; color:var(--text-3)">
+        <div class="spinner" style="margin:0 auto 12px; width:28px; height:28px"></div>
+        Memuat detail user...
+      </div>
+    </div>
+    <div class="admin-modal-footer" id="ud-footer" style="justify-content:space-between; flex-wrap:wrap; gap:8px">
+      <div id="ud-left-actions" style="display:flex; gap:8px; flex-wrap:wrap">
+        <!-- Quick Action buttons like Edit, Reset Password, Plan -->
+      </div>
+      <button class="admin-btn admin-btn-ghost" onclick="closeModal('modal-user-detail')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Edit User -->
+<div class="admin-modal-backdrop" id="modal-edit-user">
+  <div class="admin-modal">
+    <div class="admin-modal-header">
+      <div>
+        <div class="admin-modal-title">Edit User</div>
+        <div class="admin-modal-subtitle" id="edit-user-name-display"></div>
+      </div>
+      <button class="admin-modal-close" onclick="closeModal('modal-edit-user')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="admin-form-group">
+        <label class="admin-label">Username</label>
+        <input type="text" class="admin-input" id="edit-username" placeholder="Username" />
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-label">Email</label>
+        <input type="email" class="admin-input" id="edit-email" placeholder="Email" />
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-label">Nomor WhatsApp / HP</label>
+        <input type="tel" class="admin-input" id="edit-phone" placeholder="628123456789" />
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-label">Role Akses</label>
+        <select class="admin-select" id="edit-role">
+          <option value="user">User Biasa</option>
+          <option value="admin">Administrator</option>
+        </select>
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-label">Plan</label>
+        <select class="admin-select" id="edit-plan">
+          <option value="free">Free</option>
+          <option value="basic">Basic</option>
+          <option value="lite">Lite</option>
+          <option value="pro">Pro</option>
+          <option value="business">Business</option>
+          <option value="premium">Premium</option>
+        </select>
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-label">Masa Aktif Plan (Tanggal Expired)</label>
+        <input type="datetime-local" class="admin-input" id="edit-plan-expires" />
+        <div class="admin-helper">Kosongkan jika ingin Lifetime / Selamanya (tanpa expired).</div>
+      </div>
+    </div>
+    <div class="admin-modal-footer">
+      <button class="admin-btn admin-btn-ghost" onclick="closeModal('modal-edit-user')">Batal</button>
+      <button class="admin-btn admin-btn-primary" onclick="saveEditUser()">Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Reset Password -->
+<div class="admin-modal-backdrop" id="modal-reset-password">
+  <div class="admin-modal admin-modal-sm">
+    <div class="admin-modal-header">
+      <div>
+        <div class="admin-modal-title">Reset Password</div>
+        <div class="admin-modal-subtitle" id="reset-user-name-display"></div>
+      </div>
+      <button class="admin-modal-close" onclick="closeModal('modal-reset-password')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form onsubmit="return false;" autocomplete="off">
+      <div class="admin-modal-body">
+        <div class="admin-form-group">
+          <label class="admin-label">Password Baru</label>
+          <input type="password" class="admin-input" id="new-password-input" placeholder="Min. 6 karakter" autocomplete="new-password" />
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-label">Konfirmasi Password</label>
+          <input type="password" class="admin-input" id="new-password-confirm" placeholder="Ulangi password" autocomplete="new-password" />
+        </div>
+      </div>
+      <div class="admin-modal-footer">
+        <button type="button" class="admin-btn admin-btn-ghost" onclick="closeModal('modal-reset-password')">Batal</button>
+        <button type="button" class="admin-btn admin-btn-warning" onclick="saveResetPassword()">Reset Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Set Plan & Masa Aktif -->
+<div class="admin-modal-backdrop" id="modal-set-plan">
+  <div class="admin-modal">
+    <div class="admin-modal-header">
+      <div>
+        <div class="admin-modal-title">Ubah Plan & Masa Aktif</div>
+        <div class="admin-modal-subtitle" id="set-plan-user-display"></div>
+      </div>
+      <button class="admin-modal-close" onclick="closeModal('modal-set-plan')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="admin-form-group">
+        <label class="admin-label">Pilih Paket Plan</label>
+        <select class="admin-select" id="set-plan-select">
+          <option value="free">Free — Trial 1 Hari, 1 Bot, 1.000 msg/hari</option>
+          <option value="basic">Basic — Rp 5.000 (3 Hari), 1 Bot, 3.000 msg/hari</option>
+          <option value="lite">Lite — Rp 10.000 (7 Hari), 1 Bot, 7.000 msg/hari</option>
+          <option value="pro">Pro — Rp 25.000 (15 Hari), 1 Bot, Unlimited</option>
+          <option value="business">Business — Rp 50.000 (30 Hari), 2 Bot WhatsApp, Unlimited</option>
+          <option value="premium">Premium — Rp 100.000 (60 Hari), 3 Bot WhatsApp, Unlimited VIP</option>
+        </select>
+      </div>
+
+      <div class="admin-form-group">
+        <label class="admin-label">Pilih Durasi Masa Aktif</label>
+        <select class="admin-select" id="set-plan-duration" onchange="togglePlanDurationOptions()">
+          <option value="default">Standar Plan (30 Hari untuk Basic/Pro, Gratis untuk Free)</option>
+          <option value="7">7 Hari (Trial 1 Minggu)</option>
+          <option value="30">30 Hari (1 Bulan)</option>
+          <option value="60">60 Hari (2 Bulan)</option>
+          <option value="90">90 Hari (3 Bulan)</option>
+          <option value="180">180 Hari (6 Bulan)</option>
+          <option value="365">365 Hari (1 Tahun)</option>
+          <option value="lifetime">Lifetime / Selamanya (Tanpa Expired)</option>
+          <option value="custom">Pilih Tanggal Kustom...</option>
+        </select>
+      </div>
+
+      <div class="admin-form-group" id="group-custom-expiry" style="display:none">
+        <label class="admin-label">Tanggal Expired Kustom</label>
+        <input type="datetime-local" class="admin-input" id="set-plan-custom-date" />
+      </div>
+
+      <div style="padding:10px 14px; border-radius:10px; background:rgba(0,122,255,0.08); border:1px solid rgba(0,122,255,0.15); font-size:12px; color:var(--text-2); line-height:1.6">
+        Perubahan plan & masa aktif langsung tersimpan dan berlaku realtime untuk user ini.
+      </div>
+    </div>
+    <div class="admin-modal-footer">
+      <button class="admin-btn admin-btn-ghost" onclick="closeModal('modal-set-plan')">Batal</button>
+      <button class="admin-btn admin-btn-primary" onclick="saveSetPlan()">Terapkan Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Manage Bot Sessions -->
+<div class="admin-modal-backdrop" id="modal-manage-sessions">
+  <div class="admin-modal">
+    <div class="admin-modal-header">
+      <div>
+        <div class="admin-modal-title">Kelola Sesi Bot</div>
+        <div class="admin-modal-subtitle" id="sessions-user-display"></div>
+      </div>
+      <button class="admin-modal-close" onclick="closeModal('modal-manage-sessions')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="admin-modal-body" style="padding:0; max-height:340px; overflow-y:auto">
+      <div id="sessions-list" style="min-height:80px"></div>
+    </div>
+    <div class="admin-modal-footer">
+      <button class="admin-btn admin-btn-ghost" onclick="closeModal('modal-manage-sessions')">Tutup</button>
+      <button class="admin-btn admin-btn-danger" onclick="deleteAllSessions()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        Hapus Semua Sesi
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+.session-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border, rgba(255,255,255,.07));
+}
+.session-item:last-child { border-bottom: none; }
+.session-phone {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.session-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+.session-id-text {
+  font-size: 11px;
+  color: var(--text-3);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* User Action Group & Dropdown Menu */
+.user-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+.action-btn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface-2, rgba(255,255,255,0.05));
+  color: var(--text-2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.action-btn-pill:hover {
+  transform: translateY(-1px);
+}
+.action-btn-pill.primary {
+  background: rgba(0, 122, 255, 0.15);
+  color: #007aff;
+  border-color: rgba(0, 122, 255, 0.3);
+}
+.action-btn-pill.primary:hover {
+  background: rgba(0, 122, 255, 0.25);
+}
+.action-btn-pill.warning {
+  background: rgba(255, 149, 0, 0.15);
+  color: #ff9500;
+  border-color: rgba(255, 149, 0, 0.3);
+}
+.action-btn-pill.warning:hover {
+  background: rgba(255, 149, 0, 0.25);
+}
+.action-btn-pill.ghost {
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-2);
+}
+.action-btn-pill.ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+.user-dropdown-wrap {
+  position: relative;
+  display: inline-block;
+}
+.user-dropdown-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 6px;
+  min-width: 175px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  z-index: 100;
+  text-align: left;
+}
+.user-dropdown-menu.show {
+  display: block;
+  animation: dropIn 0.15s ease-out;
+}
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.dropdown-item.highlight {
+  color: #ff9500;
+}
+.dropdown-item.highlight:hover {
+  background: rgba(255, 149, 0, 0.12);
+}
+.dropdown-item.danger {
+  color: #ff453a;
+}
+.dropdown-item.danger:hover {
+  background: rgba(255, 69, 58, 0.12);
+}
+.dropdown-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 4px 0;
+}
+</style>
+
+<div id="admin-toast-container"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

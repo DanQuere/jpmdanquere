@@ -1,0 +1,9 @@
+node_modules/
+DanquereSesi/
+VynaaSesi/
+sessions_store/
+.local/
+.cache/
+.agents/
+.upm/
+.danquere_vps_key

@@ -1,0 +1,114 @@
+<!-- Admin Overlay -->
+<div class="admin-overlay" id="admin-overlay"></div>
+
+<aside class="admin-sidebar" id="admin-sidebar">
+  <div class="admin-sidebar-header">
+    <div class="admin-brand">
+      <div class="admin-brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="admin-brand-text">
+        <div class="admin-brand-name">DANQUERE</div>
+        <div class="admin-brand-badge">Admin Panel</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="admin-nav">
+    <div class="admin-nav-label">Utama</div>
+
+    <a href="/admin/dashboard" class="admin-nav-item <%= page === 'dashboard' ? 'active' : '' %>">
+      <span class="admin-nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </span>
+      <span class="admin-nav-label-text">Dashboard</span>
+    </a>
+
+    <a href="/admin/users" class="admin-nav-item <%= page === 'users' ? 'active' : '' %>">
+      <span class="admin-nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <span class="admin-nav-label-text">Manajemen User</span>
+    </a>
+
+    <div class="admin-nav-label">Data</div>
+
+    <a href="/admin/referrals" class="admin-nav-item <%= page === 'referrals' ? 'active' : '' %>">
+      <span class="admin-nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <span class="admin-nav-label-text">Referral &amp; Afiliasi</span>
+    </a>
+
+    <a href="/admin/payments" class="admin-nav-item <%= page === 'payments' ? 'active' : '' %>">
+      <span class="admin-nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      </span>
+      <span class="admin-nav-label-text">Riwayat Pembelian</span>
+    </a>
+
+    <a href="/admin/data" class="admin-nav-item <%= page === 'data' ? 'active' : '' %>">
+      <span class="admin-nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      </span>
+      <span class="admin-nav-label-text">Manajemen Data</span>
+    </a>
+
+    <div class="admin-nav-label">Pemasaran & Ads</div>
+
+    <a href="/admin/broadcast" class="admin-nav-item <%= page === 'broadcast' ? 'active' : '' %>">
+      <span class="admin-nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </span>
+      <span class="admin-nav-label-text">Broadcast Bot Sesi</span>
+    </a>
+
+
+    <a href="/admin/ads" class="admin-nav-item <%= page === 'ads' ? 'active' : '' %>">
+      <span class="admin-nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </span>
+      <span class="admin-nav-label-text">Manajemen Iklan</span>
+    </a>
+
+    <a href="/admin/marketing" class="admin-nav-item <%= page === 'marketing' ? 'active' : '' %>">
+      <span class="admin-nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </span>
+      <span class="admin-nav-label-text">Marketing & Email</span>
+    </a>
+
+    <div class="admin-nav-label">Sistem</div>
+
+    <a href="/admin/config" class="admin-nav-item <%= page === 'config' ? 'active' : '' %>">
+      <span class="admin-nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      </span>
+      <span class="admin-nav-label-text">Konfigurasi</span>
+    </a>
+
+    <div class="admin-nav-label">Navigasi</div>
+
+    <a href="/home" class="admin-nav-item">
+      <span class="admin-nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </span>
+      <span class="admin-nav-label-text">Kembali ke App</span>
+    </a>
+  </nav>
+
+  <div class="admin-sidebar-footer">
+    <div class="admin-user-card">
+      <div class="admin-user-avatar">A</div>
+      <div class="admin-user-info">
+        <div class="admin-user-name">Administrator</div>
+        <div class="admin-user-role">Super Admin</div>
+      </div>
+      <form action="/logout" method="POST" style="margin:0">
+        <button type="submit" class="admin-logout-btn" title="Logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</aside>

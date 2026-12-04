@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/dashboard.css?v=1.0.2" />
+  <style>
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+    @media (max-width: 1100px) { .pricing-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px)  { .pricing-grid { grid-template-columns: 1fr; } }
+
+    .plan-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      padding: 24px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform .18s, box-shadow .18s;
+    }
+    .plan-card:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(0,0,0,.3); }
+    .plan-card.popular {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue), 0 14px 36px rgba(0,122,255,.18);
+    }
+
+    .plan-badge {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--blue);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 14px;
+      border-radius: 100px;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .plan-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .plan-desc {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    .plan-price {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      color: var(--text);
+      margin-bottom: 2px;
+      line-height: 1;
+    }
+    .plan-price-sub {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-3);
+    }
+    .plan-period {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-bottom: 20px;
+      margin-top: 4px;
+    }
+    .plan-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 0 18px;
+    }
+    .plan-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+    .plan-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.4;
+    }
+    .plan-features li.off { color: var(--text-4); }
+    .plan-fi {
+      flex-shrink: 0;
+      width: 15px;
+      height: 15px;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .plan-fi svg { width: 13px; height: 13px; }
+    .fi-check { color: var(--blue); }
+    .fi-x     { color: var(--text-4); opacity: .45; }
+
+    .plan-btn {
+      display: block;
+      text-align: center;
+      padding: 10px 0;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      transition: opacity .15s, transform .1s;
+      letter-spacing: -.01em;
+    }
+    .plan-btn:hover { opacity: .86; transform: scale(.99); }
+    .plan-btn.primary { background: var(--blue); color: #fff; }
+    .plan-btn.ghost   { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    /* FAQ */
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-item summary {
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      color: var(--text);
+      gap: 12px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary .faq-arrow {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      color: var(--text-3);
+      transition: transform .2s;
+    }
+    .faq-item[open] summary .faq-arrow { transform: rotate(180deg); }
+    .faq-body {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.65;
+      padding-bottom: 15px;
+    }
+
+    /* Payment History */
+    .plan-badge-sm {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    .plan-badge-sm.free     { background: rgba(142,142,147,.14); color: var(--text-2); }
+    .plan-badge-sm.basic    { background: rgba(0,122,255,.12); color: var(--blue); border: 1px solid rgba(0,122,255,.2); }
+    .plan-badge-sm.lite     { background: rgba(6,182,212,.14); color: #06b6d4; border: 1px solid rgba(6,182,212,.25); }
+    .plan-badge-sm.pro      { background: rgba(175,82,222,.14); color: #AF52DE; border: 1px solid rgba(175,82,222,.25); }
+    .plan-badge-sm.business { background: rgba(245,158,11,.14); color: #f59e0b; border: 1px solid rgba(245,158,11,.25); }
+    .plan-badge-sm.premium  { background: rgba(16,185,129,.14); color: #10b981; border: 1px solid rgba(16,185,129,.25); }
+
+    .pay-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pay-status-badge.success { background: rgba(52,199,89,.14); color: var(--green); border: 1px solid rgba(52,199,89,.25); }
+    .pay-status-badge.pending { background: rgba(255,149,0,.12); color: #f97316; border: 1px solid rgba(255,149,0,.25); }
+    .pay-status-badge.expired { background: rgba(142,142,147,.14); color: var(--text-3); }
+    .pay-status-badge.failed  { background: rgba(255,59,48,.12); color: #ef4444; border: 1px solid rgba(255,59,48,.25); }
+
+    .pay-row:hover { background: var(--surface-2); }
+    .pdm-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .pdm-info-row:last-child { border-bottom: none; }
+    .pdm-info-lbl { color: var(--text-3); }
+    .pdm-info-val { font-weight: 600; color: var(--text); }
+  </style>
+</head>
+<body class="app-body">
+
+  <%- include('partials/navbar', { user, page }) %>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title">Pilih Plan</div>
+          <div class="topbar-sub">Tingkatkan limit dan fitur sesuai kebutuhan</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <% const planLabel = { free: 'Free', basic: 'Basic', lite: 'Lite', pro: 'Pro', business: 'Business', premium: 'Premium' }[user.plan] || 'Free' %>
+        <span class="badge" style="background:rgba(52,199,89,.12);color:var(--green);border:1px solid rgba(52,199,89,.2)">Plan Aktif: <%= planLabel %></span>
+      </div>
+    </div>
+
+    <div class="page-content fade-in" style="max-width:1280px">
+
+      <div style="margin-bottom:16px">
+        <p style="font-size:13px;color:var(--text-3);margin:0">Pilih paket sesuai skala kebutuhan bisnis Anda. Pembayaran instan via <strong style="color:var(--text-2)">QRIS Otomatis</strong></p>
+      </div>
+
+      <div class="pricing-grid">
+
+        <%
+          const currentPlan = user.plan || 'free'
+          const expAt = user.plan_expires_at ? new Date(user.plan_expires_at) : null
+          const isExpired = expAt && expAt <= new Date()
+          const WA_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>`
+          function waBtn(label, price) {
+            const msg = encodeURIComponent(`Halo admin, saya mau beli plan *${label}* (Rp ${price.toLocaleString('id-ID')}/periode). Boleh dibantu?`)
+            return `<a href="https://wa.me/6282389924037?text=${msg}" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;padding:8px 0;background:rgba(37,211,102,.1);color:#25d366;border:1px solid rgba(37,211,102,.22);border-radius:9px;font-size:12px;font-weight:600;text-decoration:none">${WA_SVG} Beli via WhatsApp</a>`
+          }
+          function planBtn(key, label, price) {
+            if (currentPlan === key && !isExpired) return `<a href="#" class="plan-btn ghost" style="cursor:default;opacity:.6">Plan Aktif</a>`
+            if (isExpired && key === currentPlan) return `<a href="#" class="plan-btn ghost" style="cursor:default;opacity:.6">Plan Aktif (Expired)</a>`
+            if (key === 'free') return `<a href="#" class="plan-btn ghost" style="cursor:default;opacity:.6">Gratis</a>`
+            let btnClass = 'plan-btn ghost'
+            let btnStyle = ''
+            if (key === 'business') {
+              btnClass = 'plan-btn primary'
+              btnStyle = 'style="background:#f59e0b;color:#111;font-weight:800"'
+            } else if (key === 'premium') {
+              btnClass = 'plan-btn primary'
+              btnStyle = 'style="background:#10b981;color:#fff;font-weight:800"'
+            } else if (key === 'pro') {
+              btnClass = 'plan-btn primary'
+            }
+            return `<a href="#" class="${btnClass}" ${btnStyle} onclick="openQris('${key}','${label}',${price});return false">Pilih ${label}</a>` + waBtn(label, price)
+          }
+        %>
+
+        <!-- 1. Free -->
+        <div class="plan-card" style="<%= currentPlan === 'free' && !isExpired ? 'border-color:var(--green);' : '' %>">
+          <div class="plan-name">Free (Evaluasi)</div>
+          <div class="plan-desc">Khusus coba-coba koneksi &amp; fitur dasar</div>
+          <div class="plan-price">Rp 0</div>
+          <div class="plan-period">Trial <strong>1 Hari</strong> · Mode Evaluasi</div>
+          <div style="margin-bottom:12px">
+            <span class="plan-badge-sm free">1 Bot WhatsApp (Limit Ketat)</span>
+          </div>
+          <div class="plan-divider"></div>
+          <ul class="plan-features">
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> 1 Bot WhatsApp Aktif</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> <strong>50 pesan per hari (Maks.)</strong></li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Broadcast Teks Grup (+ Watermark Resmi)</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Cari Grup (Maks. 2x per hari)</li>
+            <li class="off"><span class="plan-fi fi-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span> Broadcast Kontak Pribadi (Khusus Basic+)</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Kirim WA Story (Maks. 3x per hari)</li>
+            <li class="off"><span class="plan-fi fi-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span> Broadcast Media Gambar/Video/File</li>
+            <li class="off"><span class="plan-fi fi-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span> Jadwal &amp; Auto Broadcast Link</li>
+            <li class="off"><span class="plan-fi fi-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span> Tanpa Watermark (Khusus Basic+)</li>
+          </ul>
+          <%- planBtn('free', 'Free', 0) %>
+        </div>
+
+        <!-- 2. Basic -->
+        <div class="plan-card popular" style="border-color:var(--blue); <%= currentPlan === 'basic' && !isExpired ? 'border-color:var(--green);' : '' %>">
+          <div class="plan-badge" style="background:var(--blue);color:#fff;font-weight:700">PALING LARIS &amp; HEMAT</div>
+          <div class="plan-name">Basic</div>
+          <div class="plan-desc">Solusi hemat untuk promosi bisnis harian Anda</div>
+          <div class="plan-price">Rp 5.000</div>
+          <div class="plan-period">Aktif <strong>3 Hari</strong> · Cuma Rp 1.600/hari</div>
+          <% if (currentPlan === 'basic' && expAt && !isExpired) { %>
+          <div style="font-size:11px;color:var(--green);margin-bottom:8px">Berakhir: <%= expAt.toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'}) %></div>
+          <% } %>
+          <div style="margin-bottom:12px">
+            <span class="plan-badge-sm basic">1 Bot WhatsApp (Full Fitur)</span>
+          </div>
+          <div class="plan-divider"></div>
+          <ul class="plan-features">
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> 1 Bot WhatsApp Aktif</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> <strong>1.000 pesan per hari</strong> (20x Lipat Free)</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> <strong>Bebas Watermark 100%</strong></li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Broadcast Media (Gambar, Video, PDF, Voice)</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Broadcast Kontak Pribadi &amp; Grup</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Kirim WA Story (10x per hari)</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Hidetag Mention Grup (5x per hari)</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Jadwal Broadcast Otomatis</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Riwayat Broadcast 7 hari</li>
+          </ul>
+          <%- planBtn('basic', 'Basic', 5000) %>
+        </div>
+
+        <!-- 3. Lite -->
+        <div class="plan-card" style="<%= currentPlan === 'lite' && !isExpired ? 'border-color:var(--green);' : '' %>">
+          <div class="plan-name">Lite</div>
+          <div class="plan-desc">Cocok untuk promosi mingguan yang teratur</div>
+          <div class="plan-price">Rp 10.000</div>
+          <div class="plan-period">Aktif <strong>7 Hari (1 Minggu)</strong> · Tagih per periode</div>
+          <% if (currentPlan === 'lite' && expAt && !isExpired) { %>
+          <div style="font-size:11px;color:var(--green);margin-bottom:8px">Berakhir: <%= expAt.toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'}) %></div>
+          <% } %>
+          <div style="margin-bottom:12px">
+            <span class="plan-badge-sm lite">1 Bot WhatsApp</span>
+          </div>
+          <div class="plan-divider"></div>
+          <ul class="plan-features">
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> 1 Bot WhatsApp Aktif</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> <strong>3.500 pesan per hari</strong></li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Broadcast Teks &amp; Media (No Watermark)</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Kirim WA Story (30x/hari)</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Jadwal &amp; Auto Broadcast</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Riwayat 15 hari</li>
+            <li class="off"><span class="plan-fi fi-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span> Blacklist Kontak &amp; Grup</li>
+            <li class="off"><span class="plan-fi fi-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span> Export Riwayat CSV</li>
+            <li class="off"><span class="plan-fi fi-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span> Multi-Bot Paralel</li>
+          </ul>
+          <%- planBtn('lite', 'Lite', 10000) %>
+        </div>
+
+        <!-- 4. Pro -->
+        <div class="plan-card" style="<%= currentPlan === 'pro' && !isExpired ? 'border-color:var(--blue);' : '' %>">
+          <div class="plan-name">Pro</div>
+          <div class="plan-desc">Fitur lengkap tanpa batas kuota harian</div>
+          <div class="plan-price">Rp 25.000</div>
+          <div class="plan-period">Aktif <strong>15 Hari</strong> · Tagih per periode</div>
+          <% if (currentPlan === 'pro' && expAt && !isExpired) { %>
+          <div style="font-size:11px;color:var(--blue);margin-bottom:8px">Berakhir: <%= expAt.toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'}) %></div>
+          <% } %>
+          <div style="margin-bottom:12px">
+            <span class="plan-badge-sm pro">1 Bot WhatsApp</span>
+          </div>
+          <div class="plan-divider"></div>
+          <ul class="plan-features">
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> 1 Bot WhatsApp Aktif</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Tidak Terbatas (Unlimited) Pesan/Hari</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Broadcast Teks & Media Semua Format</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Kirim WA Story & Auto Join</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Jadwal & Auto Broadcast Lengkap</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Blacklist Kontak & Grup</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Export Riwayat CSV & Group Finder Full</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Riwayat 30 hari</li>
+          </ul>
+          <%- planBtn('pro', 'Pro', 25000) %>
+        </div>
+
+        <!-- 5. Business (2 Bots - Popular) -->
+        <div class="plan-card popular" style="border-color:#f59e0b; box-shadow:0 0 0 1px #f59e0b, 0 14px 36px rgba(245,158,11,.18); <%= currentPlan === 'business' && !isExpired ? 'border-color:var(--green);' : '' %>">
+          <div class="plan-badge" style="background:#f59e0b;color:#111;font-weight:800">REKOMENDASI BISNIS · 2 BOT</div>
+          <div class="plan-name" style="color:#f59e0b">Business</div>
+          <div class="plan-desc">Solusi UKM & Olshop dengan 2 bot paralel untuk bagi beban blast</div>
+          <div class="plan-price">Rp 50.000</div>
+          <div class="plan-period">Aktif <strong>30 Hari (1 Bulan)</strong> · Tagih bulanan</div>
+          <% if (currentPlan === 'business' && expAt && !isExpired) { %>
+          <div style="font-size:11px;color:var(--green);margin-bottom:8px">Berakhir: <%= expAt.toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'}) %></div>
+          <% } %>
+          <div style="margin-bottom:12px">
+            <span class="plan-badge-sm business" style="font-weight:800">2 BOT WHATSAPP PARALEL</span>
+          </div>
+          <div class="plan-divider"></div>
+          <ul class="plan-features">
+            <li style="font-weight:700;color:var(--text)"><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> 2 Bot WhatsApp Terhubung Sekaligus</li>
+            <li style="font-weight:700;color:var(--text)"><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Pembagian Beban Antrean Blast Multi-Nomor</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Tidak Terbatas (Unlimited) Pesan/Hari</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Broadcast Teks & Media Semua Tipe</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Kirim WA Story (SWGC Ceklis All Groups)</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Auto Broadcast, Jadwal & Auto Join Group</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Blacklist Kontak & Export Data CSV</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Riwayat 90 hari & Server VIP Cepat</li>
+          </ul>
+          <%- planBtn('business', 'Business', 50000) %>
+        </div>
+
+        <!-- 6. Premium (3 Bots - Ultimate) -->
+        <div class="plan-card" style="border-color:#10b981; box-shadow:0 0 0 1px #10b981, 0 14px 36px rgba(16,185,129,.18); <%= currentPlan === 'premium' && !isExpired ? 'border-color:var(--green);' : '' %>">
+          <div class="plan-badge" style="background:#10b981;color:#fff;font-weight:800">ULTIMATE VIP · 3 BOT</div>
+          <div class="plan-name" style="color:#10b981">Premium</div>
+          <div class="plan-desc">Solusi broadcast volume tinggi dengan 3 nomor bersamaan 2 bulan</div>
+          <div class="plan-price">Rp 100.000</div>
+          <div class="plan-period">Aktif <strong>60 Hari (2 Bulan Penuh)</strong> · Paling Hemat</div>
+          <% if (currentPlan === 'premium' && expAt && !isExpired) { %>
+          <div style="font-size:11px;color:var(--green);margin-bottom:8px">Berakhir: <%= expAt.toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'}) %></div>
+          <% } %>
+          <div style="margin-bottom:12px">
+            <span class="plan-badge-sm premium" style="font-weight:800">3 BOT WHATSAPP PARALEL</span>
+          </div>
+          <div class="plan-divider"></div>
+          <ul class="plan-features">
+            <li style="font-weight:700;color:var(--text)"><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> 3 Bot WhatsApp Terhubung Bersamaan</li>
+            <li style="font-weight:700;color:var(--text)"><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Triple Multi-Device Paralel Tanpa Gangguan</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Tidak Terbatas (Unlimited) Pesan/Hari</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Broadcast Teks & Media Tanpa Kompresi</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Kirim WA Story & SWGC All Groups</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Auto Broadcast, Jadwal & Auto Join Group</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Blacklist Kontak, Export CSV & Group Finder</li>
+            <li><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Riwayat 365 Hari (1 Tahun Penuh)</li>
+            <li style="font-weight:700;color:#10b981"><span class="plan-fi fi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span> Prioritas Anti-Delay & VIP Fast Support 24/7</li>
+          </ul>
+          <%- planBtn('premium', 'Premium', 100000) %>
+        </div>
+
+      </div>
+
+      <!-- Riwayat Pembayaran & Transaksi -->
+      <div class="section-card mt-24">
+        <div class="section-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
+          <div>
+            <div class="section-card-title" style="display:flex; align-items:center; gap:8px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              Riwayat Pembayaran & Transaksi
+            </div>
+            <div style="font-size:12px; color:var(--text-3); margin-top:2px">Daftar transaksi upgrade plan dan status pembayaran Anda</div>
+          </div>
+          <% if (typeof payments !== 'undefined' && payments && payments.length > 0) { %>
+          <span class="badge" style="background:var(--surface-2); border:1px solid var(--border); color:var(--text-2); font-size:11.5px; padding:3px 10px">
+            <%= payments.length %> Transaksi
+          </span>
+          <% } %>
+        </div>
+        <div class="section-card-body p0" style="padding:0">
+          <% if (typeof payments !== 'undefined' && payments && payments.length > 0) { %>
+          <div class="table-wrap" style="overflow-x:auto">
+            <table class="table" style="width:100%; border-collapse:collapse; font-size:13px">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border); background:var(--surface-2)">
+                  <th style="padding:11px 16px; text-align:left; font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; letter-spacing:0.04em">Invoice & Tanggal</th>
+                  <th style="padding:11px 16px; text-align:left; font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; letter-spacing:0.04em">Paket</th>
+                  <th style="padding:11px 16px; text-align:left; font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; letter-spacing:0.04em">Total Nominal</th>
+                  <th style="padding:11px 16px; text-align:left; font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; letter-spacing:0.04em">Metode</th>
+                  <th style="padding:11px 16px; text-align:left; font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; letter-spacing:0.04em">Status</th>
+                  <th style="padding:11px 16px; text-align:center; font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; letter-spacing:0.04em">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% payments.forEach(p => { %>
+                <tr style="border-bottom:1px solid var(--border); transition:background 0.15s; cursor:pointer" class="pay-row" onclick="openPaymentDetailModal('<%= p.id %>')">
+                  <td style="padding:12px 16px">
+                    <div style="font-weight:700; color:var(--text); font-family:monospace; font-size:12.5px"><%= p.invoiceNumber || p.depositId %></div>
+                    <div style="font-size:11px; color:var(--text-3); margin-top:2px"><%= new Date(p.createdAt).toLocaleDateString('id-ID', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) %> WIB</div>
+                  </td>
+                  <td style="padding:12px 16px">
+                    <span class="plan-badge-sm <%= p.planKey || 'basic' %>"><%= (p.planName || p.planKey || 'Basic').toUpperCase() %></span>
+                  </td>
+                  <td style="padding:12px 16px">
+                    <div style="font-weight:700; color:var(--text)">Rp <%= (p.total || p.amount || 0).toLocaleString('id-ID') %></div>
+                    <% if (p.fee) { %>
+                    <div style="font-size:10.5px; color:var(--text-3)">(Fee Rp <%= p.fee.toLocaleString('id-ID') %>)</div>
+                    <% } %>
+                  </td>
+                  <td style="padding:12px 16px; font-size:12px; color:var(--text-2)">
+                    <span style="display:inline-flex; align-items:center; gap:5px">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                      QRIS Otomatis
+                    </span>
+                  </td>
+                  <td style="padding:12px 16px">
+                    <% if (p.status === 'success' || p.status === 'paid') { %>
+                      <span class="pay-status-badge success">Berhasil</span>
+                    <% } else if (p.status === 'pending') { %>
+                      <span class="pay-status-badge pending">Menunggu Bayar</span>
+                    <% } else if (p.status === 'expired') { %>
+                      <span class="pay-status-badge expired">Expired</span>
+                    <% } else { %>
+                      <span class="pay-status-badge failed"><%= (p.status || 'Gagal').toUpperCase() %></span>
+                    <% } %>
+                  </td>
+                  <td style="padding:12px 16px; text-align:center" onclick="event.stopPropagation()">
+                    <button class="btn btn-sm btn-ghost" style="padding:4px 10px; font-size:11.5px; border-radius:7px; display:inline-flex; align-items:center; gap:4px" onclick="openPaymentDetailModal('<%= p.id %>')">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Detail
+                    </button>
+                  </td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <% } else { %>
+          <div style="text-align:center; padding:36px 16px; color:var(--text-3)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="38" height="38" style="margin:0 auto 10px; opacity:0.35"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <div style="font-size:13.5px; font-weight:600; color:var(--text-2); margin-bottom:4px">Belum Ada Riwayat Transaksi</div>
+            <div style="font-size:12px">Transaksi pembayaran paket plan Anda akan otomatis tercatat di sini.</div>
+          </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="section-card mt-24">
+        <div class="section-card-header">
+          <div class="section-card-title">Pertanyaan Umum</div>
+        </div>
+        <div class="section-card-body" style="padding-top:0">
+          <details class="faq-item">
+            <summary>Apakah ada uji coba gratis? <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="faq-body">Ya. Semua akun baru mendapat akses Free selama 1 hari untuk mencoba fitur dasar. Tidak perlu kartu kredit.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Bisa upgrade atau downgrade kapan saja? <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="faq-body">Ya. Upgrade langsung aktif, downgrade berlaku di awal periode tagihan berikutnya.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Metode pembayaran apa yang diterima? <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="faq-body">Transfer bank, QRIS, GoPay, OVO, Dana, dan kartu kredit/debit Visa/Mastercard.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Bagaimana cara kerja 2 Bot (Business) &amp; 3 Bot (Premium)? <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="faq-body">Pada paket <strong>Business</strong>, Anda dapat menautkan <strong>2 nomor WhatsApp sekaligus</strong>, dan pada paket <strong>Premium</strong> hingga <strong>3 nomor WhatsApp sekaligus</strong>. Anda dapat mengirim broadcast bergantian atau membagi daftar kontak ke masing-masing nomor sehingga proses blast selesai jauh lebih cepat dan nomor utama Anda terlindungi dari limit harian.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Berapa lama plan aktif setelah pembayaran QRIS? <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="faq-body">Sistem kami terhubung langsung secara realtime dengan gateway QRIS otomatis. Dalam 5–15 detik setelah Anda menyelesaikan pembayaran melalui aplikasi e-wallet (GoPay/OVO/DANA/ShopeePay) atau mobile banking, plan dan limit akun Anda langsung aktif seketika tanpa perlu konfirmasi manual.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Apakah data saya aman? <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+            <div class="faq-body">Data dienkripsi dan disimpan dengan aman. Kami tidak membagikan data ke pihak ketiga. Session WhatsApp hanya berjalan di server Anda.</div>
+          </details>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- QRIS Payment Modal -->
+  <div id="qris-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:12px;overflow-y:auto">
+    <div style="background:var(--card);border:1px solid var(--card-border);border-radius:20px;width:100%;max-width:480px;padding:22px 20px 20px;position:relative;margin:auto">
+
+      <!-- Header -->
+      <button onclick="closeQris()" style="position:absolute;top:14px;right:14px;background:var(--surface-2);border:none;color:var(--text-3);cursor:pointer;font-size:16px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1">&times;</button>
+      <div style="text-align:center;margin-bottom:16px;padding-right:24px">
+        <div style="font-size:14px;font-weight:800;color:var(--text)" id="qm-plan-name">Upgrade Plan</div>
+        <div style="font-size:11.5px;color:var(--text-3);margin-top:3px">Scan QRIS di bawah · bayar sebelum waktu habis</div>
+      </div>
+
+      <!-- Loading state -->
+      <div id="qm-loading" style="text-align:center;padding:48px 0">
+        <div style="width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:qspin .8s linear infinite;margin:0 auto 14px"></div>
+        <div style="font-size:13px;color:var(--text-3)">Membuat QRIS...</div>
+      </div>
+
+      <!-- QRIS content -->
+      <div id="qm-content" style="display:none">
+
+        <!-- Countdown -->
+        <div id="qm-countdown-wrap" style="background:rgba(255,149,0,.1);border:1px solid rgba(255,149,0,.25);border-radius:10px;padding:8px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px">
+          <span style="color:var(--text-3)">Berlaku selama</span>
+          <span id="qm-countdown" style="font-weight:800;color:#f97316;font-variant-numeric:tabular-nums;letter-spacing:.03em">--:--</span>
+        </div>
+
+        <!-- QRIS image — full width, white bg -->
+        <div style="background:#fff;border-radius:14px;padding:10px;text-align:center;margin-bottom:12px;line-height:0">
+          <img id="qm-qris-img" src="" alt="QRIS"
+               style="width:100%;max-width:100%;height:auto;border-radius:8px;display:block" />
+        </div>
+
+        <!-- Download button -->
+        <button id="qm-download-btn" onclick="downloadQris()"
+                style="width:100%;padding:9px 0;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:12px;box-sizing:border-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download QRIS
+        </button>
+
+        <!-- Info row -->
+        <div style="background:var(--surface-2);border-radius:10px;padding:11px 14px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:var(--text-2)">
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text-3)">Nominal</span><span id="qm-amount"></span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text-3)">Biaya</span><span id="qm-fee"></span></div>
+          <div style="display:flex;justify-content:space-between;font-weight:700;color:var(--text);border-top:1px solid var(--border);padding-top:5px;margin-top:3px"><span>Total</span><span id="qm-total"></span></div>
+        </div>
+
+        <!-- Status -->
+        <div id="qm-status" style="text-align:center;font-size:12px;color:var(--text-3);margin-bottom:10px">Menunggu pembayaran...</div>
+
+        <!-- Cek button -->
+        <button onclick="checkQrisStatus()"
+                style="width:100%;padding:11px 0;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">
+          Cek Status Bayar
+        </button>
+      </div>
+
+      <!-- Expired state -->
+      <div id="qm-expired" style="display:none;text-align:center;padding:24px 0">
+        <div style="margin:0 auto 14px;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:rgba(239,68,68,.12);color:#ef4444">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px">QRIS Expired</div>
+        <div style="font-size:13px;color:var(--text-3);margin-bottom:20px">Waktu pembayaran habis. Buat QRIS baru untuk melanjutkan.</div>
+        <button onclick="retryQris()" style="padding:10px 28px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">Buat QRIS Baru</button>
+      </div>
+
+      <!-- Success state -->
+      <div id="qm-success" style="display:none;text-align:center;padding:24px 0">
+        <div style="margin:0 auto 14px;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:rgba(16,185,129,.12);color:#10b981">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px">Pembayaran Berhasil!</div>
+        <div style="font-size:13px;color:var(--text-3)">Plan kamu sudah aktif. Halaman akan refresh...</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal: Detail Transaksi Pembayaran -->
+  <div id="payment-detail-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:12px;overflow-y:auto">
+    <div style="background:var(--card);border:1px solid var(--card-border);border-radius:20px;width:100%;max-width:480px;padding:24px 22px 20px;position:relative;margin:auto;box-shadow:0 24px 80px rgba(0,0,0,0.4)">
+      
+      <button onclick="closePaymentDetailModal()" style="position:absolute;top:14px;right:14px;background:var(--surface-2);border:none;color:var(--text-3);cursor:pointer;font-size:16px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1">&times;</button>
+
+      <div style="text-align:center;margin-bottom:18px;padding-right:20px">
+        <div style="margin:0 auto 8px;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:rgba(37,99,235,.1);color:var(--blue)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <div style="font-size:16px;font-weight:800;color:var(--text)" id="pdm-title">Detail Transaksi</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:2px" id="pdm-invoice-number">Invoice #---</div>
+      </div>
+
+      <div id="pdm-body">
+        <div style="text-align:center;padding:30px 0;color:var(--text-3)">Memuat detail transaksi...</div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap" id="pdm-footer-actions">
+        <button onclick="closePaymentDetailModal()" style="flex:1;padding:10px 0;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer">Tutup</button>
+      </div>
+
+    </div>
+  </div>
+
+  <style>
+    @keyframes qspin { to { transform: rotate(360deg) } }
+    @media (max-width: 520px) {
+      #qris-modal > div, #payment-detail-modal > div { border-radius: 16px; padding: 18px 14px 16px; }
+    }
+  </style>
+
+  <script src="/js/main.js"></script>
+  <script>
+    const WA_NUMBER   = '6282389924037'
+    let _depositId    = null
+    let _pollTimer    = null
+    let _countTimer   = null
+    let _expiredAt    = null
+    let _currentPlan  = null
+
+    function copyText(text, label = 'Teks') {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text)
+      } else {
+        const ta = document.createElement('textarea')
+        ta.value = text
+        document.body.appendChild(ta)
+        ta.select()
+        document.execCommand('copy')
+        ta.remove()
+      }
+      alert(label + ' berhasil disalin!')
+    }
+
+    function openQris(planKey, planLabel, price) {
+      _currentPlan = { planKey, planLabel, price }
+      _startQris(planKey, planLabel, price)
+    }
+
+    function retryQris() {
+      if (!_currentPlan) return
+      const { planKey, planLabel, price } = _currentPlan
+      _startQris(planKey, planLabel, price)
+    }
+
+    function _startQris(planKey, planLabel, price) {
+      _depositId = null
+      clearInterval(_pollTimer)
+      clearInterval(_countTimer)
+
+      document.getElementById('qm-plan-name').textContent = `Upgrade ke ${planLabel} — Rp ${price.toLocaleString('id-ID')}`
+      _show('qm-loading')
+      document.getElementById('qris-modal').style.display = 'flex'
+
+      fetch('/api/payment/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planKey })
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (!d.ok) { alert('Gagal membuat QRIS: ' + d.msg); closeQris(); return }
+        _depositId = d.depositId
+        _expiredAt = d.expiredAt ? new Date(d.expiredAt) : null
+
+        // QRIS image — full width
+        const img = document.getElementById('qm-qris-img')
+        const qrisSrc = d.qrisUrl || d.qrisBase64
+        if (qrisSrc) {
+          img.src = (qrisSrc.startsWith('http') || qrisSrc.startsWith('data:')) ? qrisSrc : 'data:image/png;base64,' + qrisSrc
+          img.style.display = 'block'
+        } else {
+          img.style.display = 'none'
+        }
+
+        document.getElementById('qm-download-btn').style.display = qrisSrc ? 'flex' : 'none'
+        document.getElementById('qm-amount').textContent = 'Rp ' + (d.amount || 0).toLocaleString('id-ID')
+        document.getElementById('qm-fee').textContent    = 'Rp ' + (d.fee   || 0).toLocaleString('id-ID')
+        document.getElementById('qm-total').textContent  = 'Rp ' + (d.total || 0).toLocaleString('id-ID')
+        document.getElementById('qm-status').textContent = 'Menunggu pembayaran...'
+
+        _show('qm-content')
+        _startCountdown()
+        _pollTimer = setInterval(checkQrisStatus, 5000)
+      })
+      .catch(() => { alert('Gagal koneksi ke server'); closeQris() })
+    }
+
+    // ── Countdown ──────────────────────────────────────────────────────────
+    function _startCountdown() {
+      clearInterval(_countTimer)
+      _tickCountdown()
+      _countTimer = setInterval(_tickCountdown, 1000)
+    }
+
+    function _tickCountdown() {
+      if (!_expiredAt) return
+      const diff = Math.max(0, Math.floor((_expiredAt - Date.now()) / 1000))
+      const m = String(Math.floor(diff / 60)).padStart(2, '0')
+      const s = String(diff % 60).padStart(2, '0')
+      const el = document.getElementById('qm-countdown')
+      if (el) {
+        el.textContent = `${m}:${s}`
+        el.style.color = diff <= 60 ? '#ef4444' : '#f97316'
+      }
+      if (diff === 0) {
+        clearInterval(_countTimer)
+        clearInterval(_pollTimer)
+        _show('qm-expired')
+      }
+    }
+
+    // ── Download QRIS ──────────────────────────────────────────────────────
+    function downloadQris() {
+      const img = document.getElementById('qm-qris-img')
+      if (!img || !img.src) return
+      const a = document.createElement('a')
+      a.href     = img.src
+      a.download = 'qris-danquere.png'
+      a.click()
+    }
+
+    // ── Check status ────────────────────────────────────────────────────────
+    function checkQrisStatus() {
+      if (!_depositId) return
+      fetch('/api/payment/check?deposit_id=' + encodeURIComponent(_depositId))
+      .then(r => r.json())
+      .then(d => {
+        if (!d.ok) return
+        if (d.paid) {
+          clearInterval(_pollTimer); clearInterval(_countTimer)
+          _show('qm-success')
+          setTimeout(() => location.reload(), 2500)
+        } else {
+          const map = { Pending:'Menunggu pembayaran...', Failed:'Pembayaran gagal', Expired:'QRIS expired', Canceled:'Dibatalkan' }
+          const el = document.getElementById('qm-status')
+          if (el) el.textContent = map[d.status] || 'Menunggu pembayaran...'
+          if (d.status === 'Expired') { clearInterval(_pollTimer); clearInterval(_countTimer); _show('qm-expired') }
+        }
+      })
+      .catch(() => {})
+    }
+
+    function closeQris() {
+      clearInterval(_pollTimer); clearInterval(_countTimer)
+      document.getElementById('qris-modal').style.display = 'none'
+    }
+
+    function _show(id) {
+      ['qm-loading','qm-content','qm-expired','qm-success'].forEach(i => {
+        document.getElementById(i).style.display = i === id ? (i === 'qm-content' ? 'block' : 'block') : 'none'
+      })
+    }
+
+    document.getElementById('qris-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeQris()
+    })
+
+    // ── Detail Transaksi Modal Handlers ─────────────────────────────────────
+    function openPaymentDetailModal(paymentId) {
+      const modal = document.getElementById('payment-detail-modal')
+      const body = document.getElementById('pdm-body')
+      const invNo = document.getElementById('pdm-invoice-number')
+      const footer = document.getElementById('pdm-footer-actions')
+
+      body.innerHTML = '<div style="text-align:center;padding:30px 0;color:var(--text-3)"><div style="width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:qspin .8s linear infinite;margin:0 auto 10px"></div>Memuat detail...</div>'
+      modal.style.display = 'flex'
+
+      fetch('/api/payment/detail/' + encodeURIComponent(paymentId))
+        .then(r => r.json())
+        .then(d => {
+          if (!d.ok || !d.payment) {
+            body.innerHTML = '<div style="text-align:center;padding:24px 0;color:#ef4444">Gagal memuat detail transaksi</div>'
+            return
+          }
+          const p = d.payment
+          invNo.textContent = p.invoiceNumber || p.depositId || p.id
+          
+          let statusBadge = ''
+          if (p.status === 'success' || p.status === 'paid') {
+            statusBadge = '<span class="pay-status-badge success" style="font-size:12px;padding:4px 12px">Pembayaran Sukses / Lunas</span>'
+          } else if (p.status === 'pending') {
+            statusBadge = '<span class="pay-status-badge pending" style="font-size:12px;padding:4px 12px">Menunggu Pembayaran</span>'
+          } else if (p.status === 'expired') {
+            statusBadge = '<span class="pay-status-badge expired" style="font-size:12px;padding:4px 12px">Transaksi Expired</span>'
+          } else {
+            statusBadge = `<span class="pay-status-badge failed" style="font-size:12px;padding:4px 12px">${(p.status || 'Gagal').toUpperCase()}</span>`
+          }
+
+          const createdFormatted = new Date(p.createdAt).toLocaleString('id-ID', {
+            day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          }) + ' WIB'
+          
+          const paidFormatted = p.paidAt ? new Date(p.paidAt).toLocaleString('id-ID', {
+            day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          }) + ' WIB' : '-'
+
+          body.innerHTML = `
+            <div style="text-align:center;margin-bottom:16px">
+              ${statusBadge}
+            </div>
+
+            <div style="background:var(--surface-2);border-radius:12px;padding:12px 16px;margin-bottom:14px">
+              <div class="pdm-info-row">
+                <span class="pdm-info-lbl">Paket Layanan</span>
+                <span class="pdm-info-val">
+                  <span class="plan-badge-sm ${p.planKey || 'basic'}">${(p.planName || p.planKey || 'Basic').toUpperCase()}</span>
+                </span>
+              </div>
+              <div class="pdm-info-row">
+                <span class="pdm-info-lbl">Harga Paket</span>
+                <span class="pdm-info-val">Rp ${(p.amount || 0).toLocaleString('id-ID')}</span>
+              </div>
+              <div class="pdm-info-row">
+                <span class="pdm-info-lbl">Biaya Layanan (Fee)</span>
+                <span class="pdm-info-val">Rp ${(p.fee || 0).toLocaleString('id-ID')}</span>
+              </div>
+              <div class="pdm-info-row" style="border-top:1px dashed var(--border);margin-top:4px;padding-top:10px">
+                <span style="font-weight:700;color:var(--text)">Total Tagihan</span>
+                <span style="font-weight:800;color:var(--text);font-size:15px">Rp ${(p.total || p.amount || 0).toLocaleString('id-ID')}</span>
+              </div>
+            </div>
+
+            <div style="background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:12px 16px;font-size:12px">
+              <div class="pdm-info-row">
+                <span class="pdm-info-lbl">Metode Bayar</span>
+                <span class="pdm-info-val">QRIS Otomatis (${(p.gateway || 'Paydisini').toUpperCase()})</span>
+              </div>
+              <div class="pdm-info-row">
+                <span class="pdm-info-lbl">Waktu Pemesanan</span>
+                <span class="pdm-info-val" style="font-size:11.5px">${createdFormatted}</span>
+              </div>
+              ${p.paidAt ? `
+              <div class="pdm-info-row">
+                <span class="pdm-info-lbl">Waktu Lunas</span>
+                <span class="pdm-info-val" style="font-size:11.5px;color:var(--green)">${paidFormatted}</span>
+              </div>` : ''}
+              <div class="pdm-info-row">
+                <span class="pdm-info-lbl">Ref / Deposit ID</span>
+                <span class="pdm-info-val" style="font-family:monospace;cursor:pointer;color:var(--blue)" onclick="copyText('${p.depositId || p.id}','Deposit ID')" title="Klik untuk salin">
+                  ${p.depositId || p.id}
+                </span>
+              </div>
+            </div>
+          `
+
+          let actionButtons = `<button onclick="closePaymentDetailModal()" style="flex:1;padding:10px 0;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer">Tutup</button>`
+          
+          if (p.status === 'pending') {
+            actionButtons = `
+              <button onclick="closePaymentDetailModal(); resumePayment('${p.depositId}','${p.planKey}','${p.planName||p.planKey}',${p.total||p.amount},'${p.qrisUrl||""}','${p.expiredAt||""}')" style="flex:1;padding:10px 0;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">
+                Buka QRIS / Bayar
+              </button>
+              <button onclick="closePaymentDetailModal()" style="padding:10px 18px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer">Tutup</button>
+            `
+          }
+
+          footer.innerHTML = actionButtons
+        })
+        .catch(err => {
+          body.innerHTML = '<div style="text-align:center;padding:24px 0;color:#ef4444">Terjadi kesalahan koneksi</div>'
+        })
+    }
+
+    function resumePayment(depositId, planKey, planName, total, qrisUrl, expiredAt) {
+      _depositId = depositId
+      _currentPlan = { planKey, planLabel: planName, price: total }
+      _expiredAt = expiredAt ? new Date(expiredAt) : null
+
+      document.getElementById('qm-plan-name').textContent = `Upgrade ke ${planName} — Rp ${(total || 0).toLocaleString('id-ID')}`
+      
+      const img = document.getElementById('qm-qris-img')
+      if (qrisUrl) {
+        img.src = (qrisUrl.startsWith('http') || qrisUrl.startsWith('data:')) ? qrisUrl : 'data:image/png;base64,' + qrisUrl
+        img.style.display = 'block'
+      } else {
+        img.style.display = 'none'
+      }
+
+      document.getElementById('qm-download-btn').style.display = qrisUrl ? 'flex' : 'none'
+      document.getElementById('qm-amount').textContent = 'Rp ' + (total || 0).toLocaleString('id-ID')
+      document.getElementById('qm-fee').textContent    = 'Termasuk Fee'
+      document.getElementById('qm-total').textContent  = 'Rp ' + (total || 0).toLocaleString('id-ID')
+      document.getElementById('qm-status').textContent = 'Menunggu pembayaran...'
+
+      _show('qm-content')
+      _startCountdown()
+      _pollTimer = setInterval(checkQrisStatus, 5000)
+      document.getElementById('qris-modal').style.display = 'flex'
+    }
+
+    function closePaymentDetailModal() {
+      document.getElementById('payment-detail-modal').style.display = 'none'
+    }
+
+    document.getElementById('payment-detail-modal')?.addEventListener('click', function(e) {
+      if (e.target === this) closePaymentDetailModal()
+    })
+  </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/auth.css?v=1.0.2" />
+  <style>
+    .otp-boxes { display:flex; gap:10px; justify-content:center; margin:24px 0 8px; }
+    .otp-box {
+      width: 52px; height: 62px;
+      background: var(--surface-2, #1a1a2e);
+      border: 1.5px solid var(--border, #2a2a4a);
+      border-radius: 12px;
+      font-size: 26px; font-weight: 800;
+      color: var(--blue, #60a5fa);
+      text-align: center;
+      font-family: monospace;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      caret-color: var(--blue, #60a5fa);
+    }
+    .otp-box:focus {
+      border-color: var(--blue, #60a5fa);
+      box-shadow: 0 0 0 3px rgba(96,165,250,.15);
+    }
+    .otp-timer { font-size:12px; color:var(--text-3); text-align:center; margin-bottom:16px; }
+    .otp-timer span { font-weight:700; color:var(--text-2); }
+    .otp-timer .expired { color: var(--red, #ff3b30); }
+    .resend-link { background:none;border:none;cursor:pointer;color:var(--blue);font-size:13px;font-weight:600;padding:0;text-decoration:underline; }
+    .resend-link:disabled { color:var(--text-4);text-decoration:none;cursor:default; }
+  </style>
+</head>
+<body class="auth-body">
+
+  <div class="auth-layout fade-in-up">
+
+    <!-- Left branding -->
+    <div class="auth-brand-panel">
+      <div class="auth-brand-bg"></div>
+      <div class="auth-brand-grid"></div>
+      <div class="auth-brand-content">
+        <div class="auth-brand-icon">
+          <img src="/logo.png" alt="DANQUERE" style="width:100%;height:100%;object-fit:contain" />
+        </div>
+        <div class="auth-brand-name">DAN<span>QUERE</span></div>
+        <div class="auth-brand-tagline">Satu langkah lagi —<br>verifikasi email kamu untuk mulai.</div>
+        <div class="auth-brand-features">
+          <div class="auth-brand-feature">
+            <div class="auth-brand-feature-dot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            Cek email kamu untuk kode OTP
+          </div>
+          <div class="auth-brand-feature">
+            <div class="auth-brand-feature-dot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            Kode berlaku 10 menit
+          </div>
+          <div class="auth-brand-feature">
+            <div class="auth-brand-feature-dot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            Email palsu? Tidak akan bisa masuk
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="auth-form-panel">
+      <div class="auth-header">
+        <div class="auth-logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="auth-title">Verifikasi Email</div>
+        <div class="auth-subtitle">Kode OTP dikirim ke <strong><%= email %></strong></div>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error mb-16">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <%= error %>
+        </div>
+      <% } %>
+      <% if (success) { %>
+        <div class="alert alert-success mb-16" style="background:rgba(52,199,89,.1);border:1px solid rgba(52,199,89,.25);color:#34c759">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          <%= success %>
+        </div>
+      <% } %>
+
+      <form class="auth-form" action="/verify-otp" method="POST" id="otp-form">
+        <input type="hidden" name="email" value="<%= email %>" />
+        <input type="hidden" name="type" value="<%= type %>" />
+
+        <div class="otp-boxes">
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" data-idx="0" autocomplete="off" />
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" data-idx="1" autocomplete="off" />
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" data-idx="2" autocomplete="off" />
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" data-idx="3" autocomplete="off" />
+        </div>
+        <input type="hidden" name="otp" id="otp-hidden" />
+
+        <div class="otp-timer" id="otp-timer">Kode berlaku: <span id="cd-val">10:00</span></div>
+
+        <button type="submit" class="btn btn-primary auth-submit" id="otp-submit" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Verifikasi
+        </button>
+      </form>
+
+      <div class="auth-footer" style="margin-top:16px;text-align:center">
+        Tidak dapat kode?
+        <form action="/resend-otp" method="POST" style="display:inline">
+          <input type="hidden" name="email" value="<%= email %>" />
+          <input type="hidden" name="type" value="<%= type %>" />
+          <button type="submit" class="resend-link" id="resend-btn">Kirim ulang</button>
+        </form>
+        &nbsp;·&nbsp;
+        <a href="<%= type === 'register' ? '/register' : '/forgot-password' %>">Kembali</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    // ── OTP box logic ──────────────────────────────────────────────────────
+    const boxes   = document.querySelectorAll('.otp-box')
+    const hidden  = document.getElementById('otp-hidden')
+    const submit  = document.getElementById('otp-submit')
+
+    function syncHidden() {
+      const val = [...boxes].map(b => b.value).join('')
+      hidden.value = val
+      submit.disabled = val.length < 4
+    }
+
+    boxes.forEach((box, i) => {
+      box.addEventListener('input', e => {
+        const v = e.target.value.replace(/\D/g, '')
+        box.value = v ? v[v.length - 1] : ''
+        if (v && i < 3) boxes[i + 1].focus()
+        syncHidden()
+      })
+      box.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && !box.value && i > 0) {
+          boxes[i - 1].focus()
+          boxes[i - 1].value = ''
+          syncHidden()
+        }
+      })
+      box.addEventListener('paste', e => {
+        e.preventDefault()
+        const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0, 4)
+        text.split('').forEach((c, j) => { if (boxes[j]) boxes[j].value = c })
+        if (boxes[Math.min(text.length, 3)]) boxes[Math.min(text.length, 3)].focus()
+        syncHidden()
+      })
+    })
+    boxes[0].focus()
+
+    // ── Countdown 10 min ──────────────────────────────────────────────────
+    const sentAt  = Date.now()
+    const TTL     = 10 * 60 * 1000
+    const cdEl    = document.getElementById('cd-val')
+    const timerEl = document.getElementById('otp-timer')
+    const resend  = document.getElementById('resend-btn')
+
+    function tickTimer() {
+      const left = TTL - (Date.now() - sentAt)
+      if (left <= 0) {
+        cdEl.textContent = '00:00'
+        cdEl.className = 'expired'
+        timerEl.innerHTML = '<span class="expired">Kode sudah kadaluarsa.</span> Silakan kirim ulang.'
+        submit.disabled = true
+        if (resend) resend.disabled = false
+        return
+      }
+      const m = String(Math.floor(left / 60000)).padStart(2, '0')
+      const s = String(Math.floor((left % 60000) / 1000)).padStart(2, '0')
+      cdEl.textContent = `${m}:${s}`
+      setTimeout(tickTimer, 500)
+    }
+    tickTimer()
+  </script>
+</body>
+</html>

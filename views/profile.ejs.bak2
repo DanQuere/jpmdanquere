@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/dashboard.css?v=1.0.2" />
+</head>
+<body class="app-body">
+
+  <%- include('partials/navbar', { user, page }) %>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title">Profile</div>
+          <div class="topbar-sub">Kelola informasi akun Anda</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-content fade-in" style="max-width:640px">
+
+      <!-- Profile Header -->
+      <div class="profile-header">
+        <div class="avatar avatar-lg" id="header-avatar-container" style="overflow:hidden">
+          <% if (user.avatar) { %>
+            <img src="<%= user.avatar %>" alt="<%= user.username %>" class="avatar-img" id="header-avatar-img" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none';document.getElementById('header-avatar-initial').style.display='block'" />
+            <span id="header-avatar-initial" style="display:none"><%= user.username.charAt(0).toUpperCase() %></span>
+          <% } else { %>
+            <span id="header-avatar-initial"><%= user.username.charAt(0).toUpperCase() %></span>
+          <% } %>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div class="profile-info-name"><%= user.username %></div>
+          <div class="profile-info-email"><%= user.email %></div>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <% if (botStatus === 'connected' && activeBot) { %>
+              <span class="badge badge-connected">
+                <span class="dot dot-green"></span> Bot Aktif
+              </span>
+              <span style="font-size:11px;color:var(--text-3);font-family:monospace">
+                +<%= activeBot.phone %> &bull; <%= activeBot.sessionId.slice(0,8) %>...
+              </span>
+            <% } else { %>
+              <span class="badge badge-disconnected">
+                <span class="dot dot-gray"></span> Bot Tidak Aktif
+              </span>
+            <% } %>
+          </div>
+          <div class="profile-info-joined">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;display:inline;vertical-align:middle;margin-right:4px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Bergabung <%= new Date(user.created_at).toLocaleDateString('id-ID', { year:'numeric', month:'long', day:'numeric' }) %>
+          </div>
+        </div>
+      </div>
+
+      <div id="profile-alert" class="hidden" style="margin-bottom:14px"></div>
+
+      <!-- Avatar / Foto Profil Section -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-header-icon" style="background:var(--blue-dim)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--blue)"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Foto Profil (PP)</div>
+            <div class="form-section-sub">Ubah foto profil via upload file atau tautan URL gambar</div>
+          </div>
+        </div>
+        <div class="form-section-body">
+          <div id="avatar-alert" class="hidden" style="margin-bottom:8px"></div>
+
+          <!-- Avatar Preview & Status -->
+          <div style="display:flex;align-items:center;gap:16px;padding:12px;background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-sm)">
+            <div class="avatar avatar-lg" id="avatar-box-preview" style="width:60px;height:60px;overflow:hidden;border:2px solid var(--border)">
+              <% if (user.avatar) { %>
+                <img src="<%= user.avatar %>" alt="<%= user.username %>" id="avatar-box-img" style="width:100%;height:100%;object-fit:cover" />
+              <% } else { %>
+                <span id="avatar-box-init" style="font-size:22px"><%= user.username.charAt(0).toUpperCase() %></span>
+              <% } %>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14px;font-weight:600;color:var(--text)" id="avatar-status-label">
+                <%= user.avatar ? 'Foto Kustom Aktif' : 'Avatar Default Inisial' %>
+              </div>
+              <div style="font-size:12px;color:var(--text-3);margin-top:2px" id="avatar-status-sub">
+                <%= user.avatar ? 'Tersimpan di server' : 'Belum ada foto kustom' %>
+              </div>
+            </div>
+            <% if (user.avatar) { %>
+              <button type="button" id="btn-delete-avatar" class="btn btn-danger" style="padding:7px 12px;font-size:12px" title="Hapus foto profil">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                Hapus Foto
+              </button>
+            <% } %>
+          </div>
+
+          <!-- Mode Switcher Tabs -->
+          <div style="display:flex;gap:8px;background:var(--bg-2, rgba(255,255,255,0.03));padding:4px;border-radius:10px;border:1px solid var(--border)">
+            <button type="button" id="tab-avatar-upload" class="btn btn-ghost" style="flex:1;padding:8px 12px;font-size:13px;font-weight:600;border:none;background:var(--card);color:var(--text)" onclick="switchAvatarTab('upload')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload File
+            </button>
+            <button type="button" id="tab-avatar-url" class="btn btn-ghost" style="flex:1;padding:8px 12px;font-size:13px;font-weight:500;border:none;background:transparent;color:var(--text-3)" onclick="switchAvatarTab('url')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              Input URL Gambar
+            </button>
+          </div>
+
+          <!-- Mode 1: Upload File -->
+          <div id="section-avatar-upload" style="display:flex;flex-direction:column;gap:12px">
+            <div id="dropzone-avatar" style="border:2px dashed var(--border);border-radius:var(--radius-sm);padding:24px 16px;text-align:center;cursor:pointer;transition:all var(--transition);background:var(--card)" onclick="document.getElementById('inp-avatar-file').click()">
+              <input type="file" id="inp-avatar-file" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" style="display:none" />
+              <div style="width:40px;height:40px;margin:0 auto 10px;border-radius:50%;background:var(--blue-dim);display:flex;align-items:center;justify-content:center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;color:var(--blue)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div style="font-size:13px;font-weight:600;color:var(--text)" id="dropzone-text">Pilih File Foto atau Tarik ke Sini</div>
+              <div style="font-size:11px;color:var(--text-3);margin-top:4px">Mendukung JPG, PNG, WEBP, GIF (Maks. 10MB)</div>
+            </div>
+            <div id="upload-file-info" class="hidden" style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-sm)">
+              <div style="width:28px;height:28px;border-radius:6px;overflow:hidden;background:var(--bg)">
+                <img id="upload-preview-thumb" src="" style="width:100%;height:100%;object-fit:cover" />
+              </div>
+              <div style="flex:1;min-width:0;font-size:12px;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="upload-preview-name"></div>
+              <button type="button" class="btn btn-ghost" style="padding:4px 8px;font-size:11px" onclick="clearUploadSelection()">Batal</button>
+            </div>
+            <button type="button" id="btn-submit-upload-avatar" class="btn btn-primary" style="align-self:flex-start" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload &amp; Simpan Foto
+            </button>
+          </div>
+
+          <!-- Mode 2: Input URL -->
+          <div id="section-avatar-url" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+            <div class="form-group" style="margin:0">
+              <label class="form-label">URL Gambar (Direct Link)</label>
+              <input id="inp-avatar-url-val" class="form-input" type="url" placeholder="https://contoh.com/foto-profil.jpg" value="<%= user.avatar || '' %>" />
+            </div>
+            <div style="font-size:11px;color:var(--text-3)">Pastikan tautan dapat diakses secara publik dan berupa format gambar (.jpg, .png, .webp).</div>
+            <button type="button" id="btn-submit-url-avatar" class="btn btn-primary" style="align-self:flex-start">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+              Pasang URL Foto
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Appearance / Theme Toggle -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-header-icon" style="background:var(--purple-dim)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--purple)"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Tampilan</div>
+            <div class="form-section-sub">Pilih tema terang atau gelap</div>
+          </div>
+        </div>
+
+        <div class="theme-row">
+          <div>
+            <div class="theme-row-label">Dark Mode</div>
+            <div class="theme-row-sub" id="theme-label-sub">Mode terang aktif</div>
+          </div>
+          <label class="theme-toggle" onclick="toggleTheme()">
+            <div class="theme-toggle-track">
+              <div class="theme-toggle-thumb">
+                <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                  <circle cx="12" cy="12" r="5"/>
+                </svg>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Account info -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-header-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Informasi Akun</div>
+            <div class="form-section-sub">Update username dan email</div>
+          </div>
+        </div>
+        <div class="form-section-body">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input id="inp-username" class="form-input" type="text" value="<%= user.username %>" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input id="inp-email" class="form-input" type="email" value="<%= user.email %>" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nomor WhatsApp / HP</label>
+            <input id="inp-phone" class="form-input" type="tel" value="<%= user.phone || '' %>" placeholder="628123456789" />
+          </div>
+          <button id="btn-save-info" class="btn btn-primary" style="align-self:flex-start">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Simpan Perubahan
+          </button>
+        </div>
+      </div>
+
+      <!-- Status Paket & Kuota Penggunaan -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-header-icon" style="background:var(--blue-dim)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--blue)"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Ringkasan Statistik &amp; Paket Akun</div>
+            <div class="form-section-sub">Informasi limit bot, total pengiriman broadcast, dan kuota akun</div>
+          </div>
+        </div>
+        <div class="form-section-body">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:14px">
+            <div style="background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:12px 14px">
+              <div style="font-size:11px;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.05em">Paket Aktif</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:6px">
+                <span class="badge" style="background:rgba(0,122,255,.15);color:var(--blue);font-weight:800;font-size:12px;padding:3px 8px;border:1px solid rgba(0,122,255,.3)">
+                  <%= (user.plan || 'Free').toUpperCase() %>
+                </span>
+              </div>
+              <div style="font-size:10.5px;color:var(--text-3);margin-top:4px">
+                <% if (user.plan_expires_at) { %>
+                  Exp: <%= new Date(user.plan_expires_at).toLocaleDateString('id-ID', { day:'numeric', month:'short' }) %>
+                <% } else { %>
+                  Tanpa Batas
+                <% } %>
+              </div>
+            </div>
+
+            <div style="background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:12px 14px">
+              <div style="font-size:11px;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.05em">Slot Bot</div>
+              <div style="margin-top:6px;font-size:16px;font-weight:800;color:var(--text)">
+                <%= typeof botsCount !== 'undefined' ? botsCount : 1 %> / <%= (typeof planConfig !== 'undefined' && planConfig.maxBots) ? planConfig.maxBots : 1 %>
+              </div>
+              <div style="font-size:10.5px;color:var(--text-3);margin-top:2px">
+                Bot Terhubung
+              </div>
+            </div>
+
+            <div style="background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:12px 14px">
+              <div style="font-size:11px;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.05em">Broadcast</div>
+              <div style="margin-top:6px;font-size:16px;font-weight:800;color:var(--text)">
+                <%= typeof broadcastsCount !== 'undefined' ? broadcastsCount : 0 %>
+              </div>
+              <div style="font-size:10.5px;color:var(--text-3);margin-top:2px">
+                Pesan Terkirim
+              </div>
+            </div>
+
+            <div style="background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:12px 14px">
+              <div style="font-size:11px;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.05em">Kontak</div>
+              <div style="margin-top:6px;font-size:16px;font-weight:800;color:var(--text)">
+                <%= typeof contactsCount !== 'undefined' ? contactsCount : 0 %>
+              </div>
+              <div style="font-size:10.5px;color:var(--text-3);margin-top:2px">
+                Nomor Tersimpan
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;flex-wrap:wrap">
+            <div style="font-size:12.5px;color:var(--text-2)">
+              Ingin tambah kapasitas bot atau kuota broadcast tanpa batas?
+            </div>
+            <a href="/pricing" class="btn btn-primary" style="padding:6px 14px;font-size:12px">
+              Upgrade / Perpanjang Paket
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Keamanan Akun -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-header-icon" style="background:rgba(52,199,89,.15)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--green)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Status Keamanan Akun</div>
+            <div class="form-section-sub">Tingkat perlindungan kriptografi dan audit keamanan akun Anda</div>
+          </div>
+        </div>
+        <div class="form-section-body" style="gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(52,199,89,.08);border:1px solid rgba(52,199,89,.2);border-radius:12px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:20px;height:20px;color:var(--green)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--text)">Skor Keamanan: Sangat Baik (Terlindungi)</div>
+                <div style="font-size:11.5px;color:var(--text-3);margin-top:2px">Sistem anti-bypass captcha dan autentikasi token aktif</div>
+              </div>
+            </div>
+            <span class="badge" style="background:var(--green);color:#ffffff;font-size:11px;padding:3px 8px">Aktif</span>
+          </div>
+
+          <!-- Current session info card -->
+          <div style="padding:12px 14px;background:var(--card);border:1px solid var(--card-border);border-radius:12px">
+            <div style="font-size:11.5px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Sesi Perangkat Anda Saat Ini</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--text)">
+                  <%= typeof currentUa !== 'undefined' ? currentUa.browser : 'Browser Web' %> &bull; <%= typeof currentUa !== 'undefined' ? currentUa.os : 'Sistem Operasi' %>
+                </div>
+                <div style="font-size:11px;color:var(--text-3);font-family:monospace;margin-top:2px">
+                  Alamat IP: <%= typeof currentIp !== 'undefined' ? currentIp : '127.0.0.1' %> &bull; Sesi Sedang Berjalan
+                </div>
+              </div>
+              <button type="button" id="btn-revoke-sessions" class="btn btn-ghost" style="font-size:11.5px;padding:5px 10px;border:1px solid var(--border)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                Keluar Dari Perangkat Lain
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Riwayat Aktivitas Akun & Keamanan -->
+      <div class="form-section">
+        <div class="form-section-header" style="display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="form-section-header-icon" style="background:rgba(52,199,89,.15)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--green)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <div class="form-section-title">Riwayat Aktivitas &amp; Keamanan Akun</div>
+              <div class="form-section-sub">Daftar login dan tindakan keamanan akun terbaru</div>
+            </div>
+          </div>
+          <button type="button" id="btn-clear-activities" class="btn btn-ghost" style="font-size:11.5px;padding:5px 10px;border:1px solid var(--border)" title="Bersihkan riwayat aktivitas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Bersihkan Log
+          </button>
+        </div>
+        <div class="form-section-body" style="padding:0;overflow:hidden">
+          <% const acts = (typeof activities !== 'undefined' && Array.isArray(activities) && activities.length > 0) ? activities : [] %>
+          <% if (acts.length === 0) { %>
+            <div style="text-align:center;padding:24px 16px;color:var(--text-3);font-size:13px">
+              Belum ada riwayat aktivitas yang tercatat.
+            </div>
+          <% } else { %>
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:left">
+                <thead>
+                  <tr style="border-bottom:1px solid var(--border);background:var(--surface-2)">
+                    <th style="padding:10px 16px;color:var(--text-3);font-weight:600">Aktivitas</th>
+                    <th style="padding:10px 16px;color:var(--text-3);font-weight:600">Perangkat / IP</th>
+                    <th style="padding:10px 16px;color:var(--text-3);font-weight:600">Waktu</th>
+                    <th style="padding:10px 16px;color:var(--text-3);font-weight:600;text-align:right">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% acts.forEach(a => { %>
+                    <tr style="border-bottom:1px solid var(--border)">
+                      <td style="padding:12px 16px;font-weight:600;color:var(--text)">
+                        <%= a.action || 'Aktivitas Akun' %>
+                      </td>
+                      <td style="padding:12px 16px;color:var(--text-2)">
+                        <div><%= a.browser || 'Browser Web' %></div>
+                        <div style="font-size:11px;color:var(--text-3);font-family:monospace"><%= a.ip || '127.0.0.1' %></div>
+                      </td>
+                      <td style="padding:12px 16px;color:var(--text-3);white-space:nowrap">
+                        <%= new Date(a.timestamp).toLocaleString('id-ID', { dateStyle:'short', timeStyle:'short' }) %>
+                      </td>
+                      <td style="padding:12px 16px;text-align:right">
+                        <span class="badge" style="font-size:11px;background:<%= a.status === 'success' ? 'rgba(52,199,89,.15)' : 'rgba(255,59,48,.15)' %>;color:<%= a.status === 'success' ? 'var(--green)' : 'var(--red)' %>">
+                          <%= a.statusLabel || (a.status === 'success' ? 'Sukses' : 'Gagal') %>
+                        </span>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Ganti password -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-header-icon" style="background:var(--yellow-dim,rgba(255,159,10,0.10))">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--yellow)"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Ganti Password</div>
+            <div class="form-section-sub">Minimal 6 karakter kombinasi aman</div>
+          </div>
+        </div>
+        <div class="form-section-body">
+          <div id="pw-alert" class="hidden" style="margin-bottom:4px"></div>
+          <div class="form-group">
+            <label class="form-label">Password Saat Ini</label>
+            <input id="inp-pw-current" class="form-input" type="password" placeholder="Password lama" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password Baru</label>
+            <input id="inp-pw-new" class="form-input" type="password" placeholder="Minimal 6 karakter" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Konfirmasi Password Baru</label>
+            <input id="inp-pw-confirm" class="form-input" type="password" placeholder="Ulangi password baru" />
+          </div>
+          <button id="btn-save-pw" class="btn btn-ghost" style="align-self:flex-start">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            Ganti Password
+          </button>
+        </div>
+      </div>
+
+      <!-- Bot sessions -->
+      <% if (user.bots && user.bots.length > 0) { %>
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-header-icon" style="background:var(--green-dim)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--green)"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="3" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Sesi WhatsApp</div>
+            <div class="form-section-sub">Daftar sesi bot yang tersimpan</div>
+          </div>
+        </div>
+        <div class="form-section-body" style="gap:8px">
+          <% user.bots.forEach(function(bot) { %>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-sm)">
+              <div style="width:36px;height:36px;border-radius:10px;background:var(--green-dim);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:17px;height:17px;color:var(--green)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.92 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13px;font-weight:600;color:var(--text)">+<%= bot.phone %></div>
+                <div class="mono" style="font-size:11px;color:var(--text-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                  <%= bot.sessionId %>
+                </div>
+              </div>
+              <% if (bot.status === 'connected') { %>
+                <span class="badge badge-connected"><span class="dot dot-green"></span> Aktif</span>
+              <% } else if (bot.status === 'connecting') { %>
+                <span class="badge badge-connecting"><span class="dot dot-yellow"></span> Proses</span>
+              <% } else { %>
+                <span class="badge badge-disconnected"><span class="dot dot-gray"></span> Mati</span>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Backup & Ekspor Data Akun -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-header-icon" style="background:rgba(0,122,255,0.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--blue)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Ekspor &amp; Cadangan Data Akun</div>
+            <div class="form-section-sub">Unduh salinan data profil, daftar kontak, dan log broadcast dalam format JSON</div>
+          </div>
+        </div>
+        <div class="form-section-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div style="font-size:12.5px;color:var(--text-2);max-width:440px">
+              Simpan arsip cadangan data Anda secara lokal untuk keperluan migrasi atau pelaporan riwayat kampanye.
+            </div>
+            <a href="/api/profile/export" download class="btn btn-ghost" style="border:1px solid var(--border);padding:8px 14px;font-size:12.5px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Unduh Backup Data (JSON)
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danger zone -->
+      <div class="danger-zone form-section">
+        <div class="form-section-header">
+          <div class="form-section-header-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Zona Berbahaya</div>
+            <div class="form-section-sub">Tindakan permanen, tidak dapat dibatalkan</div>
+          </div>
+        </div>
+        <div class="form-section-body" style="flex-direction:row;gap:10px;flex-wrap:wrap">
+          <form action="/logout" method="POST">
+            <button type="submit" class="btn btn-danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Keluar dari Akun
+            </button>
+          </form>
+          <% if (botStatus === 'connected') { %>
+            <button id="btn-dc-profile" class="btn btn-danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18.36" y1="5.64" x2="5.64" y2="18.36"/><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              Putuskan Bot
+            </button>
+          <% } %>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script>
+    // Sync theme label
+    function syncThemeLabel() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+      const sub = document.getElementById('theme-label-sub')
+      if (sub) sub.textContent = isDark ? 'Mode gelap aktif' : 'Mode terang aktif'
+    }
+
+    function toggleTheme() {
+      ThemeManager.toggle()
+      syncThemeLabel()
+    }
+
+    const profileAlert = document.getElementById('profile-alert')
+    const pwAlert      = document.getElementById('pw-alert')
+    const avatarAlert  = document.getElementById('avatar-alert')
+
+    function showAlert(el, msg, type) {
+      if (!el) return
+      el.className = `alert alert-${type}`
+      el.innerHTML = type === 'success'
+        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg><span>${msg}</span>`
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>${msg}</span>`
+      el.classList.remove('hidden')
+      setTimeout(() => el.classList.add('hidden'), 4500)
+    }
+
+    // ── Avatar Management ──────────────────────────────────────────────────
+    let selectedAvatarFile = null
+
+    function switchAvatarTab(mode) {
+      const tabUpload = document.getElementById('tab-avatar-upload')
+      const tabUrl    = document.getElementById('tab-avatar-url')
+      const secUpload = document.getElementById('section-avatar-upload')
+      const secUrl    = document.getElementById('section-avatar-url')
+
+      if (mode === 'upload') {
+        tabUpload.style.background = 'var(--card)'
+        tabUpload.style.color = 'var(--text)'
+        tabUpload.style.fontWeight = '600'
+        tabUrl.style.background = 'transparent'
+        tabUrl.style.color = 'var(--text-3)'
+        tabUrl.style.fontWeight = '500'
+        secUpload.classList.remove('hidden')
+        secUrl.classList.add('hidden')
+      } else {
+        tabUrl.style.background = 'var(--card)'
+        tabUrl.style.color = 'var(--text)'
+        tabUrl.style.fontWeight = '600'
+        tabUpload.style.background = 'transparent'
+        tabUpload.style.color = 'var(--text-3)'
+        tabUpload.style.fontWeight = '500'
+        secUrl.classList.remove('hidden')
+        secUpload.classList.add('hidden')
+      }
+    }
+
+    const dropzone = document.getElementById('dropzone-avatar')
+    const fileInput = document.getElementById('inp-avatar-file')
+    const fileInfo = document.getElementById('upload-file-info')
+    const thumbImg = document.getElementById('upload-preview-thumb')
+    const nameLabel = document.getElementById('upload-preview-name')
+    const btnSubmitUpload = document.getElementById('btn-submit-upload-avatar')
+
+    function handleFile(file) {
+      if (!file) return
+      if (!file.type.startsWith('image/')) {
+        showAlert(avatarAlert, 'File harus berupa gambar (JPG, PNG, WEBP, GIF)', 'error')
+        return
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showAlert(avatarAlert, 'Ukuran file maksimal 10MB', 'error')
+        return
+      }
+      selectedAvatarFile = file
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        thumbImg.src = e.target.result
+        nameLabel.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`
+        fileInfo.classList.remove('hidden')
+        btnSubmitUpload.removeAttribute('disabled')
+      }
+      reader.readAsDataURL(file)
+    }
+
+    function clearUploadSelection() {
+      selectedAvatarFile = null
+      if (fileInput) fileInput.value = ''
+      if (fileInfo) fileInfo.classList.add('hidden')
+      if (thumbImg) thumbImg.src = ''
+      if (nameLabel) nameLabel.textContent = ''
+      if (btnSubmitUpload) btnSubmitUpload.setAttribute('disabled', 'true')
+    }
+
+    fileInput?.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFile(e.target.files[0])
+      }
+    })
+
+    if (dropzone) {
+      ;['dragenter', 'dragover'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          dropzone.style.borderColor = 'var(--blue)'
+          dropzone.style.background = 'var(--blue-dim)'
+        })
+      })
+      ;['dragleave', 'drop'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          dropzone.style.borderColor = 'var(--border)'
+          dropzone.style.background = 'var(--card)'
+        })
+      })
+      dropzone.addEventListener('drop', (e) => {
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0])
+        }
+      })
+    }
+
+    function updateClientAvatarDOM(avatarUrl) {
+      const headerContainer = document.getElementById('header-avatar-container')
+      const boxPreview = document.getElementById('avatar-box-preview')
+      const statusLabel = document.getElementById('avatar-status-label')
+      const statusSub = document.getElementById('avatar-status-sub')
+      const usernameChar = '<%= user.username.charAt(0).toUpperCase() %>'
+
+      if (avatarUrl) {
+        if (headerContainer) {
+          headerContainer.innerHTML = `<img src="${avatarUrl}" alt="<%= user.username %>" class="avatar-img" id="header-avatar-img" style="width:100%;height:100%;object-fit:cover" />`
+        }
+        if (boxPreview) {
+          boxPreview.innerHTML = `<img src="${avatarUrl}" alt="<%= user.username %>" id="avatar-box-img" style="width:100%;height:100%;object-fit:cover" />`
+        }
+        if (statusLabel) statusLabel.textContent = 'Foto Kustom Aktif'
+        if (statusSub) statusSub.textContent = 'Tersimpan di server'
+      } else {
+        if (headerContainer) {
+          headerContainer.innerHTML = `<span id="header-avatar-initial">${usernameChar}</span>`
+        }
+        if (boxPreview) {
+          boxPreview.innerHTML = `<span id="avatar-box-init" style="font-size:22px">${usernameChar}</span>`
+        }
+        if (statusLabel) statusLabel.textContent = 'Avatar Default Inisial'
+        if (statusSub) statusSub.textContent = 'Belum ada foto kustom'
+      }
+    }
+
+    btnSubmitUpload?.addEventListener('click', async () => {
+      if (!selectedAvatarFile) return
+      const origText = btnSubmitUpload.innerHTML
+      btnSubmitUpload.disabled = true
+      btnSubmitUpload.innerHTML = `<span class="spinner" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:6px"></span> Mengupload...`
+
+      try {
+        const formData = new FormData()
+        formData.append('avatar', selectedAvatarFile)
+
+        const res = await fetch('/api/profile/avatar/upload', {
+          method: 'POST',
+          body: formData
+        })
+        const data = await res.json()
+
+        if (data.ok && data.avatar) {
+          updateClientAvatarDOM(data.avatar)
+          clearUploadSelection()
+          showAlert(avatarAlert, data.message || 'Foto profil berhasil diupload dan disimpan', 'success')
+          if (window.Toast) Toast.success(data.message || 'Foto profil berhasil diperbarui')
+          setTimeout(() => location.reload(), 1000)
+        } else {
+          showAlert(avatarAlert, data.message || 'Gagal mengupload foto profil', 'error')
+          if (window.Toast) Toast.error(data.message || 'Gagal mengupload foto profil')
+        }
+      } catch (err) {
+        showAlert(avatarAlert, 'Terjadi kesalahan jaringan: ' + err.message, 'error')
+      } finally {
+        btnSubmitUpload.disabled = false
+        btnSubmitUpload.innerHTML = origText
+      }
+    })
+
+    document.getElementById('btn-submit-url-avatar')?.addEventListener('click', async () => {
+      const urlInput = document.getElementById('inp-avatar-url-val')
+      const avatarUrl = urlInput ? urlInput.value.trim() : ''
+
+      if (!avatarUrl) {
+        showAlert(avatarAlert, 'Masukkan URL gambar terlebih dahulu', 'error')
+        return
+      }
+
+      const btn = document.getElementById('btn-submit-url-avatar')
+      const origText = btn.innerHTML
+      btn.disabled = true
+      btn.innerHTML = `<span class="spinner" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:6px"></span> Menyimpan...`
+
+      try {
+        const res = await fetch('/api/profile/avatar/url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ avatarUrl })
+        })
+        const data = await res.json()
+
+        if (data.ok) {
+          updateClientAvatarDOM(data.avatar)
+          showAlert(avatarAlert, data.message || 'URL foto profil berhasil disimpan', 'success')
+          if (window.Toast) Toast.success(data.message || 'Foto profil berhasil diperbarui')
+          setTimeout(() => location.reload(), 1000)
+        } else {
+          showAlert(avatarAlert, data.message || 'Gagal menyimpan URL foto', 'error')
+          if (window.Toast) Toast.error(data.message || 'Gagal menyimpan URL foto')
+        }
+      } catch (err) {
+        showAlert(avatarAlert, 'Terjadi kesalahan jaringan: ' + err.message, 'error')
+      } finally {
+        btn.disabled = false
+        btn.innerHTML = origText
+      }
+    })
+
+    document.getElementById('btn-delete-avatar')?.addEventListener('click', async () => {
+      if (!confirm('Hapus foto profil kustom dan kembali ke inisial default?')) return
+      try {
+        const res = await fetch('/api/profile/avatar', { method: 'DELETE' })
+        const data = await res.json()
+        if (data.ok) {
+          updateClientAvatarDOM(null)
+          showAlert(avatarAlert, 'Foto profil kustom berhasil dihapus', 'success')
+          if (window.Toast) Toast.success('Foto profil berhasil dihapus')
+          setTimeout(() => location.reload(), 1000)
+        } else {
+          showAlert(avatarAlert, data.message || 'Gagal menghapus foto profil', 'error')
+        }
+      } catch (err) {
+        showAlert(avatarAlert, 'Terjadi kesalahan: ' + err.message, 'error')
+      }
+    })
+
+    document.getElementById('btn-save-info')?.addEventListener('click', async () => {
+      const username = document.getElementById('inp-username').value.trim()
+      const email    = document.getElementById('inp-email').value.trim()
+      const phone    = document.getElementById('inp-phone')?.value.trim() || ''
+      const res  = await fetch('/api/profile/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, phone })
+      })
+      const data = await res.json()
+      showAlert(profileAlert, data.ok ? 'Profil berhasil diperbarui' : data.message, data.ok ? 'success' : 'error')
+      if (window.Toast) Toast[data.ok ? 'success' : 'error'](data.ok ? 'Profil berhasil diperbarui' : data.message)
+    })
+
+    document.getElementById('btn-save-pw')?.addEventListener('click', async () => {
+      const current = document.getElementById('inp-pw-current').value
+      const newpass = document.getElementById('inp-pw-new').value
+      const confirm = document.getElementById('inp-pw-confirm').value
+      const res  = await fetch('/api/profile/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ current, newpass, confirm })
+      })
+      const data = await res.json()
+      showAlert(pwAlert, data.ok ? 'Password berhasil diubah' : data.message, data.ok ? 'success' : 'error')
+      if (window.Toast) Toast[data.ok ? 'success' : 'error'](data.ok ? 'Password berhasil diubah' : data.message)
+      if (data.ok) {
+        document.getElementById('inp-pw-current').value = ''
+        document.getElementById('inp-pw-new').value     = ''
+        document.getElementById('inp-pw-confirm').value = ''
+      }
+    })
+
+    document.getElementById('btn-dc-profile')?.addEventListener('click', async () => {
+      await fetch('/api/bot/disconnect', { method: 'POST' })
+      location.reload()
+    })
+
+    document.getElementById('btn-clear-activities')?.addEventListener('click', async () => {
+      if (!confirm('Hapus seluruh riwayat aktivitas akun Anda?')) return
+      try {
+        const res = await fetch('/api/profile/activities', { method: 'DELETE' })
+        const data = await res.json()
+        if (data.ok) {
+          if (window.Toast) Toast.success(data.message || 'Riwayat aktivitas berhasil dibersihkan')
+          setTimeout(() => location.reload(), 600)
+        } else {
+          if (window.Toast) Toast.error(data.message || 'Gagal menghapus riwayat')
+        }
+      } catch (err) {
+        alert('Terjadi kesalahan: ' + err.message)
+      }
+    })
+
+    document.getElementById('btn-revoke-sessions')?.addEventListener('click', async () => {
+      if (!confirm('Keluar dari semua perangkat lain yang terhubung ke akun Anda?')) return
+      try {
+        const res = await fetch('/api/profile/sessions/revoke-others', { method: 'POST' })
+        const data = await res.json()
+        if (data.ok) {
+          if (window.Toast) Toast.success(data.message || 'Sesi perangkat lain berhasil dihentikan')
+          setTimeout(() => location.reload(), 600)
+        }
+      } catch (err) {
+        alert('Terjadi kesalahan: ' + err.message)
+      }
+    })
+
+    // Init on load
+    document.addEventListener('DOMContentLoaded', syncThemeLabel)
+    syncThemeLabel()
+  </script>
+</body>
+</html>

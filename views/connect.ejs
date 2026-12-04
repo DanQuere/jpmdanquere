@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/dashboard.css?v=1.0.2" />
+  <style>
+    .bot-list { display:flex; flex-direction:column; gap:14px; }
+
+    .bot-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      transition: border-color .2s;
+    }
+    .bot-card[data-status="connected"]  { border-left: 3px solid var(--green); }
+    .bot-card[data-status="connecting"] { border-left: 3px solid var(--blue); }
+    .bot-card[data-status="stopped"]    { border-left: 3px solid var(--text-4); }
+
+    .bot-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .bot-card-icon {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .bot-card-icon.green  { background: rgba(52,199,89,.12); color: var(--green); }
+    .bot-card-icon.blue   { background: rgba(0,122,255,.12);  color: var(--blue); }
+    .bot-card-icon.gray   { background: var(--surface-2);     color: var(--text-3); }
+
+    .bot-card-info { flex: 1; min-width: 0; }
+    .bot-card-phone { font-size: 15px; font-weight: 700; color: var(--text); }
+    .bot-card-meta  { font-size: 11px; color: var(--text-3); margin-top: 2px; font-family: monospace; }
+
+    .bot-card-actions {
+      display: flex; gap: 7px; margin-top: 14px; flex-wrap: wrap;
+    }
+
+    /* Pairing panel (inside a bot card when connecting) */
+    .pairing-panel { margin-top: 16px; }
+    .pairing-code-wrap { background: var(--surface-2); border-radius: 12px; padding: 14px 16px; }
+    .pairing-code { display:flex; gap:10px; margin-bottom:6px; }
+    .pairing-segment {
+      flex: 1; text-align: center;
+      font-size: 22px; font-weight: 800; letter-spacing: .12em;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 4px;
+      font-family: monospace; color: var(--blue);
+    }
+    .pairing-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
+
+    /* Add-bot panel */
+    .add-bot-panel {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-xl);
+      padding: 22px 20px;
+    }
+    .add-bot-panel.hidden { display: none; }
+
+    .slot-info {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 12.5px; color: var(--text-3);
+      padding: 7px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Modern Bot Features Panel */
+    .bot-settings-panel {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border, rgba(255,255,255,0.1));
+    }
+    .bot-settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .bot-settings-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text, #ffffff);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .bot-settings-sub {
+      font-size: 11px;
+      color: var(--text-3, rgba(255,255,255,0.5));
+      margin-top: 2px;
+    }
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .feature-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface-2, rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+      border-radius: 12px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .feature-row:hover {
+      background: var(--surface-3, rgba(255, 255, 255, 0.05));
+      border-color: rgba(0, 122, 255, 0.3);
+    }
+    .feature-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .feature-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 122, 255, 0.1);
+      color: var(--blue, #007aff);
+      flex-shrink: 0;
+    }
+    .feature-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text, #ffffff);
+    }
+    .feature-desc {
+      font-size: 11px;
+      color: var(--text-3, rgba(255,255,255,0.5));
+      margin-top: 2px;
+    }
+
+    /* iOS-Style Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--surface-3, rgba(255, 255, 255, 0.15));
+      transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #ffffff;
+      transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .switch input:checked + .slider {
+      background-color: var(--blue, #007aff);
+      border-color: var(--blue, #007aff);
+    }
+    .switch input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+  </style>
+</head>
+<body class="app-body">
+
+  <%- include('partials/navbar', { user, page }) %>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title">Manajemen Bot</div>
+          <div class="topbar-sub">Plan <%= planName %>: maks <%= maxBots %> bot</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <% const activeCount = allBots.filter(b => b.status === 'connected').length %>
+        <span class="badge" style="background:rgba(52,199,89,.12);color:var(--green);border:1px solid rgba(52,199,89,.2)">
+          <%= activeCount %>/<%= maxBots %> terhubung
+        </span>
+      </div>
+    </div>
+
+    <div class="page-content fade-in" style="max-width:680px">
+
+      <!-- Banner Plan Expired -->
+      <% if (planExpired) { %>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:rgba(255,59,48,.08);border:1px solid rgba(255,59,48,.25);border-radius:12px;margin-bottom:16px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;flex-shrink:0;color:#ff3b30;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#ff3b30;margin-bottom:3px">Plan Expired — Bot Dinonaktifkan</div>
+          <div style="font-size:12px;color:var(--text-3);line-height:1.55">
+            Masa aktif plan kamu sudah habis. Semua sesi bot telah dihentikan dan tidak bisa dijalankan kembali sampai plan diperpanjang.
+          </div>
+          <a href="/pricing" style="display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:7px 16px;background:#ff3b30;color:#fff;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none">
+            Upgrade / Perpanjang Plan →
+          </a>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Slot info -->
+      <% if (allBots.length === 0 && !planExpired) { %>
+      <div class="slot-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Belum ada bot. Klik <strong style="color:var(--text-2)">Tambah Bot</strong> untuk mulai.</span>
+      </div>
+      <% } %>
+
+      <!-- Bot list -->
+      <div class="bot-list" id="bot-list">
+        <% allBots.forEach((bot, idx) => { %>
+        <div class="bot-card" id="card-<%= bot.sessionId %>" data-session="<%= bot.sessionId %>" data-status="<%= bot.status %>">
+          <div class="bot-card-header">
+            <div class="bot-card-icon <%= bot.status === 'connected' ? 'green' : bot.status === 'connecting' ? 'blue' : 'gray' %>">
+              <% if (bot.status === 'connecting') { %>
+                <span class="spinner" style="width:16px;height:16px;border-width:2px"></span>
+              <% } else if (bot.status === 'connected') { %>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <% } else { %>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              <% } %>
+            </div>
+            <div class="bot-card-info">
+              <div class="bot-card-phone">+<%= bot.phone || '—' %></div>
+              <div class="bot-card-meta">Session: <%= bot.sessionId.slice(0,8) %>...</div>
+            </div>
+            <%
+              const stLabel = { connected: 'Terhubung', connecting: 'Menghubungkan...', stopped: 'Stopped' }
+              const stColor = { connected: 'badge-connected', connecting: 'badge-connecting', stopped: '' }
+            %>
+            <span class="badge <%= stColor[bot.status] || '' %>" id="badge-<%= bot.sessionId %>">
+              <% if (bot.status === 'connected') { %><span class="dot dot-green"></span><% } %>
+              <%= stLabel[bot.status] || bot.status %>
+            </span>
+          </div>
+
+          <!-- Pairing code / QR Code (jika sedang connecting) -->
+          <% if (bot.status === 'connecting' && bot.qr) { %>
+          <div class="pairing-panel" id="pairing-<%= bot.sessionId %>">
+            <div class="pairing-code-wrap" style="text-align:center;padding:16px">
+              <div class="pairing-label" style="margin-bottom:12px">Pindai QR Code di WhatsApp</div>
+              <div style="background:#fff;display:inline-block;padding:12px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,0.1)">
+                <img src="<%= bot.qr %>" alt="QR Code" style="width:190px;height:190px;display:block" />
+              </div>
+              <div style="font-size:12px;color:var(--text-3);margin-top:10px">WA &rarr; <b>Perangkat Tertaut</b> &rarr; <b>Tautkan Perangkat</b></div>
+            </div>
+          </div>
+          <% } else if (bot.status === 'connecting' && bot.pairingCode) { %>
+          <div class="pairing-panel" id="pairing-<%= bot.sessionId %>">
+            <div class="pairing-code-wrap">
+              <div class="pairing-label">Pairing Code — masukkan di WhatsApp → Perangkat Tertaut → Tautkan dengan nomor telepon</div>
+              <div class="pairing-code" style="cursor:pointer" title="Klik untuk salin pairing code" onclick="copyPairingCode('<%= bot.sessionId %>')">
+                <div class="pairing-segment" id="seg0-<%= bot.sessionId %>"><%= bot.pairingCode.split('-')[0] || '----' %></div>
+                <div class="pairing-segment" id="seg1-<%= bot.sessionId %>"><%= bot.pairingCode.split('-')[1] || '----' %></div>
+              </div>
+
+              <!-- Tombol Salin Pairing Code -->
+              <button type="button" class="btn btn-copy-code" id="btn-copy-<%= bot.sessionId %>" onclick="copyPairingCode('<%= bot.sessionId %>')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="btn-copy-text-<%= bot.sessionId %>">Salin Pairing Code</span>
+              </button>
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span class="text-sm" style="color:var(--yellow,#f59e0b);font-weight:600" id="cd-<%= bot.sessionId %>">Kode berlaku: <span class="cd-val">160</span>s</span>
+                <span style="font-size:11px;color:var(--red);display:none" id="cd-exp-<%= bot.sessionId %>">Kode kadaluarsa — hubungkan ulang</span>
+              </div>
+            </div>
+          </div>
+          <% } else if (bot.status === 'connecting') { %>
+          <div class="pairing-panel" id="pairing-<%= bot.sessionId %>">
+            <div style="font-size:13px;color:var(--text-3);text-align:center;padding:14px 0;display:flex;align-items:center;justify-content:center;gap:8px">
+              <span class="spinner" style="width:16px;height:16px;border-width:2px"></span>
+              <span>Menyiapkan koneksi WhatsApp…</span>
+            </div>
+          </div>
+          <% } %>
+
+          <!-- Actions -->
+          <div class="bot-card-actions" id="actions-<%= bot.sessionId %>">
+            <% if (planExpired) { %>
+              <%# Expired: hanya boleh hapus session, tidak boleh start/restart %>
+              <button class="btn btn-danger btn-sm" onclick="botAction('<%= bot.sessionId %>','disconnect')">Hapus Session</button>
+              <span style="font-size:11px;color:var(--text-4);align-self:center">Plan expired — Start/Restart diblokir</span>
+            <% } else if (bot.status === 'connected') { %>
+              <button class="btn btn-warning btn-sm" onclick="botAction('<%= bot.sessionId %>','stop')">Stop</button>
+              <button class="btn btn-ghost btn-sm" onclick="botAction('<%= bot.sessionId %>','restart')">Restart</button>
+              <button class="btn btn-danger btn-sm" onclick="botAction('<%= bot.sessionId %>','disconnect')">Putuskan</button>
+            <% } else if (bot.status === 'connecting') { %>
+              <button class="btn btn-danger btn-sm" onclick="botAction('<%= bot.sessionId %>','disconnect')">Batalkan</button>
+            <% } else if (bot.status === 'stopped') { %>
+              <button class="btn btn-primary btn-sm" onclick="botAction('<%= bot.sessionId %>','start')">Start</button>
+              <button class="btn btn-ghost btn-sm" onclick="botAction('<%= bot.sessionId %>','restart')">Restart</button>
+              <button class="btn btn-danger btn-sm" onclick="botAction('<%= bot.sessionId %>','disconnect')">Hapus Session</button>
+            <% } %>
+          </div>
+
+          <!-- Fitur Otomatis Bot -->
+          <% const st = bot.settings || {} %>
+          <div class="bot-settings-panel" id="settings-<%= bot.sessionId %>">
+            <div class="bot-settings-header">
+              <div>
+                <div class="bot-settings-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;color:var(--blue)"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  Fitur Otomatis Bot
+                </div>
+                <div class="bot-settings-sub">Modul otomatisasi respon & kehadiran WhatsApp</div>
+              </div>
+            </div>
+
+            <div class="feature-list">
+              <!-- Auto Read Chat -->
+              <div class="feature-row">
+                <div class="feature-info">
+                  <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M18 6L7 17l-5-5"/><path d="M22 10l-7.5 7.5L13 16"/></svg>
+                  </div>
+                  <div>
+                    <div class="feature-name">Auto Read Chat</div>
+                    <div class="feature-desc">Tandai pesan masuk sebagai dibaca otomatis</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" onchange="toggleBotSetting('<%= bot.sessionId %>', 'autoRead', this.checked)" <%= st.autoRead ? 'checked' : '' %>>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <!-- Auto Read Story -->
+              <div class="feature-row">
+                <div class="feature-info">
+                  <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </div>
+                  <div>
+                    <div class="feature-name">Auto Read Story</div>
+                    <div class="feature-desc">Otomatis melihat update status WhatsApp kontak</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" onchange="toggleBotSetting('<%= bot.sessionId %>', 'autoReadSw', this.checked)" <%= st.autoReadSw ? 'checked' : '' %>>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <!-- Auto Typing -->
+              <div class="feature-row">
+                <div class="feature-info">
+                  <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/></svg>
+                  </div>
+                  <div>
+                    <div class="feature-name">Auto Typing</div>
+                    <div class="feature-desc">Tampilkan efek sedang mengetik saat pesan masuk</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" onchange="toggleBotSetting('<%= bot.sessionId %>', 'autoTyping', this.checked)" <%= st.autoTyping ? 'checked' : '' %>>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <!-- Auto Record -->
+              <div class="feature-row">
+                <div class="feature-info">
+                  <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  </div>
+                  <div>
+                    <div class="feature-name">Auto Record</div>
+                    <div class="feature-desc">Tampilkan efek merekam audio saat pesan masuk</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" onchange="toggleBotSetting('<%= bot.sessionId %>', 'autoRecord', this.checked)" <%= st.autoRecord ? 'checked' : '' %>>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <!-- Always Online -->
+              <div class="feature-row">
+                <div class="feature-info">
+                  <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                  </div>
+                  <div>
+                    <div class="feature-name">Always Online</div>
+                    <div class="feature-desc">Pertahankan status WhatsApp selalu tampil online</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" onchange="toggleBotSetting('<%= bot.sessionId %>', 'alwaysOnline', this.checked)" <%= st.alwaysOnline ? 'checked' : '' %>>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <!-- Auto Join Group -->
+              <div class="feature-row" style="flex-direction:column;align-items:stretch;gap:12px">
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+                  <div class="feature-info">
+                    <div class="feature-icon" style="background:rgba(52,199,89,.12);color:var(--green)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <div>
+                      <div class="feature-name" style="display:flex;align-items:center;gap:6px">
+                        Auto Join Group
+                        <span class="badge" style="font-size:10px;padding:2px 6px;background:rgba(0,122,255,.15);color:var(--blue)">NEW</span>
+                      </div>
+                      <div class="feature-desc">Otomatis masuk ke grup jika mendeteksi link invite di chat</div>
+                    </div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="sw-autojoin-<%= bot.sessionId %>" onchange="toggleBotSetting('<%= bot.sessionId %>', 'autoJoinGroup', this.checked); toggleAutoJoinSub('<%= bot.sessionId %>', this.checked)" <%= st.autoJoinGroup ? 'checked' : '' %>>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <!-- Sub-settings Auto Join -->
+                <div id="autojoin-sub-<%= bot.sessionId %>" style="display:<%= st.autoJoinGroup ? 'flex' : 'none' %>;flex-direction:column;gap:10px;padding:12px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.06);border-radius:10px;margin-top:2px">
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                    <div>
+                      <div style="font-size:11px;font-weight:600;color:var(--text-2);margin-bottom:4px">Sumber Link (Filter)</div>
+                      <select class="form-input" style="font-size:12px;padding:6px 10px;border-radius:8px" onchange="toggleBotSetting('<%= bot.sessionId %>', 'autoJoinFilterMode', this.value)">
+                        <option value="all" <%= (st.autoJoinFilterMode||'all')==='all'?'selected':'' %>>Semua (Japri & Grup)</option>
+                        <option value="private_only" <%= st.autoJoinFilterMode==='private_only'?'selected':'' %>>Hanya Japri / DM</option>
+                        <option value="group_only" <%= st.autoJoinFilterMode==='group_only'?'selected':'' %>>Hanya di Grup</option>
+                      </select>
+                    </div>
+                    <div>
+                      <div style="font-size:11px;font-weight:600;color:var(--text-2);margin-bottom:4px">Nomor WA Owner (Notifikasi)</div>
+                      <input type="tel" class="form-input" placeholder="628123456789 (kosong = nomor bot)" value="<%= st.autoJoinOwnerNumber || '' %>" onchange="toggleBotSetting('<%= bot.sessionId %>', 'autoJoinOwnerNumber', this.value.trim())" style="font-size:12px;padding:6px 10px;border-radius:8px" />
+                    </div>
+                  </div>
+
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 2px">
+                    <div>
+                      <div style="font-size:12px;font-weight:500;color:var(--text)">Kirim Notifikasi Laporan ke Owner</div>
+                      <div style="font-size:11px;color:var(--text-3)">Kirim WA ke nomor owner saat bot berhasil/gagal join grup</div>
+                    </div>
+                    <label class="switch" style="width:38px;height:20px">
+                      <input type="checkbox" onchange="toggleBotSetting('<%= bot.sessionId %>', 'autoJoinNotifyOwner', this.checked)" <%= st.autoJoinNotifyOwner !== false ? 'checked' : '' %>>
+                      <span class="slider" style="border-radius:20px"></span>
+                    </label>
+                  </div>
+
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 2px">
+                    <div>
+                      <div style="font-size:12px;font-weight:500;color:var(--text)">Balas Chat Pengirim Link</div>
+                      <div style="font-size:11px;color:var(--text-3)">Kirim konfirmasi "Bot berhasil bergabung ke grup" ke chat pengirim</div>
+                    </div>
+                    <label class="switch" style="width:38px;height:20px">
+                      <input type="checkbox" onchange="toggleBotSetting('<%= bot.sessionId %>', 'autoJoinReplySender', this.checked)" <%= st.autoJoinReplySender ? 'checked' : '' %>>
+                      <span class="slider" style="border-radius:20px"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+
+      <!-- Tambah Bot -->
+      <% if (allBots.length < maxBots && !planExpired) { %>
+      <div style="margin-top:14px">
+        <button class="btn btn-primary btn-block" id="btn-show-add">+ Tambah Bot</button>
+      </div>
+
+      <div class="add-bot-panel hidden mt-14" id="add-bot-panel">
+        <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px">Hubungkan Bot Baru</div>
+
+        <div id="add-form">
+          <!-- Method Tabs -->
+          <div class="conn-method-tabs" style="display:flex;gap:6px;margin-bottom:16px;background:var(--surface-2);padding:4px;border-radius:10px;border:1px solid var(--border)">
+            <button type="button" class="conn-tab active" id="tab-pairing" onclick="switchConnTab('pairing')" style="flex:1;padding:8px 10px;border:none;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--card);color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,0.1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Kode Pairing
+            </button>
+            <button type="button" class="conn-tab" id="tab-qr" onclick="switchConnTab('qr')" style="flex:1;padding:8px 10px;border:none;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--text-3)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Scan QR Code
+            </button>
+          </div>
+
+          <!-- Pairing Form Body -->
+          <div id="form-pairing-body">
+            <div style="font-size:12px;color:var(--text-3);margin-bottom:6px">Nomor WhatsApp (awali dengan 62)</div>
+            <div class="phone-input-wrap" style="margin-bottom:10px">
+              <span class="phone-prefix">+</span>
+              <input id="phone-input" class="form-input" type="tel" placeholder="628123456789" />
+            </div>
+            <button id="btn-connect" class="btn btn-primary btn-block">Dapatkan Pairing Code</button>
+          </div>
+
+          <!-- QR Form Body -->
+          <div id="form-qr-body" class="hidden">
+            <div style="font-size:12.5px;color:var(--text-3);margin-bottom:12px;line-height:1.5;text-align:center">
+              Hubungkan bot langsung dengan memindai kode QR barcode dari kamera aplikasi WhatsApp tanpa perlu input nomor manual.
+            </div>
+            <button id="btn-connect-qr" class="btn btn-primary btn-block">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Buat QR Code WhatsApp
+            </button>
+          </div>
+
+          <div id="connect-error" class="alert alert-error mt-12 hidden"></div>
+          <button class="btn btn-ghost btn-block mt-8" id="btn-hide-add" style="font-size:12px">Batal</button>
+        </div>
+
+        <!-- Pairing area (muncul setelah connect via pairing) -->
+        <div id="add-pairing" class="hidden">
+          <div class="pairing-code-wrap" style="margin-bottom:12px">
+            <div class="pairing-label">Pairing Code — WA → Perangkat Tertaut → Tautkan dengan nomor telepon</div>
+            <div class="pairing-code" id="new-pairing-code-box" style="cursor:pointer" title="Klik untuk salin pairing code" onclick="copyPairingCode('new')">
+              <div class="pairing-segment" id="new-seg-0">----</div>
+              <div class="pairing-segment" id="new-seg-1">----</div>
+            </div>
+
+            <!-- Tombol Salin Pairing Code -->
+            <button type="button" class="btn btn-copy-code" id="btn-copy-new-code" onclick="copyPairingCode('new')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="btn-copy-new-text">Salin Pairing Code</span>
+            </button>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
+              <span style="font-size:12px;color:var(--yellow,#f59e0b);font-weight:600" id="new-countdown">Kode berlaku: <span id="new-cd-val">160</span>s</span>
+              <span style="font-size:11px;color:var(--red);display:none" id="new-cd-exp">Kadaluarsa</span>
+            </div>
+          </div>
+          <button class="btn btn-danger btn-block" id="btn-cancel-new">Batalkan Pairing</button>
+        </div>
+
+        <!-- QR area (muncul setelah connect via QR) -->
+        <div id="add-qr" class="hidden">
+          <div class="pairing-code-wrap" style="text-align:center;padding:18px 16px;margin-bottom:12px">
+            <div class="pairing-label" style="margin-bottom:12px">Pindai QR Code dengan WhatsApp Anda</div>
+            <div id="new-qr-box" style="display:inline-flex;align-items:center;justify-content:center;background:#ffffff;padding:12px;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,0.15);min-width:210px;min-height:210px">
+              <div id="new-qr-loading" style="display:flex;flex-direction:column;align-items:center;gap:10px;color:#444">
+                <span class="spinner" style="border-color:#ccc;border-top-color:var(--blue);width:24px;height:24px"></span>
+                <span style="font-size:12px;color:#666">Menyiapkan QR Code...</span>
+              </div>
+              <img id="new-qr-img" class="hidden" src="" alt="WhatsApp QR Code" style="width:200px;height:200px;display:block" />
+            </div>
+            <div style="font-size:12px;color:var(--text-3);margin-top:12px;line-height:1.5">
+              1. Buka <b>WhatsApp</b> di ponsel Anda<br/>
+              2. Ketuk <b>Menu (titik 3)</b> &rarr; <b>Perangkat Tertaut</b> &rarr; <b>Tautkan Perangkat</b><br/>
+              3. Arahkan kamera HP ke kode QR di atas
+            </div>
+          </div>
+          <button class="btn btn-danger btn-block" id="btn-cancel-qr">Batalkan</button>
+        </div>
+      </div>
+      <% } else { %>
+      <div class="mt-14" style="display:flex;align-items:center;gap:8px;padding:9px 14px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:10px;font-size:12.5px;color:var(--text-3)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0;color:var(--yellow,#f59e0b)"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Slot bot sudah penuh — hapus bot aktif untuk menghubungkan yang baru.
+      </div>
+      <% } %>
+
+      <!-- Reset Session -->
+      <div class="section-card mt-20" style="border-color:rgba(255,59,48,.15)">
+        <div class="section-card-body" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--text-1)">Reset Semua Session</div>
+            <div style="font-size:12px;color:var(--text-3);margin-top:2px">Hapus semua data pairing. Gunakan jika terjadi konflik atau error.</div>
+          </div>
+          <button class="btn btn-danger" style="white-space:nowrap;flex-shrink:0" id="btn-reset-all">Hapus Semua</button>
+        </div>
+      </div>
+
+      <!-- Cara menghubungkan -->
+      <div class="section-card mt-16">
+        <div class="section-card-header">
+          <div class="section-card-title">Cara menghubungkan</div>
+        </div>
+        <div class="section-card-body" style="display:flex;flex-direction:column;gap:12px">
+          <% [
+            'Klik "Tambah Bot" lalu masukkan nomor WhatsApp lengkap diawali 62',
+            'Buka WhatsApp di HP → Setelan → Perangkat Tertaut → Tautkan Perangkat',
+            'Pilih "Tautkan dengan nomor telepon" lalu masukkan 8 digit pairing code',
+            'Bot akan aktif otomatis setelah pairing berhasil'
+          ].forEach((step, i) => { %>
+            <div style="display:flex;gap:12px;align-items:flex-start">
+              <div style="width:24px;height:24px;border-radius:50%;background:var(--blue-dim,rgba(0,122,255,.12));color:var(--blue);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0"><%= i+1 %></div>
+              <div class="text-sm text-muted"><%= step %></div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/connect.js"></script>
+</body>
+</html>

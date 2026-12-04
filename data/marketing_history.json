@@ -1,0 +1,902 @@
+[
+  {
+    "id": "6e494100-8aca-4980-b719-dcbb204d2896",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-01T14:01:35.161Z"
+  },
+  {
+    "id": "105d2f87-243c-4a92-a22a-d36a58d4096b",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-01T17:08:03.335Z"
+  },
+  {
+    "id": "4b02acdd-3a9d-4a9b-884f-93b3f4f1fc8e",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-01T20:07:50.980Z"
+  },
+  {
+    "id": "364e5c20-effe-4a21-a1bf-5c90407990a5",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-01T23:07:52.631Z"
+  },
+  {
+    "id": "be9a8baf-6603-4a3b-982b-e318b3f2d6f3",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-02T05:08:41.722Z"
+  },
+  {
+    "id": "219bad7b-10f2-43d8-9687-b4642f780c5b",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 101,
+    "failCount": 0,
+    "timestamp": "2026-10-02T14:11:29.228Z"
+  },
+  {
+    "id": "52bfa786-57d3-41f6-90ae-be94852ac7d9",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 5,
+    "failCount": 0,
+    "timestamp": "2026-10-02T20:08:34.276Z"
+  },
+  {
+    "id": "a006f5de-824d-406d-88ce-2158033fe9c1",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-03T02:07:52.645Z"
+  },
+  {
+    "id": "fe573d65-8aed-4944-a1c0-6932413e251a",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-03T05:07:58.022Z"
+  },
+  {
+    "id": "54b44045-c369-40ab-9b2b-0fe3c95ee568",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-03T09:43:57.340Z"
+  },
+  {
+    "id": "d4244541-5952-4963-b26f-f35dac695ab2",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 6,
+    "failCount": 0,
+    "timestamp": "2026-10-03T12:43:34.326Z"
+  },
+  {
+    "id": "23ef3ae7-7032-42f3-9db7-b3622fad6f86",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-03T15:43:27.145Z"
+  },
+  {
+    "id": "6c11bc65-07be-4f3c-9d2b-20fe62db4ef3",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-03T18:42:55.991Z"
+  },
+  {
+    "id": "c1d473ea-ae45-49bd-8ec8-a44f0e94c136",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-03T21:43:09.596Z"
+  },
+  {
+    "id": "c9bb580f-0dcd-4653-86dd-56f2b5333123",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-04T00:42:55.889Z"
+  },
+  {
+    "id": "b02ea100-dcc0-4749-afb0-38c7e60ca9e4",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-04T03:42:45.588Z"
+  },
+  {
+    "id": "2be70b46-b388-435d-93ab-e9c1dda73857",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-04T06:42:57.552Z"
+  },
+  {
+    "id": "dda592db-e1d8-42d7-b948-55a3d62636b4",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-04T07:03:36.184Z"
+  },
+  {
+    "id": "43e69c7b-54b8-45b5-8f98-3b3ffd5dd060",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 6,
+    "failCount": 0,
+    "timestamp": "2026-10-04T13:04:16.492Z"
+  },
+  {
+    "id": "fbef0b81-4aaa-478c-b56d-051c87b38947",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-04T16:03:55.516Z"
+  },
+  {
+    "id": "d6df15fa-fc2c-42a6-b50c-5ea81f3f384c",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-04T19:03:38.649Z"
+  },
+  {
+    "id": "83913cf1-a626-46b7-82a4-3936b33bde16",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-04T21:01:18.315Z"
+  },
+  {
+    "id": "026a1b59-fbf4-43e1-977d-2330d539395e",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-05T00:32:48.641Z"
+  },
+  {
+    "id": "7f60e4e6-ec3d-419c-a273-87e0b62f5532",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-05T06:33:25.434Z"
+  },
+  {
+    "id": "fe6ea47f-c63c-44f7-ad0c-395dde42428f",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-05T09:32:57.050Z"
+  },
+  {
+    "id": "3534de9d-a446-43bc-9fc4-53eb6502197b",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 101,
+    "failCount": 0,
+    "timestamp": "2026-10-05T16:26:47.349Z"
+  },
+  {
+    "id": "68d02cee-4feb-41d3-aafe-cfed409e64b6",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 5,
+    "failCount": 0,
+    "timestamp": "2026-10-05T21:37:57.459Z"
+  },
+  {
+    "id": "e67c286c-f83c-426f-935a-244a903112cc",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-06T02:49:48.580Z"
+  },
+  {
+    "id": "a93268e9-f44f-4937-99c2-bd76cbfb695c",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-06T05:49:41.837Z"
+  },
+  {
+    "id": "0ac085dd-eb54-4df0-8909-edcc4bc1b488",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-06T08:49:28.574Z"
+  },
+  {
+    "id": "1eeec8af-950d-4498-b3b2-87719114809a",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-06T10:54:54.943Z"
+  },
+  {
+    "id": "03eea96d-0c4c-4878-8979-69bf9db04211",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 8,
+    "failCount": 0,
+    "timestamp": "2026-10-06T13:54:38.537Z"
+  },
+  {
+    "id": "7c3cb6d0-5755-4385-9428-2fa3931a16ee",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-06T16:54:29.933Z"
+  },
+  {
+    "id": "3919dd38-10d4-4a3e-95b7-c7d8b49c9748",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-06T19:54:28.260Z"
+  },
+  {
+    "id": "db126bf1-2f0b-4f43-b569-f033f8062730",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-06T21:55:52.402Z"
+  },
+  {
+    "id": "5312220d-1df1-40d3-9903-999e8bd42638",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-07T00:54:53.512Z"
+  },
+  {
+    "id": "2a1038c0-0d9d-483e-8f7f-c6398d124d2c",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-07T03:54:31.905Z"
+  },
+  {
+    "id": "ab5d5933-b21b-4f41-9524-d3dcf6b27c0b",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-07T06:54:34.204Z"
+  },
+  {
+    "id": "ac3b645e-1ad0-4a4a-8d70-b380fe9418f4",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-07T09:54:42.127Z"
+  },
+  {
+    "id": "b8468f31-39b7-4b92-b756-0e0774f3e02a",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-07T12:54:28.905Z"
+  },
+  {
+    "id": "519ed2c9-545c-4355-8f20-bbd1de8fef4c",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 5,
+    "failCount": 0,
+    "timestamp": "2026-10-07T15:54:35.433Z"
+  },
+  {
+    "id": "1f72dd97-d543-4fe1-97f3-65f84077a648",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-07T18:54:32.177Z"
+  },
+  {
+    "id": "2e8468fd-f5c5-4ace-acca-e8c72efb9d40",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-07T21:54:32.166Z"
+  },
+  {
+    "id": "7e097b86-5d9d-40b9-89aa-8b2289f59fac",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-08T00:39:31.961Z"
+  },
+  {
+    "id": "82eee49f-a330-4730-8373-b5788f519a07",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-08T06:39:12.377Z"
+  },
+  {
+    "id": "ec1210a6-8ae3-4ad7-a4ad-9a7e10def123",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-08T09:39:09.146Z"
+  },
+  {
+    "id": "967306fe-160f-4e8d-9f48-8d09e2908dba",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-08T15:39:08.864Z"
+  },
+  {
+    "id": "2dcbad5e-894e-495b-a6b6-71851b4b0e75",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 101,
+    "failCount": 0,
+    "timestamp": "2026-10-08T18:41:39.494Z"
+  },
+  {
+    "id": "234c148f-ff1d-4df5-83f5-ecd6a942e0b6",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 6,
+    "failCount": 0,
+    "timestamp": "2026-10-08T23:25:50.802Z"
+  },
+  {
+    "id": "5eb5e873-5bba-45b7-ab84-59f6352a4f30",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-09T05:25:44.405Z"
+  },
+  {
+    "id": "713eb331-5fcd-4a58-824a-0d2964d95454",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-09T08:25:48.049Z"
+  },
+  {
+    "id": "28fe6030-94b2-4290-9c3f-28cbf41b8597",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 5,
+    "failCount": 0,
+    "timestamp": "2026-10-09T11:25:48.930Z"
+  },
+  {
+    "id": "e31f9ad9-b33b-4843-bc21-1806d098287d",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 7,
+    "failCount": 0,
+    "timestamp": "2026-10-09T14:25:52.271Z"
+  },
+  {
+    "id": "b4c15deb-88c3-4a9f-834d-06ab3eb6b660",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-09T17:25:47.520Z"
+  },
+  {
+    "id": "b9ed7716-bf33-49a2-b08d-90f3127b8c01",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-09T20:25:44.495Z"
+  },
+  {
+    "id": "fa78eb9f-1258-4168-b78f-26a33573014a",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-09T23:25:47.457Z"
+  },
+  {
+    "id": "99c67aec-5c88-4a8c-81ae-c2d9957304d7",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-10T02:25:47.787Z"
+  },
+  {
+    "id": "a902b1d3-b8a3-4ef2-825a-b166b1ef1702",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-10T05:25:45.818Z"
+  },
+  {
+    "id": "f997d93f-0d4f-48ad-9406-3c17fb7dc95a",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-10T07:58:41.177Z"
+  },
+  {
+    "id": "4033ce57-4519-45da-8c49-83aad86479ec",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-10T10:58:18.342Z"
+  },
+  {
+    "id": "3c99615d-0a38-4d7d-94d1-c65de97ce859",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-10T13:58:16.684Z"
+  },
+  {
+    "id": "1be476f7-eecb-4a03-8f82-2e6df45d4b35",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 6,
+    "failCount": 0,
+    "timestamp": "2026-10-10T16:58:24.564Z"
+  },
+  {
+    "id": "30bff840-da61-4394-83c7-377d6ef898df",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-10T19:58:19.860Z"
+  },
+  {
+    "id": "8dbf235a-4909-4422-aa81-d9f3d19feb8b",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 3,
+    "failCount": 0,
+    "timestamp": "2026-10-10T22:58:20.037Z"
+  },
+  {
+    "id": "30b0389a-3f96-4c5e-ac7e-a482f8646326",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-11T01:28:15.234Z"
+  },
+  {
+    "id": "8b9d16a1-84fb-40c1-8adf-3fab0f6127ca",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-11T07:27:55.596Z"
+  },
+  {
+    "id": "5bc80edc-6a59-4ef6-8b53-af49593ecbf9",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-11T09:48:40.230Z"
+  },
+  {
+    "id": "74eec642-d9cc-4d2b-8c98-df1dfea0490d",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-11T15:03:13.507Z"
+  },
+  {
+    "id": "2bf463ef-f03d-424b-8b21-f6aa42823ffb",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-11T18:02:51.703Z"
+  },
+  {
+    "id": "e4952788-25e3-45a7-8e44-568580747971",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 101,
+    "failCount": 0,
+    "timestamp": "2026-10-11T21:05:25.447Z"
+  },
+  {
+    "id": "fb235f3e-ff74-485a-84b8-8f47d1651b09",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 6,
+    "failCount": 0,
+    "timestamp": "2026-10-12T00:02:59.501Z"
+  },
+  {
+    "id": "98208bf2-4a92-4543-aa91-c0a5e793343b",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-12T06:10:24.131Z"
+  },
+  {
+    "id": "0d57f1e1-e611-4c40-bac9-a67044f95682",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-12T09:10:27.272Z"
+  },
+  {
+    "id": "6f6f262e-aff6-4b94-8132-20db21c4b941",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 5,
+    "failCount": 0,
+    "timestamp": "2026-10-12T12:10:43.282Z"
+  },
+  {
+    "id": "a1a358e0-c41d-4949-ae36-7479c5b75700",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 7,
+    "failCount": 0,
+    "timestamp": "2026-10-12T15:10:32.268Z"
+  },
+  {
+    "id": "1313b946-129d-45cf-be13-c3143f0b71b9",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-12T18:10:27.284Z"
+  },
+  {
+    "id": "68ecd53d-248b-4949-8eb7-4036a32a41ea",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 2,
+    "failCount": 0,
+    "timestamp": "2026-10-12T21:10:23.939Z"
+  },
+  {
+    "id": "cb5406fd-2c54-4549-8cd6-4d74996a7ec0",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 4,
+    "failCount": 0,
+    "timestamp": "2026-10-13T00:10:27.259Z"
+  },
+  {
+    "id": "81a0a802-bd44-4be9-9477-f71618d93ccb",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 1,
+    "failCount": 0,
+    "timestamp": "2026-10-13T02:00:13.738Z"
+  },
+  {
+    "id": "b04f29af-b873-485a-92ea-ac34c877284c",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 4,
+    "timestamp": "2026-10-13T05:07:51.357Z"
+  },
+  {
+    "id": "f374c54f-9051-4465-a895-941582bab96c",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 7,
+    "timestamp": "2026-10-13T06:48:11.652Z"
+  },
+  {
+    "id": "b9cf18af-cde6-4567-8236-631acdd1defc",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 11,
+    "timestamp": "2026-10-13T09:55:51.681Z"
+  },
+  {
+    "id": "dffed24e-a6e0-46ff-aa54-7aaafb8162db",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 11,
+    "timestamp": "2026-10-13T10:37:11.868Z"
+  },
+  {
+    "id": "ff8dadd5-cee4-47a4-b3bd-9f786cf3eefb",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 13,
+    "timestamp": "2026-10-13T12:48:27.397Z"
+  },
+  {
+    "id": "4a47e62e-4437-4890-9af4-9f90ea35d848",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 14,
+    "timestamp": "2026-10-13T16:13:43.062Z"
+  },
+  {
+    "id": "2a394737-2adb-4f06-a5f9-896aec80d12f",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 20,
+    "timestamp": "2026-10-13T18:19:08.582Z"
+  },
+  {
+    "id": "369e2ed0-5d30-47e6-bb45-22ffb3d7817f",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 23,
+    "timestamp": "2026-10-13T21:38:22.408Z"
+  },
+  {
+    "id": "38221dc8-320e-4bea-b7a8-3b611c92f0cd",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 26,
+    "timestamp": "2026-10-14T00:44:22.761Z"
+  },
+  {
+    "id": "c1f77c16-9dbe-48f2-831c-34dd23079633",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 30,
+    "timestamp": "2026-10-14T03:55:43.372Z"
+  },
+  {
+    "id": "cc48ae5c-d9db-417f-bdb9-8347bf14b897",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 30,
+    "timestamp": "2026-10-14T06:55:23.375Z"
+  },
+  {
+    "id": "e09b744a-31da-4208-b129-7f4d8961ca28",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 33,
+    "timestamp": "2026-10-14T10:26:40.167Z"
+  },
+  {
+    "id": "4b8feb0f-b4f1-44bc-a885-d347070a1df1",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 34,
+    "timestamp": "2026-10-14T13:41:53.632Z"
+  },
+  {
+    "id": "f76642b3-35ee-4b9a-8b8f-92b85fbf6170",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 36,
+    "timestamp": "2026-10-14T16:45:54.463Z"
+  },
+  {
+    "id": "c13811cb-bf7f-4086-b176-b066f202831b",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 37,
+    "timestamp": "2026-10-14T19:47:53.722Z"
+  },
+  {
+    "id": "3ce6df45-cf12-4603-9aaf-b5cf5ba213d2",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 143,
+    "timestamp": "2026-10-15T05:33:46.554Z"
+  },
+  {
+    "id": "a936eecf-95df-4dec-9cad-30c503b2f824",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 143,
+    "timestamp": "2026-10-15T08:33:27.254Z"
+  },
+  {
+    "id": "7dae7fc2-7e8a-4503-9eb4-1a47aec9aed0",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 145,
+    "timestamp": "2026-10-15T11:37:29.013Z"
+  },
+  {
+    "id": "275d1c32-bd81-4b92-b43c-c3c7dbd574b0",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 149,
+    "timestamp": "2026-10-15T14:45:30.633Z"
+  },
+  {
+    "id": "ab6595c8-b0f2-4567-8413-1ef128262cbe",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 154,
+    "timestamp": "2026-10-15T17:55:31.658Z"
+  },
+  {
+    "id": "75c67132-af3b-4261-b4d3-faf88697517f",
+    "type": "routine",
+    "target": "expired",
+    "subject": "Otomatis: Promo Retensi User Expired (Per 3 Hari)",
+    "sentCount": 0,
+    "failCount": 161,
+    "timestamp": "2026-10-15T21:09:26.205Z"
+  }
+]

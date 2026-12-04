@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/dashboard.css?v=1.0.2" />
+  <style>
+    /* Referral Hero Banner */
+    .ref-hero-card {
+      background: linear-gradient(135deg, rgba(0, 122, 255, 0.16) 0%, rgba(139, 92, 246, 0.18) 50%, rgba(245, 158, 11, 0.12) 100%);
+      border: 1px solid rgba(0, 122, 255, 0.25);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+      box-sizing: border-box;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    }
+    .ref-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 11px;
+      border-radius: 20px;
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      margin-bottom: 12px;
+    }
+    .ref-hero-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    @media (min-width: 768px) {
+      .ref-hero-title { font-size: 25px; }
+    }
+    .ref-hero-desc {
+      font-size: 13.5px;
+      color: var(--text-2);
+      max-width: 680px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .ref-notice-box {
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(8px);
+      border-left: 3px solid #f59e0b;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: var(--text-2);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-sizing: border-box;
+    }
+
+    /* Share Box & Inputs */
+    .ref-share-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 22px;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .ref-grid-cols {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    @media (min-width: 768px) {
+      .ref-grid-cols {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .ref-input-group {
+      display: flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px 5px 4px 14px;
+      margin-top: 6px;
+      width: 100%;
+      box-sizing: border-box;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .ref-input-group:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.2);
+    }
+    .ref-input-box {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      padding: 8px 8px 8px 0;
+      font-size: 13px;
+      color: var(--text);
+      font-family: monospace;
+      outline: none;
+      font-weight: 600;
+      box-sizing: border-box;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ref-copy-btn {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      background: var(--surface-3, rgba(255,255,255,0.08));
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .ref-copy-btn:hover {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .ref-action-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      width: 100%;
+      box-sizing: border-box;
+    }
+    @media (min-width: 640px) {
+      .ref-action-btns {
+        flex-direction: row;
+      }
+    }
+    .btn-wa-share {
+      background: #25d366;
+      color: #ffffff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      flex: 1;
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .btn-wa-share:hover {
+      background: #20ba5a;
+      color: #ffffff;
+    }
+    .ref-promo-btn {
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      background: var(--surface-3, rgba(255,255,255,0.08));
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      flex: 1;
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .ref-promo-btn:hover {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    /* Milestone Progress Tracker */
+    .milestone-container {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 22px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .milestone-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .milestone-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      position: relative;
+      transition: all 0.2s;
+      box-sizing: border-box;
+    }
+    .milestone-box.achieved {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .milestone-box.current {
+      background: rgba(0, 122, 255, 0.08);
+      border-color: rgba(0, 122, 255, 0.5);
+      box-shadow: 0 0 12px rgba(0, 122, 255, 0.15);
+    }
+    .milestone-count-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .milestone-box.achieved .milestone-count-badge {
+      background: rgba(16, 185, 129, 0.2);
+      color: #10b981;
+    }
+    .milestone-box.current .milestone-count-badge {
+      background: rgba(0, 122, 255, 0.2);
+      color: var(--blue);
+    }
+    .milestone-box:not(.achieved):not(.current) .milestone-count-badge {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-3);
+    }
+    .milestone-reward-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .milestone-reward-sub {
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    /* Ad Creative Card */
+    .ad-creative-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .ad-creative-text {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-wrap;
+      font-family: inherit;
+      width: 100%;
+      box-sizing: border-box;
+      resize: vertical;
+      outline: none;
+    }
+    .ad-creative-text:focus {
+      border-color: var(--blue);
+    }
+
+    /* Status Pill in Table */
+    .ref-status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .ref-status-badge.pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .ref-status-badge.qualified, .ref-status-badge.rewarded {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .ref-status-badge.held {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+  </style>
+</head>
+<body class="app-body">
+
+  <%- include('partials/loader', { storageKey: 'dq-app-loaded' }) %>
+  <%- include('partials/navbar', { user, page }) %>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title">Program Referral &amp; Afiliasi</div>
+          <div class="topbar-sub">Ajak rekan &amp; peroleh akses Basic hingga PRO Gratis</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="badge" style="background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);white-space:nowrap;font-size:11px">
+          Bonus Otomatis Aktif
+        </span>
+      </div>
+    </div>
+
+    <div class="page-content fade-in">
+
+      <!-- Hero Banner Iklan -->
+      <div class="ref-hero-card">
+        <div class="ref-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Program Hadiah Eksklusif Danquere
+        </div>
+        <div class="ref-hero-title">
+          Ajak Teman Gabung &amp; Nikmati Bonus Akses PRO Hingga 30 Hari
+        </div>
+        <div class="ref-hero-desc">
+          Bagikan tautan atau kode referral Anda. Ketika teman mendaftar dan melakukan upgrade akun minimal paket <strong>Basic</strong>, akun Anda akan langsung menerima hadiah upgrade paket <strong>Basic hingga PRO</strong> secara otomatis.
+        </div>
+        <div class="ref-notice-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:#f59e0b;flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div>
+            <strong>Ketentuan Hadiah:</strong> Pendaftar yang masih berstatus Free akan tercatat di sistem sebagai <em>"Menunggu Upgrade"</em>. Hadiah bonus perpanjangan hari otomatis aktif dan dikreditkan ke akun Anda saat teman Anda meng-upgrade akunnya minimal ke paket Basic.
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats Grid -->
+      <div class="stats-grid stats-grid-4" style="margin-bottom:22px">
+        <div class="stat-card">
+          <div class="stat-label">Total Teman Diundang</div>
+          <div class="stat-value" style="color:var(--text)"><%= referralStats.total %></div>
+          <div class="stat-sub">Pendaftar via kode Anda</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Menunggu Upgrade</div>
+          <div class="stat-value" style="color:#f59e0b"><%= referralStats.pending %></div>
+          <div class="stat-sub">Akun Free (Ditahan)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Berhasil Upgrade</div>
+          <div class="stat-value" style="color:#10b981"><%= referralStats.qualified %></div>
+          <div class="stat-sub">Memenuhi syarat (Upgrade)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Bonus Didapat</div>
+          <div class="stat-value" style="color:var(--blue)">+<%= referralStats.totalBonusDays %> Hari</div>
+          <div class="stat-sub">Perpanjangan paket aktif</div>
+        </div>
+      </div>
+
+      <!-- Kode & Link Referral -->
+      <div class="ref-share-card">
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--blue)"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Kode &amp; Tautan Undangan Anda
+        </div>
+
+        <div class="ref-grid-cols">
+          <div>
+            <label style="font-size:11.5px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em">KODE REFERRAL ANDA</label>
+            <div class="ref-input-group">
+              <input type="text" class="ref-input-box" id="ref-code-val" value="<%= referralCode %>" readonly />
+              <button type="button" class="ref-copy-btn" onclick="copyText('ref-code-val', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Salin Kode</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label style="font-size:11.5px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em">LINK PENDAFTARAN LANGSUNG</label>
+            <div class="ref-input-group">
+              <input type="text" class="ref-input-box" id="ref-link-val" value="<%= referralLink %>" readonly />
+              <button type="button" class="ref-copy-btn" onclick="copyText('ref-link-val', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Salin Link</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Share Action Buttons -->
+        <% 
+          const promoWaText = `*Halo, Mau Kirim Broadcast WhatsApp Otomatis Tanpa Batas?*
+
+Gunakan *DANQUERE CLOUD* - Layanan Bot WhatsApp Web & Broadcast:
+- Kirim pesan ke ribuan grup secara terjadwal
+- Broadcast kontak & private chat otomatis
+- WhatsApp story broadcast & pencarian grup
+- Server cepat & handal
+
+Daftar sekarang melalui tautan berikut:
+${referralLink}
+
+(Kode Referral: *${referralCode}*)`
+          const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(promoWaText)
+        %>
+
+        <div class="ref-action-btns">
+          <a href="<%= waUrl %>" target="_blank" class="btn-wa-share">
+            <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+            Bagikan ke WhatsApp
+          </a>
+
+          <button type="button" class="ref-promo-btn" onclick="copyPromoTemplate(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Salin Teks Iklan Promosi
+          </button>
+        </div>
+
+        <!-- Banner Iklan / Materi Promosi -->
+        <div class="ad-creative-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+            <span style="font-size:12px;font-weight:700;color:var(--text)">
+              Template Iklan Siap Sebar (WhatsApp / Medsos):
+            </span>
+            <span style="font-size:11px;color:var(--text-3)">Klik teks untuk memilih semua</span>
+          </div>
+          <textarea id="promo-template-text" class="ad-creative-text" rows="7" readonly onclick="this.select()"><%= promoWaText %></textarea>
+        </div>
+      </div>
+
+      <!-- Milestone Tier Rewards -->
+      <div class="milestone-container">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div style="font-size:15px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:17px;height:17px;color:#f59e0b"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+            Tingkatan Hadiah (Milestone Rewards)
+          </div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-3)">
+            Progres: <strong style="color:#10b981"><%= referralStats.qualified %> Teman</strong> Upgrade
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text-3)">
+          Semakin banyak teman yang meng-upgrade akunnya, semakin tinggi tier paket bonus yang akan Anda peroleh.
+        </div>
+
+        <div class="milestone-grid">
+          <% 
+            const milestones = (refConfig && refConfig.milestones) || [
+              { count: 1, rewardPlan: 'basic', rewardDays: 3, title: '1 Teman Upgrade' },
+              { count: 3, rewardPlan: 'lite', rewardDays: 7, title: '3 Teman Upgrade' },
+              { count: 5, rewardPlan: 'pro', rewardDays: 15, title: '5 Teman Upgrade' },
+              { count: 10, rewardPlan: 'pro', rewardDays: 30, title: '10 Teman Upgrade' }
+            ];
+            milestones.forEach((m, idx) => {
+              const isAchieved = referralStats.qualified >= m.count;
+              const isNext = !isAchieved && (idx === 0 || referralStats.qualified >= milestones[idx-1].count);
+          %>
+          <div class="milestone-box <%= isAchieved ? 'achieved' : (isNext ? 'current' : '') %>">
+            <div class="milestone-count-badge">
+              <%= isAchieved ? 'Tercapai' : (isNext ? 'Target Berikutnya' : ('Target: ' + m.count + ' Teman')) %>
+            </div>
+            <div class="milestone-reward-title">
+              Bonus <%= m.rewardPlan.toUpperCase() %> <%= m.rewardDays %> Hari
+            </div>
+            <div class="milestone-reward-sub">
+              <%= m.count %> Teman Upgrade
+            </div>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Riwayat Referral -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;overflow:hidden">
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:17px;height:17px;color:var(--blue)"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Daftar Teman yang Diundang
+          </div>
+          <span style="font-size:11.5px;font-weight:600;color:var(--text-3)">
+            Total: <%= referralStats.referrals.length %> Orang
+          </span>
+        </div>
+
+        <% if (referralStats.referrals.length === 0) { %>
+          <div style="text-align:center;padding:36px 16px;color:var(--text-3)">
+            <div style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:44px;height:44px;color:var(--text-3);margin:0 auto"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">Belum Ada Teman yang Bergabung</div>
+            <div style="font-size:12.5px;max-width:400px;margin:0 auto 16px;line-height:1.5">
+              Bagikan tautan atau kode referral Anda sekarang ke grup WhatsApp atau teman Anda untuk mulai mengumpulkan bonus paket VIP.
+            </div>
+            <a href="<%= waUrl %>" target="_blank" class="btn-wa-share" style="max-width:280px;margin:0 auto">
+              Bagikan ke WhatsApp Sekarang
+            </a>
+          </div>
+        <% } else { %>
+          <div style="overflow-x:auto">
+            <table class="data-table" style="width:100%;font-size:12.5px">
+              <thead>
+                <tr>
+                  <th style="width:36px">#</th>
+                  <th>Username Teman</th>
+                  <th>Tanggal Daftar</th>
+                  <th>Plan Teman</th>
+                  <th>Status Hadiah</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% referralStats.referrals.forEach((r, idx) => { 
+                  let masked = r.refereeUsername || 'User';
+                  if (masked.length > 3) {
+                    masked = masked.substring(0, 3) + '***';
+                  }
+                %>
+                <tr>
+                  <td style="color:var(--text-3)"><%= idx + 1 %></td>
+                  <td style="font-weight:600;color:var(--text)">
+                    <%= masked %>
+                  </td>
+                  <td style="color:var(--text-2);font-size:11.5px">
+                    <%= new Date(r.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
+                  </td>
+                  <td>
+                    <span class="plan-tag <%= r.refereePlan || 'free' %>" style="font-size:10px;padding:2px 7px">
+                      <%= (r.refereePlan || 'free').toUpperCase() %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if (r.status === 'rewarded') { %>
+                      <span class="ref-status-badge rewarded">
+                        Hadiah Diterima (+<%= r.rewardDays %> Hari <%= (r.rewardPlan || '').toUpperCase() %>)
+                      </span>
+                    <% } else if (r.status === 'qualified') { %>
+                      <span class="ref-status-badge qualified">
+                        Memenuhi Syarat (Siap Reward)
+                      </span>
+                    <% } else if (r.isPotentialFraud) { %>
+                      <span class="ref-status-badge held" title="<%= r.fraudReason || 'Tertahan audit' %>">
+                        Tertahan (Review Keamanan)
+                      </span>
+                    <% } else { %>
+                      <span class="ref-status-badge pending">
+                        Menunggu Upgrade Teman
+                      </span>
+                    <% } %>
+                  </td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- FAQ & Ketentuan -->
+      <div style="margin-top:22px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:18px">
+        <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;color:var(--blue)"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Pertanyaan Umum &amp; Aturan Program Referral
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:14px;font-size:12px;color:var(--text-2);line-height:1.55">
+          <div>
+            <strong style="color:var(--text)">Kapan hadiah reward saya akan aktif?</strong><br/>
+            Hadiah bonus plan akan langsung otomatis dikreditkan dan menambah masa aktif paket Anda seketika saat teman yang Anda undang melakukan upgrade akun minimal ke paket Basic.
+          </div>
+          <div>
+            <strong style="color:var(--text)">Apakah ada batasan jumlah teman?</strong><br/>
+            Tidak ada batasan. Anda dapat mengundang sebanyak-banyaknya rekan Anda untuk mengumpulkan hari aktif ekstra di Danquere Cloud.
+          </div>
+          <div>
+            <strong style="color:var(--text)">Kebijakan Keamanan:</strong><br/>
+            Sistem secara ketat mendeteksi self-referral, clone IP address, dan bot spam. Akun yang melakukan kecurangan akan otomatis ditahan dan hadiah dibatalkan oleh sistem keamanan.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function copyText(elementId, btn) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.select();
+      navigator.clipboard.writeText(el.value).then(() => {
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<span>Tersalin</span>';
+        btn.style.background = '#10b981';
+        btn.style.color = '#ffffff';
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 2000);
+      });
+    }
+
+    function copyPromoTemplate(btn) {
+      const el = document.getElementById('promo-template-text');
+      if (!el) return;
+      navigator.clipboard.writeText(el.value).then(() => {
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<span>Teks Iklan Tersalin</span>';
+        btn.style.background = '#10b981';
+        btn.style.color = '#ffffff';
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 2000);
+      });
+    }
+  </script>
+  <script src="/js/main.js"></script>
+  <script>
+    (function initUserSidebar() {
+      const menuBtn = document.querySelector('.topbar-menu-btn');
+      const sidebar = document.getElementById('main-sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      if (menuBtn && sidebar && overlay) {
+        menuBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          sidebar.classList.add('mobile-open');
+          overlay.classList.add('visible');
+          document.body.style.overflow = 'hidden';
+        });
+        overlay.addEventListener('click', function(e) {
+          e.preventDefault();
+          sidebar.classList.remove('mobile-open');
+          overlay.classList.remove('visible');
+          document.body.style.overflow = '';
+        });
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') {
+            sidebar.classList.remove('mobile-open');
+            overlay.classList.remove('visible');
+            document.body.style.overflow = '';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

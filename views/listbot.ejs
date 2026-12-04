@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <style>
+    /* =======================================================
+       LIST BOT MONITORING PAGE — RESPONSIVE DANQUERE STYLE
+       ======================================================= */
+    .lb-page-body {
+      background-color: var(--bg, #0a0a0a);
+      color: var(--text, #f0f0f0);
+      min-height: 100vh;
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    /* ── Top Navbar ── */
+    .lb-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      background: var(--nav-bg, rgba(10, 10, 10, 0.88));
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    }
+
+    .lb-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text, #fff);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .lb-brand-logo {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+    }
+    [data-theme="light"] .lb-brand-logo {
+      filter: none;
+    }
+
+    .lb-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .lb-nav-link {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-2, rgba(255, 255, 255, 0.65));
+      text-decoration: none;
+      transition: color 0.2s;
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+
+    .lb-nav-link:hover {
+      color: var(--text, #fff);
+    }
+
+    .lb-nav-link.active {
+      color: var(--text, #fff);
+      font-weight: 700;
+    }
+
+    .lb-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ── Theme Switcher ── */
+    .lb-theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card, rgba(255, 255, 255, 0.06));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+      padding: 5px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2, #aaa);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .lb-theme-switch:hover {
+      background: var(--card-hover, rgba(255, 255, 255, 0.12));
+      color: var(--text, #fff);
+    }
+    .lb-theme-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--yellow, #ff9f0a);
+      display: inline-block;
+    }
+
+    .lb-btn-nav {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    /* ── Main Container ── */
+    .lb-main {
+      flex: 1;
+      max-width: 1000px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    /* ── Header ── */
+    .lb-header-block {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .lb-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lb-header-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--card, rgba(255, 255, 255, 0.05));
+      border: 1px solid var(--card-border, rgba(255, 255, 255, 0.08));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lb-header-icon svg {
+      width: 24px;
+      height: 24px;
+      color: var(--text, #fff);
+    }
+
+    .lb-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text, #fff);
+      line-height: 1.2;
+    }
+
+    .lb-sub {
+      font-size: 13px;
+      color: var(--text-3, rgba(255, 255, 255, 0.55));
+      margin-top: 2px;
+    }
+
+    .lb-refresh-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--card, rgba(255, 255, 255, 0.05));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-2, rgba(255,255,255,0.7));
+    }
+
+    .lb-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green, #30d158);
+      box-shadow: 0 0 8px var(--green, #30d158);
+      animation: lbPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes lbPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* ── Stat Cards Grid (3 cards in 1 row) ── */
+    .lb-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .lb-stat-card {
+      background: var(--card, #121212);
+      border: 1px solid var(--card-border, rgba(255, 255, 255, 0.07));
+      border-radius: 12px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 94px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .lb-stat-card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .lb-stat-val {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--text, #fff);
+    }
+    .lb-stat-val.val-green {
+      color: var(--green, #30d158);
+    }
+    .lb-stat-val.val-red {
+      color: var(--red, #ff453a);
+    }
+
+    .lb-stat-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text, #fff);
+      margin-top: 6px;
+    }
+
+    .lb-stat-sub {
+      font-size: 11px;
+      color: var(--text-3, rgba(255, 255, 255, 0.5));
+      margin-top: 1px;
+    }
+
+    .lb-stat-watermark {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 44px;
+      height: 44px;
+      opacity: 0.07;
+      pointer-events: none;
+      color: currentColor;
+    }
+
+    /* ── Controls: Search and Filter ── */
+    .lb-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .lb-search-box {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+    }
+
+    .lb-search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-3, rgba(255, 255, 255, 0.4));
+      pointer-events: none;
+    }
+
+    .lb-search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      background: var(--card, #121212);
+      border: 1px solid var(--card-border, rgba(255, 255, 255, 0.08));
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: var(--text, #fff);
+      font-family: inherit;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .lb-search-input:focus {
+      border-color: var(--blue, #007aff);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
+    }
+    .lb-search-input::placeholder {
+      color: var(--text-3, rgba(255, 255, 255, 0.35));
+    }
+
+    .lb-filter-group {
+      display: inline-flex;
+      background: var(--card, #121212);
+      border: 1px solid var(--card-border, rgba(255, 255, 255, 0.08));
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lb-filter-btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-3, rgba(255, 255, 255, 0.6));
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .lb-filter-btn:hover {
+      color: var(--text, #fff);
+    }
+    .lb-filter-btn.active {
+      background: #fff;
+      color: #000;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    [data-theme="light"] .lb-filter-btn.active {
+      background: #007aff;
+      color: #fff;
+    }
+
+    /* ── Bot List Items ── */
+    .lb-bot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lb-bot-card {
+      background: var(--card, #121212);
+      border: 1px solid var(--card-border, rgba(255, 255, 255, 0.06));
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+    .lb-bot-card:hover {
+      background: var(--card-hover, #181818);
+      border-color: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .lb-bot-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lb-bot-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .lb-bot-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue, #007aff), var(--purple, #af52de));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .lb-bot-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .lb-bot-dot {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid #121212;
+    }
+    .lb-bot-dot.dot-online {
+      background: var(--green, #30d158);
+      box-shadow: 0 0 6px var(--green, #30d158);
+    }
+    .lb-bot-dot.dot-offline {
+      background: var(--red, #ff453a);
+    }
+    .lb-bot-dot.dot-connecting {
+      background: var(--yellow, #ff9f0a);
+    }
+
+    .lb-bot-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lb-bot-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lb-bot-id {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text, #fff);
+      letter-spacing: -0.01em;
+    }
+
+    /* Plan Badges */
+    .lb-plan-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      text-transform: capitalize;
+      letter-spacing: 0.02em;
+    }
+    .lb-plan-pro {
+      background: rgba(255, 159, 10, 0.15);
+      color: var(--yellow, #ff9f0a);
+      border: 1px solid rgba(255, 159, 10, 0.3);
+    }
+    .lb-plan-plus, .lb-plan-basic {
+      background: rgba(48, 209, 88, 0.15);
+      color: var(--green, #30d158);
+      border: 1px solid rgba(48, 209, 88, 0.3);
+    }
+    .lb-plan-core {
+      background: rgba(0, 122, 255, 0.15);
+      color: var(--blue, #007aff);
+      border: 1px solid rgba(0, 122, 255, 0.3);
+    }
+    .lb-plan-free {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-3, #aaa);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .lb-bot-sub {
+      font-size: 11.5px;
+      color: var(--text-3, rgba(255, 255, 255, 0.5));
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Bot Stats Columns (Right side) */
+    .lb-bot-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .lb-metric-box {
+      background: var(--bg-2, rgba(0, 0, 0, 0.35));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+      border-radius: 8px;
+      padding: 6px 14px;
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      gap: 16px;
+      align-items: center;
+    }
+
+    .lb-metric-col {
+      text-align: center;
+    }
+
+    .lb-metric-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-4, rgba(255, 255, 255, 0.4));
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1px;
+    }
+
+    .lb-metric-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text, #fff);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .lb-bot-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-4, rgba(255, 255, 255, 0.3));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, color 0.2s;
+    }
+    .lb-bot-card:hover .lb-bot-chevron {
+      color: var(--text, #fff);
+      transform: translateX(2px);
+    }
+
+    /* Empty State */
+    .lb-empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      background: var(--card, #121212);
+      border: 1px solid var(--card-border, rgba(255, 255, 255, 0.06));
+      border-radius: 12px;
+      margin-top: 6px;
+    }
+    .lb-empty-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 10px;
+      color: var(--text-3, rgba(255,255,255,0.4));
+    }
+    .lb-empty-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text, #fff);
+    }
+    .lb-empty-desc {
+      font-size: 12.5px;
+      color: var(--text-3, rgba(255, 255, 255, 0.5));
+      margin-top: 4px;
+    }
+
+    /* Modal Details */
+    .lb-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .lb-modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .lb-modal-card {
+      background: var(--card, #151515);
+      border: 1px solid var(--card-border, rgba(255, 255, 255, 0.1));
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+      transform: scale(0.95);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .lb-modal-overlay.active .lb-modal-card {
+      transform: scale(1);
+    }
+
+    .lb-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    }
+
+    .lb-modal-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--card-hover, rgba(255,255,255,0.08));
+      border: none;
+      color: var(--text, #fff);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lb-modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .lb-modal-item {
+      background: var(--bg-2, rgba(0,0,0,0.3));
+      border: 1px solid var(--border, rgba(255,255,255,0.06));
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .lb-modal-item-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-3, rgba(255,255,255,0.45));
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .lb-modal-item-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text, #fff);
+      margin-top: 3px;
+    }
+
+    /* ── Dedicated Mobile Styles (Max 680px) ── */
+    @media (max-width: 680px) {
+      .lb-nav {
+        padding: 12px 16px;
+      }
+      .lb-nav-links {
+        display: none;
+      }
+      .lb-brand {
+        font-size: 14.5px;
+      }
+      .lb-brand-logo {
+        width: 22px;
+        height: 22px;
+      }
+      .lb-btn-nav {
+        padding: 5px 10px;
+        font-size: 11.5px;
+      }
+      .lb-theme-switch {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+      .lb-theme-switch span#lb-theme-text {
+        display: none;
+      }
+
+      .lb-main {
+        padding: 18px 14px 48px;
+      }
+
+      .lb-header-block {
+        margin-bottom: 16px;
+      }
+      .lb-header-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+      }
+      .lb-header-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+      .lb-title {
+        font-size: 19px;
+      }
+      .lb-sub {
+        font-size: 12px;
+      }
+
+      /* Keep 3 stat cards horizontally in 1 compact row on mobile! */
+      .lb-stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .lb-stat-card {
+        padding: 12px 10px;
+        min-height: 76px;
+        border-radius: 10px;
+      }
+      .lb-stat-val {
+        font-size: 22px;
+      }
+      .lb-stat-title {
+        font-size: 11px;
+        margin-top: 4px;
+      }
+      .lb-stat-sub {
+        display: none;
+      }
+      .lb-stat-watermark {
+        width: 28px;
+        height: 28px;
+        right: 6px;
+        bottom: 6px;
+        opacity: 0.05;
+      }
+
+      /* Filter & search on mobile */
+      .lb-controls {
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .lb-search-box {
+        min-width: 100%;
+      }
+      .lb-filter-group {
+        width: 100%;
+        display: flex;
+      }
+      .lb-filter-btn {
+        flex: 1;
+        text-align: center;
+        justify-content: center;
+        padding: 7px 4px;
+        font-size: 12px;
+      }
+
+      /* Bot Card on mobile */
+      .lb-bot-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px;
+      }
+      .lb-bot-left {
+        width: 100%;
+      }
+      .lb-bot-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .lb-metric-box {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        padding: 6px 10px;
+      }
+      .lb-metric-val {
+        font-size: 12px;
+      }
+      .lb-metric-label {
+        font-size: 8.5px;
+      }
+    }
+  </style>
+</head>
+<body class="lb-page-body">
+
+  <!-- Nav -->
+  <nav class="lb-nav">
+    <a href="/" class="lb-brand">
+      <img src="/logo.png" alt="DANQUERE" class="lb-brand-logo" />
+      <span>DANQUERE</span>
+    </a>
+
+    <div class="lb-nav-links">
+      <a href="/#features" class="lb-nav-link">Fitur</a>
+      <a href="/pricing" class="lb-nav-link">Pricing</a>
+      <a href="/faq" class="lb-nav-link">FAQ</a>
+      <a href="/listbot" class="lb-nav-link active">List Bot</a>
+      <a href="/tutorial" class="lb-nav-link">Tutorial</a>
+      <a href="/tos" class="lb-nav-link">Syarat &amp; Ketentuan</a>
+    </div>
+
+    <div class="lb-nav-right">
+      <div class="lb-theme-switch" onclick="toggleTheme()" title="Ubah Tema Tampilan">
+        <span class="lb-theme-dot"></span>
+        <span id="lb-theme-text">Dark</span>
+      </div>
+
+      <% if (user) { %>
+        <a href="/home" class="btn btn-primary lb-btn-nav">Dashboard</a>
+      <% } else { %>
+        <a href="/login" class="btn btn-ghost lb-btn-nav">Login</a>
+        <a href="/register" class="btn btn-primary lb-btn-nav">Daftar</a>
+      <% } %>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="lb-main">
+
+    <!-- Header Block -->
+    <div class="lb-header-block fade-in-up">
+      <div class="lb-header-left">
+        <div class="lb-header-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="10" rx="2"/>
+            <circle cx="12" cy="5" r="2"/>
+            <path d="M12 7v4"/>
+            <line x1="8" y1="16" x2="8.01" y2="16" stroke-width="3" stroke-linecap="round"/>
+            <line x1="16" y1="16" x2="16.01" y2="16" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="lb-title">List Bot</div>
+          <div class="lb-sub">Kelola dan pantau semua bot Anda</div>
+        </div>
+      </div>
+
+      <div class="lb-refresh-badge">
+        <span class="lb-pulse-dot"></span>
+        <span>Monitoring Realtime</span>
+      </div>
+    </div>
+
+    <!-- 3 Stat Cards Row -->
+    <div class="lb-stats-grid fade-in-up" style="animation-delay:.05s">
+      <!-- Card 1: Total Bot -->
+      <div class="lb-stat-card">
+        <div>
+          <div class="lb-stat-val" id="stat-total">0</div>
+          <div class="lb-stat-title">Total Bot</div>
+          <div class="lb-stat-sub">Keseluruhan Bot</div>
+        </div>
+        <svg class="lb-stat-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="11" width="18" height="10" rx="2"/>
+          <circle cx="12" cy="5" r="2"/>
+          <path d="M12 7v4"/>
+        </svg>
+      </div>
+
+      <!-- Card 2: Online -->
+      <div class="lb-stat-card">
+        <div>
+          <div class="lb-stat-val val-green" id="stat-online">0</div>
+          <div class="lb-stat-title">Online</div>
+          <div class="lb-stat-sub">Bot Terhubung</div>
+        </div>
+        <svg class="lb-stat-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <line x1="12" y1="20" x2="12.01" y2="20" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <!-- Card 3: Offline -->
+      <div class="lb-stat-card">
+        <div>
+          <div class="lb-stat-val val-red" id="stat-offline">0</div>
+          <div class="lb-stat-title">Offline</div>
+          <div class="lb-stat-sub">Bot Terputus</div>
+        </div>
+        <svg class="lb-stat-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <line x1="1" y1="1" x2="23" y2="23"/>
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
+          <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/>
+          <path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>
+          <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <line x1="12" y1="20" x2="12.01" y2="20" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Controls: Search & Filter Tabs -->
+    <div class="lb-controls fade-in-up" style="animation-delay:.1s">
+      <div class="lb-search-box">
+        <svg class="lb-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="lb-search-input" class="lb-search-input" placeholder="Cari nama bot atau ID bot..." />
+      </div>
+
+      <div class="lb-filter-group">
+        <button type="button" class="lb-filter-btn active" data-filter="all" onclick="setFilter('all')">
+          Semua <span id="cnt-all" style="font-size:11px;opacity:0.8">(0)</span>
+        </button>
+        <button type="button" class="lb-filter-btn" data-filter="online" onclick="setFilter('online')">
+          Online <span id="cnt-online" style="font-size:11px;opacity:0.8">(0)</span>
+        </button>
+        <button type="button" class="lb-filter-btn" data-filter="offline" onclick="setFilter('offline')">
+          Offline <span id="cnt-offline" style="font-size:11px;opacity:0.8">(0)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bot List Container -->
+    <div class="lb-bot-list fade-in-up" id="lb-bot-list-container" style="animation-delay:.15s">
+      <div style="padding:36px;text-align:center;color:var(--text-3)">
+        <div class="spinner" style="width:22px;height:22px;margin:0 auto 10px"></div>
+        <div style="font-size:13px">Memuat data bot...</div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bot Details Modal -->
+  <div class="lb-modal-overlay" id="lb-detail-modal" onclick="closeModal(event)">
+    <div class="lb-modal-card" onclick="event.stopPropagation()">
+      <div class="lb-modal-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="avatar avatar-md" id="modal-avatar" style="width:40px;height:40px;border-radius:10px;font-size:16px"></div>
+          <div>
+            <div style="font-size:16px;font-weight:800;color:var(--text)" id="modal-bot-id">Bot #101963</div>
+            <div style="font-size:12px;color:var(--text-3)" id="modal-bot-name">adam assistant</div>
+          </div>
+        </div>
+        <button type="button" class="lb-modal-close-btn" onclick="closeModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="lb-modal-grid">
+        <div class="lb-modal-item">
+          <div class="lb-modal-item-lbl">Status Koneksi</div>
+          <div class="lb-modal-item-val" id="modal-status">-</div>
+        </div>
+        <div class="lb-modal-item">
+          <div class="lb-modal-item-lbl">Paket Layanan</div>
+          <div class="lb-modal-item-val" id="modal-plan">-</div>
+        </div>
+        <div class="lb-modal-item">
+          <div class="lb-modal-item-lbl">Nomor WhatsApp</div>
+          <div class="lb-modal-item-val" id="modal-phone">-</div>
+        </div>
+        <div class="lb-modal-item">
+          <div class="lb-modal-item-lbl">Batas Kuota Harian</div>
+          <div class="lb-modal-item-val" id="modal-limit">-</div>
+        </div>
+        <div class="lb-modal-item">
+          <div class="lb-modal-item-lbl">Kontak Tersimpan</div>
+          <div class="lb-modal-item-val" id="modal-users">-</div>
+        </div>
+        <div class="lb-modal-item">
+          <div class="lb-modal-item-lbl">Total Pesan Broadcast</div>
+          <div class="lb-modal-item-val" id="modal-chats">-</div>
+        </div>
+        <div class="lb-modal-item">
+          <div class="lb-modal-item-lbl">Grup WhatsApp</div>
+          <div class="lb-modal-item-val" id="modal-groups">-</div>
+        </div>
+        <div class="lb-modal-item">
+          <div class="lb-modal-item-lbl">Terhubung Sejak</div>
+          <div class="lb-modal-item-val" id="modal-connected-at" style="font-size:12px">-</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end">
+        <button type="button" class="btn btn-primary" style="padding:8px 20px;font-size:13px;border-radius:8px" onclick="closeModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="sp-footer" style="padding:24px 16px;text-align:center;border-top:1px solid var(--border);color:var(--text-3);font-size:12.5px;margin-top:auto">
+    <div>&copy; 2026 DANQUERE &mdash; Platform Broadcast &amp; Otomasi WhatsApp</div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    let allBotsData = []
+    let currentFilter = 'all'
+    let currentSearch = ''
+
+    function syncThemeText() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+      const text = document.getElementById('lb-theme-text')
+      if (text) text.textContent = isDark ? 'Dark' : 'Light'
+    }
+
+    function toggleTheme() {
+      if (window.ThemeManager) {
+        window.ThemeManager.toggle()
+      } else {
+        const cur = document.documentElement.getAttribute('data-theme') || 'dark'
+        const next = cur === 'dark' ? 'light' : 'dark'
+        document.documentElement.setAttribute('data-theme', next)
+        localStorage.setItem('dq-theme', next)
+      }
+      syncThemeText()
+    }
+
+    function getPlanClass(plan) {
+      const p = (plan || '').toLowerCase()
+      if (p.includes('pro')) return 'lb-plan-pro'
+      if (p.includes('plus') || p.includes('basic')) return 'lb-plan-plus'
+      if (p.includes('core')) return 'lb-plan-core'
+      return 'lb-plan-free'
+    }
+
+    function renderBots() {
+      const container = document.getElementById('lb-bot-list-container')
+      if (!container) return
+
+      let filtered = allBotsData.filter(b => {
+        const matchesFilter = (currentFilter === 'all') ||
+          (currentFilter === 'online' && b.status === 'online') ||
+          (currentFilter === 'offline' && (b.status === 'offline' || b.status === 'connecting'))
+
+        const query = currentSearch.toLowerCase().trim()
+        const matchesSearch = !query ||
+          (b.botNumberId && b.botNumberId.toLowerCase().includes(query)) ||
+          (b.name && b.name.toLowerCase().includes(query)) ||
+          (b.username && b.username.toLowerCase().includes(query)) ||
+          (b.phone && b.phone.toLowerCase().includes(query)) ||
+          (b.plan && b.plan.toLowerCase().includes(query))
+
+        return matchesFilter && matchesSearch
+      })
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="lb-empty-state">
+            <svg class="lb-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="11" width="18" height="10" rx="2"/>
+              <circle cx="12" cy="5" r="2"/>
+              <path d="M12 7v4"/>
+            </svg>
+            <div class="lb-empty-title">Tidak ada bot yang cocok</div>
+            <div class="lb-empty-desc">Coba sesuaikan kata kunci pencarian atau filter status di atas.</div>
+          </div>
+        `
+        return
+      }
+
+      container.innerHTML = filtered.map(bot => {
+        const dotClass = bot.status === 'online' ? 'dot-online' : (bot.status === 'connecting' ? 'dot-connecting' : 'dot-offline')
+        const planBadgeClass = getPlanClass(bot.plan)
+        const initial = (bot.name || bot.username || 'B').charAt(0).toUpperCase()
+
+        const avatarHtml = bot.avatar
+          ? `<img src="${bot.avatar}" alt="${bot.name}" onerror="this.parentElement.textContent='${initial}'" />`
+          : initial
+
+        return `
+          <div class="lb-bot-card" onclick="openModal('${bot.id}')">
+            <div class="lb-bot-left">
+              <div class="lb-bot-avatar-wrap">
+                <div class="lb-bot-avatar">
+                  ${avatarHtml}
+                </div>
+                <span class="lb-bot-dot ${dotClass}"></span>
+              </div>
+              <div class="lb-bot-info">
+                <div class="lb-bot-name-row">
+                  <span class="lb-bot-id">${bot.botNumberId}</span>
+                  <span class="lb-plan-badge ${planBadgeClass}">${bot.plan}</span>
+                </div>
+                <div class="lb-bot-sub">${bot.name} &bull; ${bot.phone}</div>
+              </div>
+            </div>
+
+            <div class="lb-bot-right">
+              <div class="lb-metric-box">
+                <div class="lb-metric-col">
+                  <div class="lb-metric-label">Limit</div>
+                  <div class="lb-metric-val">${bot.limit}</div>
+                </div>
+                <div class="lb-metric-col">
+                  <div class="lb-metric-label">Users</div>
+                  <div class="lb-metric-val">${bot.usersCount}</div>
+                </div>
+                <div class="lb-metric-col">
+                  <div class="lb-metric-label">Chats</div>
+                  <div class="lb-metric-val">${bot.chatsCount}</div>
+                </div>
+                <div class="lb-metric-col">
+                  <div class="lb-metric-label">Groups</div>
+                  <div class="lb-metric-val">${bot.groupsCount}</div>
+                </div>
+              </div>
+
+              <div class="lb-bot-chevron">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            </div>
+          </div>
+        `
+      }).join('')
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter
+      document.querySelectorAll('.lb-filter-btn').forEach(btn => {
+        if (btn.getAttribute('data-filter') === filter) {
+          btn.classList.add('active')
+        } else {
+          btn.classList.remove('active')
+        }
+      })
+      renderBots()
+    }
+
+    async function fetchBotsData() {
+      try {
+        const res = await fetch('/api/public/bots')
+        const data = await res.json()
+
+        if (data.ok) {
+          allBotsData = data.bots || []
+          const statTotal = document.getElementById('stat-total')
+          const statOnline = document.getElementById('stat-online')
+          const statOffline = document.getElementById('stat-offline')
+
+          if (statTotal) statTotal.textContent = (data.total || 0).toLocaleString('id-ID')
+          if (statOnline) statOnline.textContent = (data.online || 0).toLocaleString('id-ID')
+          if (statOffline) statOffline.textContent = (data.offline || 0).toLocaleString('id-ID')
+
+          const cntAll = document.getElementById('cnt-all')
+          const cntOnline = document.getElementById('cnt-online')
+          const cntOffline = document.getElementById('cnt-offline')
+
+          if (cntAll) cntAll.textContent = `(${data.total || 0})`
+          if (cntOnline) cntOnline.textContent = `(${data.online || 0})`
+          if (cntOffline) cntOffline.textContent = `(${data.offline || 0})`
+
+          renderBots()
+        }
+      } catch (err) {
+        console.error('Error fetching public bots:', err)
+      }
+    }
+
+    function openModal(botId) {
+      const bot = allBotsData.find(b => b.id === botId)
+      if (!bot) return
+
+      const modal = document.getElementById('lb-detail-modal')
+      const avatarEl = document.getElementById('modal-avatar')
+      const botIdEl = document.getElementById('modal-bot-id')
+      const botNameEl = document.getElementById('modal-bot-name')
+      const statusEl = document.getElementById('modal-status')
+      const planEl = document.getElementById('modal-plan')
+      const phoneEl = document.getElementById('modal-phone')
+      const limitEl = document.getElementById('modal-limit')
+      const usersEl = document.getElementById('modal-users')
+      const chatsEl = document.getElementById('modal-chats')
+      const groupsEl = document.getElementById('modal-groups')
+      const connectedEl = document.getElementById('modal-connected-at')
+
+      const initial = (bot.name || 'B').charAt(0).toUpperCase()
+      if (avatarEl) {
+        avatarEl.innerHTML = bot.avatar
+          ? `<img src="${bot.avatar}" alt="${bot.name}" style="width:100%;height:100%;object-fit:cover" />`
+          : initial
+      }
+
+      if (botIdEl) botIdEl.textContent = bot.botNumberId
+      if (botNameEl) botNameEl.textContent = bot.name
+      if (statusEl) {
+        const isOnline = bot.status === 'online'
+        statusEl.innerHTML = `<span class="badge ${isOnline ? 'badge-connected' : 'badge-disconnected'}"><span class="dot ${isOnline ? 'dot-green' : 'dot-gray'}"></span> ${isOnline ? 'Online (Terhubung)' : 'Offline (Terputus)'}</span>`
+      }
+      if (planEl) planEl.textContent = bot.plan
+      if (phoneEl) phoneEl.textContent = bot.phone
+      if (limitEl) limitEl.textContent = bot.limit + ' pesan/hari'
+      if (usersEl) usersEl.textContent = bot.usersCount + ' kontak'
+      if (chatsEl) chatsEl.textContent = bot.chatsCount + ' pesan'
+      if (groupsEl) groupsEl.textContent = bot.groupsCount + ' grup'
+      if (connectedEl) {
+        connectedEl.textContent = bot.connectedAt
+          ? new Date(bot.connectedAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+          : 'Belum pernah terhubung'
+      }
+
+      modal?.classList.add('active')
+    }
+
+    function closeModal(e) {
+      if (e && e.target !== e.currentTarget) return
+      document.getElementById('lb-detail-modal')?.classList.remove('active')
+    }
+
+    document.getElementById('lb-search-input')?.addEventListener('input', (e) => {
+      currentSearch = e.target.value
+      renderBots()
+    })
+
+    document.addEventListener('DOMContentLoaded', () => {
+      syncThemeText()
+      fetchBotsData()
+      setInterval(fetchBotsData, 15000)
+    })
+  </script>
+</body>
+</html>

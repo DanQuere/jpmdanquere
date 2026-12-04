@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <%- include('partials/head', { title }) %>
+  <link rel="stylesheet" href="/css/dashboard.css?v=1.0.2" />
+  <style>
+    .finder-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-bottom: 40px;
+    }
+
+    /* Quota Banner */
+    .quota-card {
+      background: var(--surface-1, rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .quota-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 220px;
+    }
+    .quota-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(0, 122, 255, 0.12);
+      color: var(--blue, #007aff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .quota-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text, #ffffff);
+    }
+    .quota-desc {
+      font-size: 12px;
+      color: var(--text-3, rgba(255, 255, 255, 0.5));
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+    .quota-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(52, 199, 89, 0.12);
+      color: var(--green, #34c759);
+      border: 1px solid rgba(52, 199, 89, 0.25);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .quota-pill.limited {
+      background: rgba(255, 159, 10, 0.12);
+      color: var(--yellow, #ff9f0a);
+      border-color: rgba(255, 159, 10, 0.25);
+    }
+    .quota-pill.exhausted {
+      background: rgba(255, 59, 48, 0.12);
+      color: var(--red, #ff3b30);
+      border-color: rgba(255, 59, 48, 0.25);
+    }
+
+    /* Filter Controls Bar */
+    .finder-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .country-tabs-wrapper {
+      display: flex;
+      background: var(--surface-2, rgba(255, 255, 255, 0.05));
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    }
+    .country-tab-btn {
+      padding: 7px 16px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-3, rgba(255, 255, 255, 0.6));
+      background: transparent;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .country-tab-btn.active {
+      background: var(--blue, #007aff);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.35);
+    }
+    .country-tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: inline-block;
+    }
+    .country-tab-btn:not(.active) .country-tab-dot {
+      display: none;
+    }
+
+    .finder-limit-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .limit-caption {
+      font-size: 12px;
+      color: var(--text-3, rgba(255, 255, 255, 0.5));
+    }
+    .finder-limit-dropdown {
+      width: 98px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface-2, rgba(255, 255, 255, 0.06));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      color: var(--text, #ffffff);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Search Box */
+    .search-panel {
+      background: var(--surface-1, rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .search-bar-wrap {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .search-input-field {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+    .search-input-field svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--text-3, rgba(255, 255, 255, 0.4));
+      pointer-events: none;
+    }
+    .search-input-field input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px 0 42px;
+      font-size: 14px;
+      border-radius: 12px;
+      background: var(--surface-2, rgba(255, 255, 255, 0.05));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+      color: var(--text, #ffffff);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-sizing: border-box;
+    }
+    .search-input-field input:focus {
+      outline: none;
+      border-color: var(--blue, #007aff);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    }
+    .search-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .btn-search-submit {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .btn-search-random {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    /* Tag chips */
+    .keyword-chips-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .keyword-chips-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-3, rgba(255, 255, 255, 0.5));
+    }
+    .keyword-chips-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .keyword-chip {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: 20px;
+      background: var(--surface-2, rgba(255, 255, 255, 0.04));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      color: var(--text-2, rgba(255, 255, 255, 0.8));
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .keyword-chip:hover {
+      background: var(--surface-3, rgba(255, 255, 255, 0.09));
+      border-color: rgba(0, 122, 255, 0.35);
+      color: var(--text, #ffffff);
+    }
+
+    /* Results Grid */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      margin-bottom: 2px;
+    }
+    .results-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text, #ffffff);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .group-card {
+      background: var(--surface-1, rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.07));
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .group-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 122, 255, 0.3);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+    .group-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .group-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 122, 255, 0.2), rgba(94, 92, 230, 0.2));
+      border: 1px solid rgba(0, 122, 255, 0.3);
+      color: var(--blue, #007aff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .group-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .group-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text, #ffffff);
+      line-height: 1.4;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .group-link-text {
+      font-size: 11px;
+      color: var(--text-3, rgba(255, 255, 255, 0.45));
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .group-card-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .group-card-actions .btn {
+      flex: 1;
+      font-size: 12px;
+      padding: 7px 10px;
+      justify-content: center;
+    }
+    .btn-copy-link {
+      width: 34px;
+      padding: 0 !important;
+      flex: none !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* States */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface-1, rgba(255, 255, 255, 0.02));
+      border: 1px dashed var(--border, rgba(255, 255, 255, 0.08));
+      border-radius: 16px;
+    }
+    .empty-state-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--surface-2, rgba(255, 255, 255, 0.05));
+      color: var(--text-3, rgba(255, 255, 255, 0.4));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px auto;
+    }
+    .empty-state-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text, #ffffff);
+      margin-bottom: 4px;
+    }
+    .empty-state-desc {
+      font-size: 13px;
+      color: var(--text-3, rgba(255, 255, 255, 0.5));
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* Modal Backdrop & Dialog */
+    .modal-backdrop-wrap {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 10005;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop-wrap.open {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-backdrop-wrap .modal-box {
+      background: #141620;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      max-height: calc(100vh - 48px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(0.95);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-backdrop-wrap.open .modal-box {
+      transform: scale(1);
+    }
+    .modal-backdrop-wrap .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .modal-backdrop-wrap .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .modal-backdrop-wrap .modal-close {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.5);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .modal-backdrop-wrap .modal-close:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+    .modal-backdrop-wrap .modal-body {
+      padding: 18px 20px 24px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+
+    .bot-select-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--surface-2, rgba(255, 255, 255, 0.04));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .bot-select-item:hover {
+      background: var(--surface-3, rgba(255, 255, 255, 0.08));
+      border-color: rgba(0, 122, 255, 0.3);
+    }
+
+    /* Mobile Responsive Optimizations */
+    @media (max-width: 640px) {
+      .finder-container {
+        gap: 14px;
+        padding-bottom: 70px;
+      }
+      .quota-card {
+        padding: 14px;
+        gap: 12px;
+      }
+      .quota-info {
+        gap: 10px;
+      }
+      .quota-icon {
+        width: 36px;
+        height: 36px;
+      }
+      .quota-title {
+        font-size: 13px;
+      }
+      .quota-desc {
+        font-size: 11.5px;
+      }
+      .quota-badge-wrap {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .quota-pill {
+        font-size: 11px;
+        padding: 4px 10px;
+      }
+      .search-panel {
+        padding: 16px 14px;
+        gap: 14px;
+        border-radius: 16px;
+      }
+      .finder-filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .country-tabs-wrapper {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 3px;
+      }
+      .country-tab-btn {
+        padding: 8px 4px;
+        font-size: 12px;
+        justify-content: center;
+      }
+      .finder-limit-wrapper {
+        justify-content: space-between;
+        width: 100%;
+        padding: 0 2px;
+      }
+      .finder-limit-dropdown {
+        width: 110px;
+      }
+      .search-bar-wrap {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .search-input-field {
+        min-width: 100%;
+      }
+      .search-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 8px;
+      }
+      .btn-search-submit, .btn-search-random {
+        width: 100%;
+        height: 42px;
+      }
+      .keyword-chips-list {
+        gap: 6px;
+      }
+      .keyword-chip {
+        font-size: 11.5px;
+        padding: 5px 11px;
+      }
+      .results-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body class="app-body">
+
+  <%- include('partials/navbar', { user, page }) %>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title">Pencarian Grup WhatsApp</div>
+          <div class="topbar-sub">Cari dan temukan ribuan tautan grup WhatsApp publik secara instan</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="badge" style="background:rgba(0,122,255,.12);color:var(--blue);border:1px solid rgba(0,122,255,.25)">
+          Database Terbuka
+        </span>
+      </div>
+    </div>
+
+    <div class="page-content fade-in">
+      <div class="finder-container">
+
+        <!-- Quota Information Card -->
+        <div class="quota-card">
+          <div class="quota-info">
+            <div class="quota-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div>
+              <div class="quota-title">
+                Kuota Pencarian Harian (<%= (user.plan || 'Free').toUpperCase() %>)
+              </div>
+              <div class="quota-desc" id="quota-desc-text">
+                <% if (searchQuota.limit === -1) { %>
+                  Akses tanpa batas pencarian aktif untuk akun Anda
+                <% } else { %>
+                  Tersisa <%= searchQuota.remaining %> dari <%= searchQuota.limit %> pencarian hari ini (Reset otomatis pukul 00:00)
+                <% } %>
+              </div>
+            </div>
+          </div>
+          <div class="quota-badge-wrap">
+            <% if (searchQuota.limit === -1) { %>
+              <div class="quota-pill">Tanpa Batas</div>
+            <% } else if (searchQuota.remaining > 0) { %>
+              <div class="quota-pill limited" id="quota-pill-val">Sisa <%= searchQuota.remaining %> / <%= searchQuota.limit %></div>
+            <% } else { %>
+              <div class="quota-pill exhausted" id="quota-pill-val">Kuota Habis</div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Search Panel -->
+        <div class="search-panel">
+          <!-- Country Filter Mode Selector -->
+          <div class="finder-filter-bar">
+            <div class="country-tabs-wrapper">
+              <button type="button" id="tab-country-id" class="country-tab-btn active" onclick="setCountryFilter('id')">
+                <span class="country-tab-dot"></span>
+                <span>Hanya Indo</span>
+              </button>
+              <button type="button" id="tab-country-global" class="country-tab-btn" onclick="setCountryFilter('global')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span>Global</span>
+              </button>
+            </div>
+            <div class="finder-limit-wrapper">
+              <span class="limit-caption">Jumlah hasil:</span>
+              <select id="finder-limit-select" class="finder-limit-dropdown">
+                <option value="12">12 Data</option>
+                <option value="24" selected>24 Data</option>
+                <option value="48">48 Data</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Hidden select for JS compatibility -->
+          <input type="hidden" id="finder-country-select" value="id" />
+
+          <div class="search-bar-wrap">
+            <div class="search-input-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="finder-search-input" placeholder="Ketik topik (contoh: Bisnis, UMKM, Lowongan, Coding)..." autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="search-actions">
+              <button id="btn-finder-search" class="btn btn-primary btn-search-submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>Cari Grup</span>
+              </button>
+              <button id="btn-finder-random" class="btn btn-ghost btn-search-random" title="Jelajahi Grup Acak">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                <span>Acak</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Keyword Chips -->
+          <div class="keyword-chips-block">
+            <div class="keyword-chips-title">Topik Populer:</div>
+            <div class="keyword-chips-list">
+              <button type="button" class="keyword-chip" onclick="quickSearch('Bisnis & Jualan')">Bisnis &amp; Jualan</button>
+              <button type="button" class="keyword-chip" onclick="quickSearch('Komunitas UMKM')">Komunitas UMKM</button>
+              <button type="button" class="keyword-chip" onclick="quickSearch('Lowongan Kerja')">Lowongan Kerja</button>
+              <button type="button" class="keyword-chip" onclick="quickSearch('Belajar Coding')">Belajar Coding</button>
+              <button type="button" class="keyword-chip" onclick="quickSearch('Crypto & Saham')">Crypto &amp; Saham</button>
+              <button type="button" class="keyword-chip" onclick="quickSearch('Kuliner & Resep')">Kuliner &amp; Resep</button>
+              <button type="button" class="keyword-chip" onclick="quickSearch('Otomotif & Motor')">Otomotif &amp; Motor</button>
+              <button type="button" class="keyword-chip" onclick="quickSearch('Grup Reseller')">Grup Reseller</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Results Section -->
+        <div id="finder-results-section">
+          <div class="results-header" id="results-header" style="display:none">
+            <div class="results-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span>Hasil Pencarian:</span>
+              <span id="results-query-label" style="color:var(--blue);font-weight:600"></span>
+              <span class="badge" id="results-country-badge" style="font-size:11px;padding:2px 8px;background:rgba(0,122,255,.15);color:var(--blue);border:1px solid rgba(0,122,255,.25)">Only Indo</span>
+              <span class="badge" id="results-count-badge" style="font-size:11px;padding:2px 8px;background:var(--surface-3)">0 Grup</span>
+            </div>
+          </div>
+
+          <!-- Results Grid -->
+          <div class="results-grid mt-12" id="finder-grid"></div>
+
+          <!-- Empty State (Default) -->
+          <div class="empty-state" id="finder-empty-state">
+            <div class="empty-state-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="26" height="26"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+            </div>
+            <div class="empty-state-title">Temukan Grup WhatsApp Sesuai Minat</div>
+            <div class="empty-state-desc">Ketik kata kunci di kolom pencarian di atas atau pilih salah satu rekomendasi topik untuk mulai menjelajahi grup.</div>
+          </div>
+
+          <!-- Loading State -->
+          <div id="finder-loading" style="display:none;text-align:center;padding:48px 20px">
+            <div class="spinner" style="width:32px;height:32px;border-width:3px;margin:0 auto 12px auto"></div>
+            <div style="font-size:13px;color:var(--text-3)">Sedang mencari tautan grup dari server...</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Pilih Bot untuk Join -->
+  <div class="modal-backdrop-wrap" id="modal-join-bot" onclick="if(event.target===this)closeJoinModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">Gabung ke Grup WhatsApp</div>
+        <button class="modal-close" type="button" aria-label="Tutup" onclick="closeJoinModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:14px;line-height:1.4">
+          Pilih bot yang akan digunakan untuk bergabung ke grup:
+          <strong id="modal-group-name" style="color:var(--text);display:block;margin-top:4px"></strong>
+        </div>
+
+        <input type="hidden" id="modal-group-link" value="" />
+
+        <% if (connectedBots.length === 0) { %>
+          <div style="text-align:center;padding:22px 14px;background:rgba(255,59,48,.08);border:1px solid rgba(255,59,48,.2);border-radius:12px;color:var(--text-2);font-size:13px">
+            <div style="font-weight:700;color:var(--red);margin-bottom:6px;font-size:14px">Belum Ada Bot Terhubung</div>
+            <div style="line-height:1.45;color:var(--text-3)">Hubungkan bot WhatsApp terlebih dahulu di menu Manajemen Bot untuk menggunakan fitur join otomatis.</div>
+            <a href="/connect" class="btn btn-primary btn-sm btn-block mt-12" style="justify-content:center;height:38px;font-weight:700">Hubungkan Bot Sekarang</a>
+          </div>
+        <% } else { %>
+          <div style="display:flex;flex-direction:column;gap:8px" id="modal-bots-list">
+            <% connectedBots.forEach(bot => { %>
+              <div class="bot-select-item" onclick="executeJoinGroup('<%= bot.sessionId %>')">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:34px;height:34px;border-radius:8px;background:rgba(52,199,89,.15);color:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:13px;font-weight:600;color:var(--text)">+<%= bot.phone %></div>
+                    <div style="font-size:11px;color:var(--green)">Status: Terhubung</div>
+                  </div>
+                </div>
+                <span class="btn btn-ghost btn-sm" style="font-size:11px">Pilih Bot &rarr;</span>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window._CONNECTED_BOTS_COUNT = <%= connectedBots.length %>;
+    window._FIRST_BOT_SESSION = "<%= connectedBots[0]?.sessionId || '' %>";
+  </script>
+  <script src="/js/main.js"></script>
+  <script src="/js/group-finder.js"></script>
+</body>
+</html>

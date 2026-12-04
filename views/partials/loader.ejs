@@ -1,0 +1,99 @@
+<%# Loading Screen — insert right after <body>, pass storageKey="dq-landing-loaded" or "dq-app-loaded" %>
+<link rel="stylesheet" href="/css/loader.css" />
+
+<div id="dq-loader">
+  <!-- Corner brackets -->
+  <div class="dq-loader-corner dq-loader-corner--tl"></div>
+  <div class="dq-loader-corner dq-loader-corner--tr"></div>
+  <div class="dq-loader-corner dq-loader-corner--bl"></div>
+  <div class="dq-loader-corner dq-loader-corner--br"></div>
+
+  <!-- Center -->
+  <div class="dq-loader-center">
+    <div class="dq-loader-brand">DANQUERE</div>
+    <div class="dq-loader-underline"></div>
+    <div class="dq-loader-label">Initializing</div>
+    <div class="dq-loader-bar-wrap">
+      <div class="dq-loader-bar-track">
+        <div class="dq-loader-bar-fill" id="dq-bar-fill"></div>
+      </div>
+      <div class="dq-loader-pct" id="dq-bar-pct">0%</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = '<%= storageKey %>';
+  var loader = document.getElementById('dq-loader');
+
+  /* Already seen in this session — remove immediately */
+  if (sessionStorage.getItem(KEY)) {
+    loader.remove();
+    return;
+  }
+
+  /* Block scroll while loading */
+  document.documentElement.style.overflow = 'hidden';
+
+  var fill = document.getElementById('dq-bar-fill');
+  var pct  = document.getElementById('dq-bar-pct');
+  var progress = 0;
+
+  /* Eased progress: fast at start, slight pause mid, rushes to 100 */
+  var steps = [
+    { target: 30,  duration: 380 },
+    { target: 65,  duration: 420 },
+    { target: 88,  duration: 360 },
+    { target: 100, duration: 280 }
+  ];
+
+  function runStep(i) {
+    if (i >= steps.length) return done();
+    var s = steps[i];
+    var from = progress;
+    var to   = s.target;
+    var start = null;
+
+    function tick(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / s.duration, 1);
+      /* ease-out cubic */
+      var ep = 1 - Math.pow(1 - p, 3);
+      progress = from + (to - from) * ep;
+      var v = Math.round(progress);
+      fill.style.width = v + '%';
+      pct.textContent  = v + '%';
+      if (p < 1) requestAnimationFrame(tick);
+      else { progress = to; runStep(i + 1); }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function done() {
+    fill.style.width = '100%';
+    pct.textContent  = '100%';
+    sessionStorage.setItem(KEY, '1');
+
+    setTimeout(function () {
+      loader.classList.add('dq-loader--out');
+      /* Hard fallback: jika animationend tidak fire (tab tersembunyi,
+         reduced-motion, atau browser edge case) — paksa hapus setelah 1.2s */
+      var fallback = setTimeout(function () {
+        if (loader.parentNode) {
+          loader.remove();
+          document.documentElement.style.overflow = '';
+        }
+      }, 1200);
+      loader.addEventListener('animationend', function () {
+        clearTimeout(fallback);
+        loader.remove();
+        document.documentElement.style.overflow = '';
+      }, { once: true });
+    }, 280);
+  }
+
+  /* Start after brand animation appears */
+  setTimeout(function () { runStep(0); }, 820);
+})();
+</script>
