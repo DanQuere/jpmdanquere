@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/dashboard.css?v=2.0.0" />
+  <style>
+    .ch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 900px) { .ch-grid { grid-template-columns: 1fr; } }
+    .ch-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .ch-item:last-child { border-bottom: none; }
+    .ch-role-badge {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 100px; text-transform: uppercase;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+    }
+    .ch-role-badge.owner, .ch-role-badge.admin {
+      background: rgba(52,199,89,0.14); border-color: rgba(52,199,89,0.3); color: var(--green);
+    }
+    .emoji-picker-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .emoji-btn {
+      padding: 6px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); cursor: pointer; font-size: 15px; transition: transform .12s, border-color .12s;
+    }
+    .emoji-btn.active, .emoji-btn:hover { border-color: var(--blue); background: var(--blue-dim); transform: scale(1.06); }
+  </style>
+</head>
+<body class="app-body">
+
+  <%- include('partials/navbar', { user, page }) %>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title">Saluran / Channel WA</div>
+          <div class="topbar-sub">Auto join saluran, pantau channel, posting konten &amp; auto-react</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <% const chQ = capabilities.channelJoinQuota %>
+        <span class="badge" style="background:rgba(16,185,129,.14);color:#10b981;border:1px solid rgba(16,185,129,.25)">
+          <%= chQ.limit === -1 ? 'Unlimited' : (chQ.limit === 0 ? 'Lite+ Required' : `Sisa ${chQ.remaining}/${chQ.limit} Join`) %>
+        </span>
+      </div>
+    </header>
+
+    <div class="page-content fade-in">
+
+      <% if (!capabilities.channelJoin) { %>
+        <div class="home-upgrade-strip" style="margin-bottom:16px">
+          <div class="home-upgrade-left">
+            <div class="home-upgrade-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div>
+              <div class="home-upgrade-title">Fitur Saluran WA Mulai Paket Lite (Rp 10.000)</div>
+              <div class="home-upgrade-desc">
+                Paket Lite: Auto Join &amp; Follow 5 saluran/hari · Pro+: Unlimited Join, Posting Saluran &amp; Auto-React!
+              </div>
+            </div>
+          </div>
+          <a href="/pricing" class="home-upgrade-cta">Upgrade Sekarang &rarr;</a>
+        </div>
+      <% } %>
+
+      <% if (botStatus !== 'connected') { %>
+        <div class="bot-warning-banner">
+          <div class="bot-warning-banner-body">
+            <div class="bot-warning-banner-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="bot-warning-banner-content">
+              <div class="bot-warning-banner-title">Bot WhatsApp Belum Terhubung</div>
+              <div class="bot-warning-banner-desc">Hubungkan nomor WhatsApp di menu Hubungkan Bot untuk mengelola Saluran WA.</div>
+            </div>
+          </div>
+          <a href="/connect" class="btn btn-sm bot-warning-banner-btn">Hubungkan Bot</a>
+        </div>
+      <% } %>
+
+      <div class="ch-grid">
+        <!-- Card 1: Follow / Join Saluran via Link -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              Join / Follow Saluran Massal
+            </div>
+            <span class="badge" style="font-size:10px;background:rgba(6,182,212,.14);color:#06b6d4">Lite+</span>
+          </div>
+          <div class="section-card-body" style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <label class="form-label">Tempel Link Saluran WhatsApp (bisa lebih dari satu)</label>
+              <textarea id="ch-join-links" class="form-input" rows="4" placeholder="https://whatsapp.com/channel/0029VbDr1TE1SWssPF1uHx40&#10;https://whatsapp.com/channel/..." <%= !capabilities.channelJoin ? 'disabled' : '' %>></textarea>
+              <div style="font-size:11.5px;color:var(--text-3);margin-top:4px">
+                Ingin bot otomatis follow link saluran yang masuk ke chat? Aktifkan <strong>Auto Join Saluran</strong> di menu <a href="/connect" style="color:var(--blue);font-weight:600">Hubungkan Bot</a>.
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-ch-join" onclick="joinChannelsNow()" <%= !capabilities.channelJoin || botStatus !== 'connected' ? 'disabled' : '' %>>
+              Follow Saluran Sekarang
+            </button>
+            <div id="ch-join-results" style="display:none;font-size:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px"></div>
+          </div>
+        </div>
+
+        <!-- Card 2: Daftar Saluran Diikuti -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              Saluran yang Diikuti (<span id="ch-list-count">0</span>)
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-load-channels" onclick="loadChannels()" <%= botStatus !== 'connected' ? 'disabled' : '' %>>Muat Saluran</button>
+          </div>
+          <div id="ch-list-body" style="max-height:320px;overflow-y:auto">
+            <div style="text-align:center;padding:34px 16px;color:var(--text-3);font-size:12.5px">
+              Klik <strong>Muat Saluran</strong> untuk mengambil daftar Saluran WA yang diikuti bot.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Posting ke Saluran & Auto-React (Pro+) -->
+      <div class="ch-grid">
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              Kirim Postingan ke Saluran (Admin/Owner)
+            </div>
+            <span class="badge" style="font-size:10px;background:rgba(175,82,222,.15);color:#af52de">Pro+</span>
+          </div>
+          <div class="section-card-body" style="display:flex;flex-direction:column;gap:12px">
+            <% if (!capabilities.channelFull) { %>
+              <div style="font-size:12px;color:#f59e0b;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:10px 12px">
+                Fitur kirim postingan &amp; polling ke Saluran WA tersedia mulai paket <strong>Pro (Rp 25.000)</strong>. <a href="/pricing" style="color:var(--blue);font-weight:700">Upgrade &rarr;</a>
+              </div>
+            <% } %>
+            <div>
+              <label class="form-label">ID Saluran (@newsletter)</label>
+              <input type="text" id="ch-post-jid" class="form-input" placeholder="120363xxxx@newsletter (atau klik Pilih dari daftar)" <%= !capabilities.channelFull ? 'disabled' : '' %> />
+            </div>
+            <div>
+              <label class="form-label">Tipe Konten</label>
+              <select id="ch-post-type" class="form-input" onchange="toggleChPostType()" <%= !capabilities.channelFull ? 'disabled' : '' %>>
+                <option value="text">Teks</option>
+                <option value="image">Foto + Caption</option>
+                <option value="video">Video + Caption</option>
+                <option value="poll">Polling Saluran</option>
+              </select>
+            </div>
+            <div id="ch-post-media-wrap" style="display:none">
+              <label class="form-label">URL Media (Foto / Video)</label>
+              <input type="url" id="ch-post-media-url" class="form-input" placeholder="https://..." <%= !capabilities.channelFull ? 'disabled' : '' %> />
+            </div>
+            <div id="ch-post-poll-wrap" style="display:none;flex-direction:column;gap:8px">
+              <label class="form-label">Pilihan Polling (1 pilihan per baris, maks 12)</label>
+              <textarea id="ch-post-poll-opts" class="form-input" rows="3" placeholder="Diskon 50%&#10;Gratis Ongkir&#10;Giveaway"></textarea>
+            </div>
+            <div>
+              <label class="form-label" id="ch-post-msg-lbl">Isi Postingan (mendukung SpinText)</label>
+              <textarea id="ch-post-msg" class="form-input" rows="4" placeholder="Tulis update terbaru untuk pengikut saluran Anda..." <%= !capabilities.channelFull ? 'disabled' : '' %>></textarea>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-ch-post" onclick="sendChannelPost()" <%= !capabilities.channelFull || botStatus !== 'connected' ? 'disabled' : '' %>>
+              Publikasikan ke Saluran
+            </button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              React Postingan Saluran
+            </div>
+            <span class="badge" style="font-size:10px;background:rgba(175,82,222,.15);color:#af52de">Pro+</span>
+          </div>
+          <div class="section-card-body" style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <label class="form-label">ID Saluran (@newsletter)</label>
+              <input type="text" id="ch-react-jid" class="form-input" placeholder="120363xxxx@newsletter" <%= !capabilities.channelFull ? 'disabled' : '' %> />
+            </div>
+            <div>
+              <label class="form-label">Server ID Pesan Saluran</label>
+              <div style="display:flex;gap:8px">
+                <input type="text" id="ch-react-msgid" class="form-input" placeholder="Contoh: 105 (atau klik Cek Post Terbaru)" style="flex:1" <%= !capabilities.channelFull ? 'disabled' : '' %> />
+                <button type="button" class="btn btn-ghost btn-sm" onclick="fetchLatestChMsgs()" <%= !capabilities.channelFull || botStatus !== 'connected' ? 'disabled' : '' %>>Cek Post</button>
+              </div>
+              <div id="ch-recent-posts" style="margin-top:8px;display:none;max-height:130px;overflow-y:auto;font-size:11.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px"></div>
+            </div>
+            <div>
+              <label class="form-label">Pilih Emoji Reaksi</label>
+              <div class="emoji-picker-row">
+                <% ['❤️','👍','🔥','😂','😮','🙏','🎉','⚡'].forEach((em, idx) => { %>
+                  <button type="button" class="emoji-btn <%= idx === 0 ? 'active' : '' %>" onclick="selectChEmoji('<%= em %>', this)"><%= em %></button>
+                <% }) %>
+              </div>
+              <input type="hidden" id="ch-react-emoji" value="❤️" />
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-ch-react" onclick="sendChannelReact()" <%= !capabilities.channelFull || botStatus !== 'connected' ? 'disabled' : '' %>>
+              Kirim Reaksi ke Saluran
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/js/main.js?v=1.0.3"></script>
+  <script>
+    function toggleChPostType() {
+      const t = document.getElementById('ch-post-type').value
+      document.getElementById('ch-post-media-wrap').style.display = (t === 'image' || t === 'video') ? '' : 'none'
+      document.getElementById('ch-post-poll-wrap').style.display = t === 'poll' ? 'flex' : 'none'
+      document.getElementById('ch-post-msg-lbl').textContent = t === 'poll' ? 'Pertanyaan Polling' : 'Isi Postingan / Caption'
+    }
+
+    function selectChEmoji(em, btn) {
+      document.getElementById('ch-react-emoji').value = em
+      document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('active'))
+      btn.classList.add('active')
+    }
+
+    function pickChannel(jid) {
+      const p = document.getElementById('ch-post-jid')
+      const r = document.getElementById('ch-react-jid')
+      if (p && !p.disabled) p.value = jid
+      if (r && !r.disabled) r.value = jid
+      Toast.info('Saluran dipilih: ' + jid)
+    }
+
+    async function loadChannels() {
+      const btn = document.getElementById('btn-load-channels')
+      const body = document.getElementById('ch-list-body')
+      btn.disabled = true
+      btn.textContent = 'Memuat...'
+      try {
+        const res = await fetch('/api/channels')
+        const data = await res.json()
+        if (!data.ok) {
+          Toast.error(data.message || 'Gagal memuat saluran')
+          return
+        }
+        const list = data.channels || []
+        document.getElementById('ch-list-count').textContent = list.length
+        if (!list.length) {
+          body.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-3);font-size:12.5px">Belum mengikuti saluran WhatsApp apa pun.</div>'
+          return
+        }
+        body.innerHTML = list.map(ch => {
+          const roleLow = (ch.role || 'subscriber').toLowerCase()
+          return `<div class="ch-item">
+            <div style="min-width:0;flex:1">
+              <div style="font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <span>${escapeCh(ch.name)}</span>
+                <span class="ch-role-badge ${roleLow}">${escapeCh(ch.role)}</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-3);margin-top:2px;font-family:monospace">${escapeCh(ch.id)} · ${(ch.subscribers||0).toLocaleString('id-ID')} pengikut</div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" style="font-size:11.5px;padding:4px 10px" onclick="pickChannel('${escapeCh(ch.id)}')">Pilih</button>
+          </div>`
+        }).join('')
+      } catch {
+        Toast.error('Gagal koneksi ke server')
+      } finally {
+        btn.disabled = false
+        btn.textContent = 'Muat Saluran'
+      }
+    }
+
+    async function joinChannelsNow() {
+      const links = document.getElementById('ch-join-links').value.trim()
+      if (!links) return Toast.warning('Masukkan minimal 1 link saluran WhatsApp')
+      const btn = document.getElementById('btn-ch-join')
+      const out = document.getElementById('ch-join-results')
+      btn.disabled = true
+      btn.textContent = 'Memproses...'
+      try {
+        const res = await fetch('/api/channels/join', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ links })
+        })
+        const data = await res.json()
+        if (!data.ok) {
+          Toast.error(data.message || 'Gagal follow saluran')
+          return
+        }
+        Toast.success(`Berhasil follow ${data.joinedCount}/${data.total} saluran!`)
+        out.style.display = 'block'
+        out.innerHTML = (data.results || []).map(r => r.ok
+          ? `<div style="color:var(--green);margin-bottom:4px">✓ <strong>${escapeCh(r.name)}</strong> (${(r.subscribers||0).toLocaleString('id-ID')} pengikut)</div>`
+          : `<div style="color:var(--red);margin-bottom:4px">✕ ${escapeCh(r.code)}: ${escapeCh(r.message)}</div>`
+        ).join('')
+        loadChannels()
+      } catch {
+        Toast.error('Gagal menghubungi server')
+      } finally {
+        btn.disabled = false
+        btn.textContent = 'Follow Saluran Sekarang'
+      }
+    }
+
+    async function sendChannelPost() {
+      const channelJid = document.getElementById('ch-post-jid').value.trim()
+      const mediaType = document.getElementById('ch-post-type').value
+      const message = document.getElementById('ch-post-msg').value.trim()
+      const mediaUrl = document.getElementById('ch-post-media-url').value.trim()
+      const pollOptions = document.getElementById('ch-post-poll-opts').value.split('\n').map(s => s.trim()).filter(Boolean)
+      if (!channelJid) return Toast.warning('Masukkan ID Saluran (@newsletter)')
+
+      const btn = document.getElementById('btn-ch-post')
+      btn.disabled = true
+      btn.textContent = 'Mengirim...'
+      try {
+        const res = await fetch('/api/channels/post', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channelJid, mediaType, message, mediaUrl, pollName: message, pollOptions })
+        })
+        const data = await res.json()
+        if (!data.ok) return Toast.error(data.message || 'Gagal memposting')
+        Toast.success(data.message || 'Berhasil diposting ke saluran!')
+        document.getElementById('ch-post-msg').value = ''
+      } catch {
+        Toast.error('Gagal koneksi ke server')
+      } finally {
+        btn.disabled = false
+        btn.textContent = 'Publikasikan ke Saluran'
+      }
+    }
+
+    async function fetchLatestChMsgs() {
+      const jid = document.getElementById('ch-react-jid').value.trim()
+      if (!jid) return Toast.warning('Masukkan ID Saluran terlebih dahulu')
+      const box = document.getElementById('ch-recent-posts')
+      box.style.display = 'block'
+      box.innerHTML = 'Memuat postingan terbaru...'
+      try {
+        const res = await fetch('/api/channels/' + encodeURIComponent(jid) + '/messages?count=10')
+        const data = await res.json()
+        if (!data.ok) { box.innerHTML = '<span style="color:var(--red)">' + escapeCh(data.message) + '</span>'; return }
+        const msgs = data.messages || []
+        if (!msgs.length) { box.innerHTML = 'Tidak ada postingan ditemukan.'; return }
+        box.innerHTML = msgs.map(m => {
+          const sid = m.server_id || m.serverId || m.id || ''
+          const preview = m.message?.conversation || m.message?.extendedTextMessage?.text || m.message?.imageMessage?.caption || '[Media/Post]'
+          return `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">#${escapeCh(sid)} — ${escapeCh(String(preview).slice(0, 60))}</span>
+            <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 7px;font-size:10.5px" onclick="document.getElementById('ch-react-msgid').value='${escapeCh(sid)}'">Pakai</button>
+          </div>`
+        }).join('')
+      } catch {
+        box.innerHTML = '<span style="color:var(--red)">Gagal memuat pesan saluran</span>'
+      }
+    }
+
+    async function sendChannelReact() {
+      const channelJid = document.getElementById('ch-react-jid').value.trim()
+      const serverId = document.getElementById('ch-react-msgid').value.trim()
+      const emoji = document.getElementById('ch-react-emoji').value || '❤️'
+      if (!channelJid || !serverId) return Toast.warning('ID Saluran dan Server ID pesan wajib diisi')
+      const btn = document.getElementById('btn-ch-react')
+      btn.disabled = true
+      try {
+        const res = await fetch('/api/channels/react', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channelJid, serverId, emoji })
+        })
+        const data = await res.json()
+        if (!data.ok) return Toast.error(data.message || 'Gagal react')
+        Toast.success(data.message || 'Reaksi terkirim!')
+      } catch {
+        Toast.error('Gagal koneksi ke server')
+      } finally {
+        btn.disabled = false
+      }
+    }
+
+    function escapeCh(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')
+    }
+  </script>
+</body>
+</html>

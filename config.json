@@ -68,7 +68,11 @@
         "broadcast_contact",
         "media",
         "story",
-        "schedule"
+        "schedule",
+        "spintext",
+        "poll_broadcast",
+        "ptv_broadcast",
+        "antibanned_basic"
       ]
     },
     "lite": {
@@ -85,7 +89,15 @@
         "media",
         "story",
         "schedule",
-        "auto_broadcast"
+        "auto_broadcast",
+        "spintext",
+        "poll_broadcast",
+        "ptv_broadcast",
+        "event_broadcast",
+        "antibanned_basic",
+        "antibanned_shield",
+        "autoreply",
+        "channel_join"
       ]
     },
     "pro": {
@@ -104,7 +116,17 @@
         "schedule",
         "auto_broadcast",
         "blacklist",
-        "export"
+        "export",
+        "spintext",
+        "poll_broadcast",
+        "ptv_broadcast",
+        "event_broadcast",
+        "album_broadcast",
+        "antibanned_basic",
+        "antibanned_shield",
+        "autoreply",
+        "channel_join",
+        "channel_full"
       ]
     },
     "business": {
@@ -123,7 +145,17 @@
         "schedule",
         "auto_broadcast",
         "blacklist",
-        "export"
+        "export",
+        "spintext",
+        "poll_broadcast",
+        "ptv_broadcast",
+        "event_broadcast",
+        "album_broadcast",
+        "antibanned_basic",
+        "antibanned_shield",
+        "autoreply",
+        "channel_join",
+        "channel_full"
       ]
     },
     "premium": {
@@ -142,7 +174,17 @@
         "schedule",
         "auto_broadcast",
         "blacklist",
-        "export"
+        "export",
+        "spintext",
+        "poll_broadcast",
+        "ptv_broadcast",
+        "event_broadcast",
+        "album_broadcast",
+        "antibanned_basic",
+        "antibanned_shield",
+        "autoreply",
+        "channel_join",
+        "channel_full"
       ]
     }
   },

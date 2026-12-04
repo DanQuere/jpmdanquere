@@ -58,6 +58,20 @@
       <span class="nav-label">Kirim WA Story</span>
     </a>
 
+    <a href="/autoreply" class="nav-item <%= page === 'autoreply' ? 'active' : '' %>">
+      <span class="nav-icon" style="<%= page === 'autoreply' ? '' : 'color:#34c759' %>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8M8 14h5"/></svg>
+      </span>
+      <span class="nav-label">Auto-Reply 24/7 <span class="badge" style="background:rgba(52,199,89,0.16);color:#34c759;font-size:9px;padding:1px 5px;border-radius:10px;margin-left:4px">NEW</span></span>
+    </a>
+
+    <a href="/channels" class="nav-item <%= page === 'channels' ? 'active' : '' %>">
+      <span class="nav-icon" style="<%= page === 'channels' ? '' : 'color:#06b6d4' %>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+      </span>
+      <span class="nav-label">Saluran WA <span class="badge" style="background:rgba(6,182,212,0.16);color:#06b6d4;font-size:9px;padding:1px 5px;border-radius:10px;margin-left:4px">NEW</span></span>
+    </a>
+
     <a href="/history" class="nav-item <%= page === 'history' ? 'active' : '' %>">
       <span class="nav-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -115,7 +129,7 @@
       <span class="nav-icon" style="<%= page === 'changelog' ? '' : 'color:var(--blue, #007aff)' %>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
       </span>
-      <span class="nav-label">Changelog &amp; Update <span class="badge" style="background:rgba(0,122,255,0.15); color:var(--blue, #007aff); font-size:9.5px; padding:1px 6px; border-radius:10px; margin-left:4px">v2.5</span></span>
+      <span class="nav-label">Changelog &amp; Update <span class="badge" style="background:rgba(0,122,255,0.18); color:var(--blue, #007aff); font-size:9.5px; padding:1px 6px; border-radius:10px; margin-left:4px">v3.0</span></span>
     </a>
 
     <% if (user && (user.role === 'admin' || user.isAdmin === true)) { %>

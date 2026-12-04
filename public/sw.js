@@ -3,7 +3,7 @@
  * Mendukung instalasi aplikasi (PWA / APK Web App)
  */
 
-const CACHE_NAME = 'danquere-pwa-v2'
+const CACHE_NAME = 'danquere-pwa-v3'
 const STATIC_ASSETS = [
   '/',
   '/site.webmanifest',

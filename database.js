@@ -125,6 +125,7 @@ export function initDatabase() {
     path.join(DATA_DIR, 'scheduled.json'),
     path.join(DATA_DIR, 'payments.json'),
     path.join(DATA_DIR, 'referrals.json'),
+    path.join(DATA_DIR, 'autoreplies.json'),
   ]
   for (const f of extraFiles) {
     if (!fs.existsSync(f)) fs.writeFileSync(f, '[]')
@@ -1054,5 +1055,74 @@ export const ReferralsDB = {
     }
 
     return { ok: true, qualified: true }
+  }
+}
+
+// ---- AutoReply Rules DB ----
+const AUTOREPLY_FILE = path.join(DATA_DIR, 'autoreplies.json')
+
+function _readAutoReplies() {
+  try { return JSON.parse(fs.readFileSync(AUTOREPLY_FILE, 'utf8')) } catch { return [] }
+}
+function _writeAutoReplies(data) {
+  fs.writeFileSync(AUTOREPLY_FILE, JSON.stringify(data, null, 2))
+}
+
+export const AutoReplyDB = {
+  getAll() { return _readAutoReplies() },
+  getByUserId(userId) {
+    return _readAutoReplies().filter(r => r.userId === userId)
+  },
+  findById(userId, id) {
+    return _readAutoReplies().find(r => r.userId === userId && r.id === id) || null
+  },
+  add(userId, rule) {
+    const all = _readAutoReplies()
+    const entry = {
+      id: uuidv4(),
+      userId,
+      keyword: String(rule.keyword || '').trim(),
+      matchType: ['exact', 'startsWith', 'contains'].includes(rule.matchType) ? rule.matchType : 'contains',
+      scope: ['private', 'group', 'all'].includes(rule.scope) ? rule.scope : 'private',
+      response: String(rule.response || '').trim(),
+      cooldownSec: Math.min(3600, Math.max(15, parseInt(rule.cooldownSec, 10) || 60)),
+      enabled: rule.enabled !== false,
+      hitCount: 0,
+      createdAt: new Date().toISOString()
+    }
+    all.unshift(entry)
+    _writeAutoReplies(all)
+    return entry
+  },
+  update(userId, id, fields) {
+    const all = _readAutoReplies()
+    const idx = all.findIndex(r => r.userId === userId && r.id === id)
+    if (idx === -1) return null
+    const updated = { ...all[idx] }
+    if (fields.keyword !== undefined) updated.keyword = String(fields.keyword).trim()
+    if (fields.matchType !== undefined && ['exact', 'startsWith', 'contains'].includes(fields.matchType)) updated.matchType = fields.matchType
+    if (fields.scope !== undefined && ['private', 'group', 'all'].includes(fields.scope)) updated.scope = fields.scope
+    if (fields.response !== undefined) updated.response = String(fields.response).trim()
+    if (fields.cooldownSec !== undefined) updated.cooldownSec = Math.min(3600, Math.max(15, parseInt(fields.cooldownSec, 10) || 60))
+    if (fields.enabled !== undefined) updated.enabled = Boolean(fields.enabled)
+    updated.updatedAt = new Date().toISOString()
+    all[idx] = updated
+    _writeAutoReplies(all)
+    return updated
+  },
+  incrementHit(userId, id) {
+    const all = _readAutoReplies()
+    const idx = all.findIndex(r => r.userId === userId && r.id === id)
+    if (idx === -1) return
+    all[idx].hitCount = (all[idx].hitCount || 0) + 1
+    all[idx].lastHitAt = new Date().toISOString()
+    _writeAutoReplies(all)
+  },
+  remove(userId, id) {
+    const all = _readAutoReplies()
+    const next = all.filter(r => !(r.userId === userId && r.id === id))
+    if (next.length === all.length) return false
+    _writeAutoReplies(next)
+    return true
   }
 }

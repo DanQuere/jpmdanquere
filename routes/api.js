@@ -5,15 +5,15 @@ import path from 'path'
 import fs from 'fs'
 import crypto from 'crypto'
 import { fileURLToPath } from 'url'
-import { Users, ContactsDB, Templates, BroadcastHistory, Blacklist, Scheduled } from '../database.js'
+import { Users, ContactsDB, Templates, BroadcastHistory, Blacklist, Scheduled, AutoReplyDB } from '../database.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 import { requireAuth } from '../middleware/auth.js'
-import { connectUser, disconnectUser, stopBot, startBot, restartBot, getStatus, getSession, clearSession, getGroups, getGroupDetail, getGroupMembers, broadcastToGroups, broadcastToContacts, isBroadcasting, pauseBroadcast, resumeBroadcast, stopBroadcast, getBroadcastStatus, continueBroadcastSession, startAutoBC, stopAutoBC, pauseAutoBC, resumeAutoBC, getAutoBCStatus, postStory, getAllBotsStatus, stopBotById, startBotById, restartBotById, disconnectBotById, updateBotSettingsById, extractInviteCode, clearGroupsCache, getPublicBotsMonitoringData } from '../bot/manager.js'
+import { connectUser, disconnectUser, stopBot, startBot, restartBot, getStatus, getSession, clearSession, getGroups, getGroupDetail, getGroupMembers, broadcastToGroups, broadcastToContacts, isBroadcasting, pauseBroadcast, resumeBroadcast, stopBroadcast, getBroadcastStatus, continueBroadcastSession, startAutoBC, stopAutoBC, pauseAutoBC, resumeAutoBC, getAutoBCStatus, postStory, getAllBotsStatus, stopBotById, startBotById, restartBotById, disconnectBotById, updateBotSettingsById, extractInviteCode, clearGroupsCache, getPublicBotsMonitoringData, checkWhatsAppNumbers, getSubscribedChannels, joinChannelsByLinks, postToChannel, fetchChannelMessages, reactToChannelMessage } from '../bot/manager.js'
 import { uploadToTop4top, uploadToVyDrive } from '../lib/top4top.js'
-import { checkFeature, getDailyQuota, checkBotLimit, getHistoryDays, getUserPlanConfig, getDailySearchQuota, incrementDailySearchCount, getDailyHidetagQuota, getDailyStoryQuota } from '../lib/plan.js'
+import { checkFeature, getDailyQuota, checkBotLimit, getHistoryDays, getUserPlanConfig, getDailySearchQuota, incrementDailySearchCount, getDailyHidetagQuota, getDailyStoryQuota, getAutoReplyLimit, getUserCapabilities } from '../lib/plan.js'
 import { logUserActivity, clearUserActivities } from '../lib/activity.js'
 
 const router = Router()
@@ -214,7 +214,12 @@ router.get('/groups/:jid/detail', async (req, res) => {
 })
 
 router.post('/groups/broadcast', async (req, res) => {
-  const { jids, message, delay, delayMax, mediaType, mediaUrl, mediaFilename, hidetag } = req.body
+  const {
+    jids, message, delay, delayMax, mediaType, mediaUrl, mediaFilename, hidetag,
+    pollName, pollOptions, pollMultiple,
+    eventName, eventDesc, eventStartTime, eventEndTime, eventLocation,
+    albumItems, useSpintext, antiBannedMode, simulateTyping, batchRest, batchSize, batchRestSec, warmUp
+  } = req.body
   const delayMinMs = parseInt(delay, 10) * 1000 || 3000
   const delayMaxMs = parseInt(delayMax, 10) * 1000 || delayMinMs
   const result = await broadcastToGroups(req.session.userId, jids, message, delayMinMs, {
@@ -225,6 +230,16 @@ router.post('/groups/broadcast', async (req, res) => {
     delayMax: delayMaxMs,
     broadcastType: 'group',
     hidetag: Boolean(hidetag),
+    pollName, pollOptions, pollMultiple: Boolean(pollMultiple),
+    eventName, eventDesc, eventStartTime, eventEndTime, eventLocation,
+    albumItems,
+    useSpintext: Boolean(useSpintext),
+    antiBannedMode: antiBannedMode || 'none',
+    simulateTyping: Boolean(simulateTyping),
+    batchRest: Boolean(batchRest),
+    batchSize: parseInt(batchSize, 10) || 15,
+    batchRestSec: parseInt(batchRestSec, 10) || 40,
+    warmUp: Boolean(warmUp)
   })
   res.json(result)
 })
@@ -236,13 +251,15 @@ router.get('/user/quotas', (req, res) => {
   const hidetagQuota = getDailyHidetagQuota(user)
   const storyQuota = getDailyStoryQuota(user)
   const msgQuota = getDailyQuota(user)
+  const capabilities = getUserCapabilities(user)
   res.json({
     ok: true,
     plan: planCfg._key || 'free',
     planName: planCfg.name || 'Free',
     hidetag: hidetagQuota,
     story: storyQuota,
-    messages: msgQuota
+    messages: msgQuota,
+    capabilities
   })
 })
 
@@ -321,7 +338,12 @@ router.get('/contacts/broadcast/status', (req, res) => {
 })
 
 router.post('/contacts/broadcast', async (req, res) => {
-  const { jids, message, delay, delayMax, mediaType, mediaUrl, mediaFilename } = req.body
+  const {
+    jids, message, delay, delayMax, mediaType, mediaUrl, mediaFilename,
+    pollName, pollOptions, pollMultiple,
+    eventName, eventDesc, eventStartTime, eventEndTime, eventLocation,
+    albumItems, useSpintext, antiBannedMode, simulateTyping, batchRest, batchSize, batchRestSec, warmUp
+  } = req.body
   if (!Array.isArray(jids) || jids.length === 0) {
     return res.status(400).json({ ok: false, message: 'Pilih atau masukkan minimal 1 nomor target' })
   }
@@ -349,7 +371,24 @@ router.post('/contacts/broadcast', async (req, res) => {
     delayMin: delayMinMs,
     delayMax: delayMaxMs,
     broadcastType: 'contact',
+    pollName, pollOptions, pollMultiple: Boolean(pollMultiple),
+    eventName, eventDesc, eventStartTime, eventEndTime, eventLocation,
+    albumItems,
+    useSpintext: Boolean(useSpintext),
+    antiBannedMode: antiBannedMode || 'none',
+    simulateTyping: Boolean(simulateTyping),
+    batchRest: Boolean(batchRest),
+    batchSize: parseInt(batchSize, 10) || 15,
+    batchRestSec: parseInt(batchRestSec, 10) || 40,
+    warmUp: Boolean(warmUp)
   })
+  res.json(result)
+})
+
+// ── WA Number Checker (Bulk Filter Nomor Aktif) ──────────────────────────────
+router.post('/contacts/check-wa', async (req, res) => {
+  const { numbers } = req.body
+  const result = await checkWhatsAppNumbers(req.session.userId, numbers)
   res.json(result)
 })
 
@@ -885,6 +924,88 @@ router.post('/group-finder/join', async (req, res) => {
       message: 'Tautan grup tidak valid atau kadaluarsa. Silakan coba cari tautan grup yang lain.'
     })
   }
+})
+
+// ── Auto-Reply Keyword 24/7 (Lite: 5, Pro: 25, Business/Premium: Unlimited) ──
+
+router.get('/autoreply', (req, res) => {
+  const user = Users.findById(req.session.userId)
+  const rules = AutoReplyDB.getByUserId(req.session.userId)
+  const limit = getAutoReplyLimit(user)
+  const cap = getUserCapabilities(user)
+  res.json({ ok: true, rules, limit, enabledFeature: cap.autoReply })
+})
+
+router.post('/autoreply', (req, res) => {
+  const user = Users.findById(req.session.userId)
+  const fc = checkFeature(user, 'autoreply')
+  if (!fc.ok) return res.json({ ok: false, message: fc.message })
+
+  const limit = getAutoReplyLimit(user)
+  const existing = AutoReplyDB.getByUserId(req.session.userId)
+  if (limit !== -1 && existing.length >= limit) {
+    return res.json({
+      ok: false,
+      message: `Batas aturan Auto-Reply paket Anda sudah penuh (${existing.length}/${limit}). Upgrade ke Pro (25 aturan) atau Business (Unlimited).`
+    })
+  }
+
+  const { keyword, matchType, scope, response, cooldownSec } = req.body
+  if (!keyword || !String(keyword).trim()) return res.json({ ok: false, message: 'Kata kunci wajib diisi' })
+  if (!response || !String(response).trim()) return res.json({ ok: false, message: 'Pesan balasan wajib diisi' })
+
+  const rule = AutoReplyDB.add(req.session.userId, { keyword, matchType, scope, response, cooldownSec })
+  res.json({ ok: true, rule })
+})
+
+router.patch('/autoreply/:id', (req, res) => {
+  const user = Users.findById(req.session.userId)
+  const fc = checkFeature(user, 'autoreply')
+  if (!fc.ok) return res.json({ ok: false, message: fc.message })
+
+  const updated = AutoReplyDB.update(req.session.userId, req.params.id, req.body || {})
+  if (!updated) return res.json({ ok: false, message: 'Aturan auto-reply tidak ditemukan' })
+  res.json({ ok: true, rule: updated })
+})
+
+router.delete('/autoreply/:id', (req, res) => {
+  const removed = AutoReplyDB.remove(req.session.userId, req.params.id)
+  if (!removed) return res.json({ ok: false, message: 'Aturan tidak ditemukan' })
+  res.json({ ok: true })
+})
+
+// ── Saluran / WhatsApp Channel Manager (Lite: Join, Pro+: Full Post & React) ─
+
+router.get('/channels', async (req, res) => {
+  const user = Users.findById(req.session.userId)
+  const cap = getUserCapabilities(user)
+  const result = await getSubscribedChannels(req.session.userId)
+  res.json({ ...result, capabilities: cap })
+})
+
+router.post('/channels/join', async (req, res) => {
+  const { links } = req.body
+  const result = await joinChannelsByLinks(req.session.userId, links)
+  res.json(result)
+})
+
+router.post('/channels/post', async (req, res) => {
+  const { channelJid, mediaType, message, mediaUrl, pollName, pollOptions, pollMultiple } = req.body
+  const result = await postToChannel(req.session.userId, channelJid, {
+    mediaType, message, mediaUrl, pollName, pollOptions, pollMultiple: Boolean(pollMultiple)
+  })
+  res.json(result)
+})
+
+router.get('/channels/:jid/messages', async (req, res) => {
+  const result = await fetchChannelMessages(req.session.userId, decodeURIComponent(req.params.jid), req.query.count || 10)
+  res.json(result)
+})
+
+router.post('/channels/react', async (req, res) => {
+  const { channelJid, serverId, emoji } = req.body
+  const result = await reactToChannelMessage(req.session.userId, channelJid, serverId, emoji)
+  res.json(result)
 })
 
 export default router

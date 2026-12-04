@@ -158,7 +158,18 @@
 
           <div id="bc-body">
             <!-- Form -->
+            <% const cap = (typeof capabilities !== 'undefined' && capabilities) ? capabilities : {} %>
+            <% const wcq = cap.waCheckQuota || { limit: 10, remaining: 10 } %>
             <div id="bc-form" class="section-card-body" style="display:flex;flex-direction:column;gap:14px">
+
+              <% if (!cap.broadcastContact) { %>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;background:rgba(245,158,11,.09);border:1px solid rgba(245,158,11,.28);border-radius:10px">
+                  <div style="font-size:12.5px;color:var(--text-2);line-height:1.45">
+                    <strong style="color:#f59e0b">Broadcast Private Kontak khusus Basic+</strong> — Anda tetap bisa memakai <strong>WA Number Checker</strong> (<%= wcq.limit === -1 ? 'Unlimited' : (wcq.remaining + '/' + wcq.limit + ' nomor/hari') %>) untuk filter nomor aktif!
+                  </div>
+                  <a href="/pricing" class="btn btn-primary btn-sm" style="text-decoration:none;white-space:nowrap">Upgrade Basic &rarr;</a>
+                </div>
+              <% } %>
 
               <!-- ── Target Selector: Manual / File Auto-Detect vs Kontak Tersimpan ── -->
               <div class="target-selector-card">
@@ -209,13 +220,20 @@
 
                   <!-- Action Buttons -->
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+                    <button type="button" id="btn-check-wa" class="btn btn-sm" style="background:rgba(52,199,89,.14);color:var(--green);border:1px solid rgba(52,199,89,.3);font-size:12px;font-weight:700" onclick="runWaNumberChecker()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:13px;height:13px;margin-right:4px"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                      Cek Nomor WA Aktif
+                    </button>
+                    <span id="wa-check-quota-badge" class="badge" style="font-size:10.5px;background:rgba(52,199,89,.12);color:var(--green)">
+                      Kuota: <%= wcq.limit === -1 ? 'Unlimited' : ((wcq.remaining ?? 0) + '/' + (wcq.limit ?? 10) + ' hari ini') %>
+                    </span>
                     <button type="button" id="btn-format-targets" class="btn btn-ghost btn-sm" style="font-size:12px" onclick="formatTargetNumbers()">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;margin-right:4px"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                      Format &amp; Rapikan Nomor
+                      Format &amp; Rapikan
                     </button>
                     <button type="button" id="btn-save-targets-to-db" class="btn btn-ghost btn-sm" style="color:var(--blue);font-size:12px" onclick="saveTargetsToContacts()">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;margin-right:4px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                      Simpan ke Buku Kontak
+                      Simpan ke Kontak
                     </button>
                     <button type="button" id="btn-clear-targets" class="btn btn-ghost btn-sm" style="color:var(--red);font-size:12px;margin-left:auto" onclick="clearTargetInput()">
                       Bersihkan
@@ -232,8 +250,23 @@
                     </div>
                     <span class="badge" id="saved-target-status-badge" style="background:var(--blue-dim);color:var(--blue);font-size:12px">0 kontak terpilih</span>
                   </div>
-                  <div style="margin-top:10px;display:flex;gap:8px">
+                  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
                     <button type="button" class="btn btn-ghost btn-sm" onclick="scrollToContactsList()">Lihat Daftar Kontak di Bawah</button>
+                    <button type="button" id="btn-check-wa-saved" class="btn btn-sm" style="background:rgba(52,199,89,.14);color:var(--green);border:1px solid rgba(52,199,89,.3);font-size:12px;font-weight:700" onclick="runWaNumberChecker()">
+                      Filter Nomor WA Aktif
+                    </button>
+                  </div>
+                </div>
+
+                <!-- WA Number Checker Results Bar -->
+                <div id="wa-check-result-box" style="display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(52,199,89,.08);border:1px solid rgba(52,199,89,.25)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                    <div id="wa-check-summary" style="font-size:12.5px;color:var(--text-1);line-height:1.45"></div>
+                    <div style="display:flex;gap:7px;flex-wrap:wrap">
+                      <button type="button" id="btn-apply-active-wa" class="btn btn-primary btn-sm" onclick="applyActiveWaNumbers()">Pakai Hanya Nomor Aktif</button>
+                      <button type="button" class="btn btn-ghost btn-sm" onclick="copyActiveWaNumbers()">Salin Aktif</button>
+                      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('wa-check-result-box').style.display='none'">&times;</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -249,20 +282,27 @@
 
               <!-- Media type -->
               <div>
-                <div class="form-label">Tipe Pesan</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap" id="bc-type-tabs">
-                  <button class="btn btn-sm bc-type-btn active" data-type="text">Teks</button>
-                  <button class="btn btn-sm bc-type-btn" data-type="image">Foto</button>
-                  <button class="btn btn-sm bc-type-btn" data-type="video">Video</button>
-                  <button class="btn btn-sm bc-type-btn" data-type="audio">Audio</button>
-                  <button class="btn btn-sm bc-type-btn" data-type="voice">Voice Note</button>
-                  <button class="btn btn-sm bc-type-btn" data-type="document">Dokumen</button>
+                <div class="form-label" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+                  <span>Tipe Pesan</span>
+                  <span style="font-size:11px;color:var(--text-3)">Paket: <strong style="color:var(--blue)"><%= cap.planName || 'Free' %></strong></span>
+                </div>
+                <div style="display:flex;gap:7px;flex-wrap:wrap" id="bc-type-tabs">
+                  <button type="button" class="btn btn-sm bc-type-btn active" data-type="text">Teks</button>
+                  <button type="button" class="btn btn-sm bc-type-btn" data-type="image" <%- !cap.media ? 'data-locked="1" data-req="Basic+"' : '' %>>Foto<% if (!cap.media) { %> <span style="opacity:.7;font-size:10px">Basic+</span><% } %></button>
+                  <button type="button" class="btn btn-sm bc-type-btn" data-type="video" <%- !cap.media ? 'data-locked="1" data-req="Basic+"' : '' %>>Video<% if (!cap.media) { %> <span style="opacity:.7;font-size:10px">Basic+</span><% } %></button>
+                  <button type="button" class="btn btn-sm bc-type-btn" data-type="audio" <%- !cap.media ? 'data-locked="1" data-req="Basic+"' : '' %>>Audio<% if (!cap.media) { %> <span style="opacity:.7;font-size:10px">Basic+</span><% } %></button>
+                  <button type="button" class="btn btn-sm bc-type-btn" data-type="voice" <%- !cap.media ? 'data-locked="1" data-req="Basic+"' : '' %>>Voice Note<% if (!cap.media) { %> <span style="opacity:.7;font-size:10px">Basic+</span><% } %></button>
+                  <button type="button" class="btn btn-sm bc-type-btn" data-type="document" <%- !cap.media ? 'data-locked="1" data-req="Basic+"' : '' %>>Dokumen<% if (!cap.media) { %> <span style="opacity:.7;font-size:10px">Basic+</span><% } %></button>
+                  <button type="button" class="btn btn-sm bc-type-btn" data-type="ptv" <%- !cap.ptv ? 'data-locked="1" data-req="Basic+"' : '' %>>Video Bulat<% if (!cap.ptv) { %> <span style="opacity:.7;font-size:10px">Basic+</span><% } else { %> <span style="color:#06b6d4;font-size:9.5px;font-weight:700">NEW</span><% } %></button>
+                  <button type="button" class="btn btn-sm bc-type-btn" data-type="poll" <%- !cap.poll ? 'data-locked="1" data-req="Basic+"' : '' %>>Polling<% if (!cap.poll) { %> <span style="opacity:.7;font-size:10px">Basic+</span><% } else { %> <span style="color:#06b6d4;font-size:9.5px;font-weight:700">NEW</span><% } %></button>
+                  <button type="button" class="btn btn-sm bc-type-btn" data-type="event" <%- !cap.event ? 'data-locked="1" data-req="Lite+"' : '' %>>Event<% if (!cap.event) { %> <span style="opacity:.7;font-size:10px">Lite+</span><% } else { %> <span style="color:#34c759;font-size:9.5px;font-weight:700">NEW</span><% } %></button>
+                  <button type="button" class="btn btn-sm bc-type-btn" data-type="album" <%- !cap.album ? 'data-locked="1" data-req="Pro+"' : '' %>>Album (2-8)<% if (!cap.album) { %> <span style="opacity:.7;font-size:10px">Pro+</span><% } else { %> <span style="color:#c084fc;font-size:9.5px;font-weight:700">PRO</span><% } %></button>
                 </div>
               </div>
 
               <!-- Media upload -->
               <div id="bc-media-section" style="display:none;flex-direction:column;gap:10px">
-                <div class="form-label">Upload Media <span style="color:var(--text-3);font-weight:400">(upload ke CDN → kirim via URL)</span></div>
+                <div class="form-label" id="bc-media-title">Upload Media <span style="color:var(--text-3);font-weight:400">(upload ke CDN → kirim via URL)</span></div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
                   <label class="btn btn-ghost btn-sm" style="cursor:pointer">
                     Pilih File
@@ -274,12 +314,102 @@
                 <div id="bc-media-preview" style="display:none"></div>
               </div>
 
+              <!-- Poll section (Basic+) -->
+              <div id="bc-poll-section" style="display:none;flex-direction:column;gap:10px;padding:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px">
+                <div style="font-size:13px;font-weight:700;color:var(--text)">Buat Polling Interaktif Private Chat</div>
+                <div>
+                  <div class="form-label">Pertanyaan Polling</div>
+                  <input id="bc-poll-name" type="text" class="form-input" maxlength="255" placeholder="Contoh: Kakak lebih nyaman dihubungi jam berapa?" />
+                </div>
+                <div>
+                  <div class="form-label">Pilihan Jawaban <span style="font-weight:400;color:var(--text-3)">(1 pilihan per baris, 2–12 opsi unik)</span></div>
+                  <textarea id="bc-poll-options" class="form-input" rows="4" placeholder="Pagi (09.00 - 12.00)&#10;Siang (13.00 - 17.00)&#10;Malam (19.00 - 21.00)"></textarea>
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:var(--text-2);user-select:none">
+                  <input type="checkbox" id="bc-poll-multiple" style="width:16px;height:16px;accent-color:var(--blue)" />
+                  <span>Izinkan pilih lebih dari 1 opsi jawaban</span>
+                </label>
+              </div>
+
+              <!-- Event section (Lite+) -->
+              <div id="bc-event-section" style="display:none;flex-direction:column;gap:10px;padding:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px">
+                <div style="font-size:13px;font-weight:700;color:var(--text)">Buat Kartu Undangan Event / Acara (RSVP)</div>
+                <div>
+                  <div class="form-label">Nama Acara *</div>
+                  <input id="bc-event-name" type="text" class="form-input" maxlength="120" placeholder="Contoh: Webinar &amp; Promo Eksklusif Member" />
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+                  <div>
+                    <div class="form-label">Waktu Mulai *</div>
+                    <input id="bc-event-start" type="datetime-local" class="form-input" />
+                  </div>
+                  <div>
+                    <div class="form-label">Waktu Selesai (opsional)</div>
+                    <input id="bc-event-end" type="datetime-local" class="form-input" />
+                  </div>
+                </div>
+                <div>
+                  <div class="form-label">Lokasi / Link Meeting (opsional)</div>
+                  <input id="bc-event-location" type="text" class="form-input" maxlength="140" placeholder="Contoh: Google Meet / Zoom / Alamat Outlet" />
+                </div>
+                <div>
+                  <div class="form-label">Deskripsi Acara (opsional)</div>
+                  <textarea id="bc-event-desc" class="form-input" rows="3" maxlength="500" placeholder="Detail agenda &amp; benefit peserta…"></textarea>
+                </div>
+              </div>
+
+              <!-- Album Media section (Pro+) -->
+              <div id="bc-album-section" style="display:none;flex-direction:column;gap:10px;padding:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <div style="font-size:13px;font-weight:700;color:var(--text)">Album Media (2–8 Foto/Video dalam 1 Bubble)</div>
+                  <span id="bc-album-count" class="badge" style="background:rgba(192,132,252,.15);color:#c084fc">0 / 8 item</span>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <label class="btn btn-primary btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+                    + Upload Foto/Video
+                    <input id="bc-album-file-input" type="file" accept="image/*,video/*" multiple style="display:none" />
+                  </label>
+                  <span id="bc-album-status" style="font-size:12px;color:var(--text-3)">Pilih 2–8 gambar/video sekaligus</span>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <select id="bc-album-url-type" class="form-input" style="width:105px;font-size:12.5px;padding:7px 8px">
+                    <option value="image">Foto</option>
+                    <option value="video">Video</option>
+                  </select>
+                  <input id="bc-album-url-input" type="url" class="form-input" placeholder="Atau tempel URL foto/video lalu klik Tambah…" style="flex:1;min-width:170px;font-size:12.5px" />
+                  <button type="button" id="btn-add-album-url" class="btn btn-ghost btn-sm">+ Tambah</button>
+                </div>
+                <div id="bc-album-list" style="display:flex;flex-direction:column;gap:8px"></div>
+              </div>
+
               <!-- Message -->
-              <div>
+              <div id="bc-msg-wrap">
                 <div class="form-label" id="bc-msg-label">Pesan</div>
                 <textarea id="bc-msg" class="form-input" rows="5"
                   placeholder="Ketik pesan broadcast di sini... (multi-paragraf didukung)"
                   style="resize:vertical;min-height:110px;font-size:14px;line-height:1.7;white-space:pre-wrap"></textarea>
+
+                <!-- SpinText & Dynamic Variables (Basic+) -->
+                <div style="margin-top:10px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <label style="display:inline-flex;align-items:center;gap:7px;cursor:<%= cap.spintext ? 'pointer' : 'not-allowed' %>;user-select:none">
+                      <input type="checkbox" id="chk-spintext" style="width:16px;height:16px;accent-color:var(--blue)" <%= !cap.spintext ? 'disabled' : '' %> />
+                      <span style="font-size:12.5px;font-weight:700;color:var(--text)">SpinText &amp; Personalisasi Otomatis</span>
+                      <span class="badge" style="font-size:10px;background:rgba(0,122,255,.14);color:var(--blue)">Basic+</span>
+                    </label>
+                    <% if (!cap.spintext) { %>
+                      <a href="/pricing" style="font-size:11.5px;color:var(--blue);font-weight:600;text-decoration:none">Upgrade Basic+ &rarr;</a>
+                    <% } %>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                    <span style="font-size:11px;color:var(--text-3)">Sisipkan cepat:</span>
+                    <button type="button" class="btn btn-ghost btn-sm spin-chip" data-insert="{Halo|Hai|Assalamualaikum}" style="font-size:11px;padding:3px 8px;height:auto">{Halo|Hai}</button>
+                    <button type="button" class="btn btn-ghost btn-sm spin-chip" data-insert="{{nama}}" style="font-size:11px;padding:3px 8px;height:auto">{{nama}}</button>
+                    <button type="button" class="btn btn-ghost btn-sm spin-chip" data-insert="{{tanggal}}" style="font-size:11px;padding:3px 8px;height:auto">{{tanggal}}</button>
+                    <button type="button" class="btn btn-ghost btn-sm spin-chip" data-insert="{{jam}}" style="font-size:11px;padding:3px 8px;height:auto">{{jam}}</button>
+                    <button type="button" class="btn btn-ghost btn-sm spin-chip" data-insert="{{kode}}" style="font-size:11px;padding:3px 8px;height:auto">{{kode}}</button>
+                  </div>
+                </div>
               </div>
 
               <!-- Delay random -->
@@ -306,6 +436,41 @@
                     <input type="checkbox" id="chk-select-all-c" style="width:15px;height:15px;cursor:pointer;accent-color:var(--blue)" />
                     <span id="chk-select-all-lbl-c">Pilih Semua</span>
                   </label>
+                </div>
+              </div>
+
+              <!-- Anti-Banned & Anti-Spam Shield Selector -->
+              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <div style="width:32px;height:32px;border-radius:8px;background:rgba(52,199,89,0.14);display:flex;align-items:center;justify-content:center;color:var(--green);flex-shrink:0">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div>
+                      <div style="font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                        Anti-Banned &amp; Anti-Spam Shield
+                        <span class="badge" style="font-size:10px;background:rgba(52,199,89,.15);color:var(--green)">v3.0</span>
+                      </div>
+                      <div style="font-size:11.5px;color:var(--text-3);margin-top:2px">
+                        Simulasi mengetik, jeda acak manusiawi &amp; istirahat batch otomatis untuk broadcast japri yang aman.
+                      </div>
+                    </div>
+                  </div>
+                  <select id="bc-antibanned-mode" class="form-input" style="font-size:12.5px;padding:7px 10px;min-width:220px;max-width:100%">
+                    <option value="none">Standar (Delay Min–Max saja)</option>
+                    <option value="basic" <%= !cap.antiBannedBasic ? 'disabled' : '' %>>Anti-Banned Basic — Typing + Jitter <%= !cap.antiBannedBasic ? '(Basic+)' : '' %></option>
+                    <option value="shield" <%= !cap.antiBannedShield ? 'disabled' : '' %>>Full Shield — Typing + Batch Rest <%= !cap.antiBannedShield ? '(Lite+)' : '' %></option>
+                    <option value="warmup" <%= !cap.antiBannedShield ? 'disabled' : '' %>>Mode Warm-Up Nomor Baru (Maks 30) <%= !cap.antiBannedShield ? '(Lite+)' : '' %></option>
+                  </select>
+                </div>
+                <div id="bc-shield-extra" style="display:none;gap:10px;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px dashed var(--border)">
+                  <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)">
+                    <span>Istirahat tiap</span>
+                    <input id="bc-batch-size" type="number" class="form-input" min="5" max="50" value="15" style="width:64px;padding:5px;text-align:center;font-size:12.5px" />
+                    <span>pesan, selama</span>
+                    <input id="bc-batch-rest-sec" type="number" class="form-input" min="15" max="180" value="40" style="width:64px;padding:5px;text-align:center;font-size:12.5px" />
+                    <span>detik</span>
+                  </div>
                 </div>
               </div>
 
@@ -558,7 +723,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="/js/main.js"></script></script>
-  <script src="/js/contacts.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/contacts.js?v=3.0.0"></script>
 </body>
 </html>

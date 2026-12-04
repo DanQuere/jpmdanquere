@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/dashboard.css?v=2.0.0" />
+  <style>
+    .ar-grid { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .ar-grid { grid-template-columns: 1fr; } }
+    .ar-rule-item {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .ar-rule-item:last-child { border-bottom: none; }
+    .ar-rule-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .ar-kw-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700;
+      padding: 3px 9px; border-radius: 7px; background: var(--blue-dim); color: var(--blue);
+    }
+    .ar-meta-pill {
+      font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 100px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+    }
+    .ar-reply-preview {
+      font-size: 12.5px; color: var(--text-2); line-height: 1.5; white-space: pre-wrap;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px;
+    }
+    .spin-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .spin-chip {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 7px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+      cursor: pointer; font-family: 'JetBrains Mono', monospace;
+    }
+    .spin-chip:hover { border-color: var(--blue); color: var(--blue); }
+  </style>
+</head>
+<body class="app-body">
+
+  <%- include('partials/navbar', { user, page }) %>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title">Auto-Reply 24/7</div>
+          <div class="topbar-sub">Balas otomatis chat masuk berbasis kata kunci + anti-spam cooldown</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <% const limitText = capabilities.autoReplyLimit === -1 ? 'Unlimited' : (capabilities.autoReplyLimit === 0 ? 'Terkunci' : `${rules.length}/${capabilities.autoReplyLimit} Aturan`) %>
+        <span class="badge" style="background:rgba(0,122,255,.14);color:var(--blue);border:1px solid rgba(0,122,255,.24)" id="ar-quota-badge">
+          <%= limitText %>
+        </span>
+      </div>
+    </header>
+
+    <div class="page-content fade-in">
+
+      <% if (!capabilities.autoReply) { %>
+        <div class="home-upgrade-strip" style="margin-bottom:18px">
+          <div class="home-upgrade-left">
+            <div class="home-upgrade-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div>
+              <div class="home-upgrade-title">Auto-Reply Keyword Tersedia Mulai Paket Lite</div>
+              <div class="home-upgrade-desc">
+                Paket Lite: maks 5 aturan · Pro: 25 aturan · Business &amp; Premium: Unlimited. Lengkapi alur Broadcast &rarr; Closing otomatis 24/7!
+              </div>
+            </div>
+          </div>
+          <a href="/pricing" class="home-upgrade-cta">Upgrade ke Lite+ &rarr;</a>
+        </div>
+      <% } %>
+
+      <% if (botStatus !== 'connected') { %>
+        <div class="bot-warning-banner">
+          <div class="bot-warning-banner-body">
+            <div class="bot-warning-banner-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="bot-warning-banner-content">
+              <div class="bot-warning-banner-title">Bot WhatsApp Belum Aktif</div>
+              <div class="bot-warning-banner-desc">Aturan tetap bisa disimpan sekarang, dan akan langsung berjalan otomatis begitu bot terhubung.</div>
+            </div>
+          </div>
+          <a href="/connect" class="btn btn-sm bot-warning-banner-btn">Hubungkan Bot</a>
+        </div>
+      <% } %>
+
+      <div class="ar-grid">
+        <!-- Form Tambah Aturan -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Tambah Aturan Baru
+            </div>
+          </div>
+          <form class="section-card-body" id="ar-form" style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <label class="form-label">Kata Kunci (Keyword)</label>
+              <input type="text" id="ar-keyword" class="form-input" placeholder="Contoh: harga, order, info, daftar" required <%= !capabilities.autoReply ? 'disabled' : '' %> />
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div>
+                <label class="form-label">Pencocokan</label>
+                <select id="ar-match" class="form-input" <%= !capabilities.autoReply ? 'disabled' : '' %>>
+                  <option value="contains">Mengandung kata</option>
+                  <option value="exact">Persis sama</option>
+                  <option value="startsWith">Diawali kata</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Target Chat</label>
+                <select id="ar-scope" class="form-input" <%= !capabilities.autoReply ? 'disabled' : '' %>>
+                  <option value="private">Chat Pribadi (DM)</option>
+                  <option value="group">Hanya Grup</option>
+                  <option value="all">Semua Chat</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">Anti-Spam Cooldown per Pengirim (detik)</label>
+              <input type="number" id="ar-cooldown" class="form-input" min="15" max="3600" value="60" <%= !capabilities.autoReply ? 'disabled' : '' %> />
+              <div style="font-size:11px;color:var(--text-3);margin-top:3px">Mencegah bot dibanjiri spam dari pengirim yang sama (min. 15 detik).</div>
+            </div>
+
+            <div>
+              <label class="form-label">Pesan Balasan Otomatis</label>
+              <textarea id="ar-response" class="form-input" rows="4" placeholder="{Halo|Hai} {{nama}}! Terima kasih sudah menghubungi kami. Daftar harga terbaru..." required <%= !capabilities.autoReply ? 'disabled' : '' %>></textarea>
+              <div class="spin-chips">
+                <span class="spin-chip" onclick="insertArToken('{{nama}}')">+ {{nama}}</span>
+                <span class="spin-chip" onclick="insertArToken('{Halo|Hai|Permisi}')">+ {Halo|Hai}</span>
+                <span class="spin-chip" onclick="insertArToken('{{tanggal}}')">+ {{tanggal}}</span>
+                <span class="spin-chip" onclick="insertArToken('{{jam}}')">+ {{jam}}</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="ar-submit-btn" <%= !capabilities.autoReply ? 'disabled' : '' %>>
+              Simpan Aturan Auto-Reply
+            </button>
+          </form>
+        </div>
+
+        <!-- Daftar Aturan -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Daftar Aturan (<span id="ar-count"><%= rules.length %></span>)
+            </div>
+          </div>
+          <div id="ar-list">
+            <% if (!rules.length) { %>
+              <div style="text-align:center;padding:38px 18px;color:var(--text-3)">
+                <div style="font-size:14px;font-weight:700;color:var(--text-2);margin-bottom:4px">Belum Ada Aturan Auto-Reply</div>
+                <div style="font-size:12px">Tambahkan kata kunci seperti <code>harga</code> atau <code>order</code> agar bot membalas otomatis 24/7.</div>
+              </div>
+            <% } else { %>
+              <% rules.forEach(r => { %>
+                <div class="ar-rule-item" id="ar-item-<%= r.id %>">
+                  <div class="ar-rule-top">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                      <span class="ar-kw-badge"><%= r.keyword %></span>
+                      <span class="ar-meta-pill"><%= r.matchType === 'exact' ? 'Persis' : r.matchType === 'startsWith' ? 'Diawali' : 'Mengandung' %></span>
+                      <span class="ar-meta-pill"><%= r.scope === 'private' ? 'DM' : r.scope === 'group' ? 'Grup' : 'Semua' %></span>
+                      <span class="ar-meta-pill">CD <%= r.cooldownSec || 60 %>d</span>
+                      <span class="ar-meta-pill" style="color:var(--green)"><%= r.hitCount || 0 %>x terbalas</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+                        <input type="checkbox" <%= r.enabled ? 'checked' : '' %> onchange="toggleArRule('<%= r.id %>', this.checked)" style="accent-color:var(--blue);width:16px;height:16px" />
+                        <span>Aktif</span>
+                      </label>
+                      <button type="button" class="btn btn-danger btn-sm" style="padding:4px 9px;font-size:11px" onclick="deleteArRule('<%= r.id %>')">Hapus</button>
+                    </div>
+                  </div>
+                  <div class="ar-reply-preview"><%= r.response %></div>
+                </div>
+              <% }) %>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/js/main.js?v=1.0.3"></script>
+  <script>
+    function insertArToken(tok) {
+      const ta = document.getElementById('ar-response')
+      if (!ta || ta.disabled) return
+      const start = ta.selectionStart || ta.value.length
+      const end = ta.selectionEnd || ta.value.length
+      ta.value = ta.value.slice(0, start) + tok + ta.value.slice(end)
+      ta.focus()
+      ta.selectionStart = ta.selectionEnd = start + tok.length
+    }
+
+    document.getElementById('ar-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const btn = document.getElementById('ar-submit-btn')
+      const keyword = document.getElementById('ar-keyword').value.trim()
+      const matchType = document.getElementById('ar-match').value
+      const scope = document.getElementById('ar-scope').value
+      const cooldownSec = parseInt(document.getElementById('ar-cooldown').value, 10) || 60
+      const response = document.getElementById('ar-response').value.trim()
+      if (!keyword || !response) return Toast.warning('Kata kunci & balasan wajib diisi')
+
+      btn.disabled = true
+      try {
+        const res = await fetch('/api/autoreply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keyword, matchType, scope, cooldownSec, response })
+        })
+        const data = await res.json()
+        if (!data.ok) {
+          Toast.error(data.message || 'Gagal menambah aturan')
+        } else {
+          Toast.success('Aturan Auto-Reply berhasil ditambahkan!')
+          setTimeout(() => location.reload(), 350)
+        }
+      } catch {
+        Toast.error('Gagal menghubungi server')
+      } finally {
+        btn.disabled = false
+      }
+    })
+
+    async function toggleArRule(id, enabled) {
+      try {
+        const res = await fetch('/api/autoreply/' + encodeURIComponent(id), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled })
+        })
+        const data = await res.json()
+        if (!data.ok) return Toast.error(data.message || 'Gagal mengubah status')
+        Toast.success(enabled ? 'Aturan diaktifkan' : 'Aturan dinonaktifkan')
+      } catch {
+        Toast.error('Gagal koneksi ke server')
+      }
+    }
+
+    async function deleteArRule(id) {
+      if (!await Dialog.confirm('Hapus aturan auto-reply ini?', { title: 'Hapus Aturan?', okText: 'Hapus', danger: true })) return
+      try {
+        const res = await fetch('/api/autoreply/' + encodeURIComponent(id), { method: 'DELETE' })
+        const data = await res.json()
+        if (!data.ok) return Toast.error(data.message || 'Gagal menghapus')
+        document.getElementById('ar-item-' + id)?.remove()
+        const c = document.getElementById('ar-count')
+        if (c) c.textContent = Math.max(0, (parseInt(c.textContent, 10) || 1) - 1)
+        Toast.success('Aturan dihapus')
+      } catch {
+        Toast.error('Gagal koneksi ke server')
+      }
+    }
+  </script>
+</body>
+</html>

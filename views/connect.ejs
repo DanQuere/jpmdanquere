@@ -481,6 +481,54 @@
                   </div>
                 </div>
               </div>
+
+              <!-- Auto Join Saluran / Channel WA (Lite+) -->
+              <% const canAutoJoinCh = typeof capabilities !== 'undefined' && capabilities && capabilities.channelJoin %>
+              <div class="feature-row" style="flex-direction:column;align-items:stretch;gap:12px">
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px">
+                  <div class="feature-info">
+                    <div class="feature-icon" style="background:rgba(6,182,212,.14);color:#06b6d4">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+                    </div>
+                    <div>
+                      <div class="feature-name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                        Auto Join Saluran WA
+                        <span class="badge" style="font-size:10px;padding:2px 6px;background:rgba(6,182,212,.15);color:#06b6d4">v3.0 · Lite+</span>
+                      </div>
+                      <div class="feature-desc">Otomatis follow Saluran (Channel) jika mendeteksi link <code>whatsapp.com/channel/...</code> di chat (rate-limit aman 12 dtk)</div>
+                    </div>
+                  </div>
+                  <% if (canAutoJoinCh) { %>
+                    <label class="switch">
+                      <input type="checkbox" id="sw-autojoin-ch-<%= bot.sessionId %>" onchange="toggleBotSetting('<%= bot.sessionId %>', 'autoJoinChannel', this.checked, this, 'autojoin-ch-sub-<%= bot.sessionId %>'); toggleAutoJoinChSub('<%= bot.sessionId %>', this.checked)" <%= st.autoJoinChannel ? 'checked' : '' %>>
+                      <span class="slider"></span>
+                    </label>
+                  <% } else { %>
+                    <a href="/pricing" class="btn btn-sm" style="background:rgba(6,182,212,.14);color:#06b6d4;border:1px solid rgba(6,182,212,.3);font-size:11px;white-space:nowrap;text-decoration:none">Upgrade Lite+</a>
+                  <% } %>
+                </div>
+
+                <% if (canAutoJoinCh) { %>
+                <div id="autojoin-ch-sub-<%= bot.sessionId %>" style="display:<%= st.autoJoinChannel ? 'flex' : 'none' %>;flex-direction:column;gap:10px;padding:12px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.06);border-radius:10px;margin-top:2px">
+                  <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+                    <div style="flex:1;min-width:170px">
+                      <div style="font-size:11px;font-weight:600;color:var(--text-2);margin-bottom:4px">Sumber Link Saluran (Filter)</div>
+                      <select class="form-input" style="font-size:12px;padding:6px 10px;border-radius:8px" onchange="toggleBotSetting('<%= bot.sessionId %>', 'autoJoinChannelFilterMode', this.value)">
+                        <option value="all" <%= (st.autoJoinChannelFilterMode||'all')==='all'?'selected':'' %>>Semua (Japri &amp; Grup)</option>
+                        <option value="private_only" <%= st.autoJoinChannelFilterMode==='private_only'?'selected':'' %>>Hanya Japri / DM</option>
+                        <option value="group_only" <%= st.autoJoinChannelFilterMode==='group_only'?'selected':'' %>>Hanya di Grup</option>
+                      </select>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                      <span style="font-size:11px;color:var(--text-3)">
+                        Kuota: <strong style="color:#06b6d4"><%= capabilities.channelJoinQuota && capabilities.channelJoinQuota.limit === -1 ? 'Unlimited' : ((capabilities.channelJoinQuota?.remaining ?? 0) + '/' + (capabilities.channelJoinQuota?.limit ?? 5) + ' hari ini') %></strong>
+                      </span>
+                      <a href="/channels" style="font-size:11.5px;color:var(--blue);font-weight:600;text-decoration:none">Buka Kelola Saluran WA &rarr;</a>
+                    </div>
+                  </div>
+                </div>
+                <% } %>
+              </div>
             </div>
           </div>
         </div>
@@ -619,6 +667,6 @@
   </main>
 
   <script src="/js/main.js"></script>
-  <script src="/js/connect.js"></script>
+  <script src="/js/connect.js?v=3.0.0"></script>
 </body>
 </html>

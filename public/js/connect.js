@@ -424,7 +424,12 @@ function toggleAutoJoinSub(sessionId, show) {
   if (el) el.style.display = show ? 'flex' : 'none'
 }
 
-async function toggleBotSetting(sessionId, key, value) {
+function toggleAutoJoinChSub(sessionId, show) {
+  const el = document.getElementById(`autojoin-ch-sub-${sessionId}`)
+  if (el) el.style.display = show ? 'flex' : 'none'
+}
+
+async function toggleBotSetting(sessionId, key, value, el, subId) {
   try {
     const res = await fetch(`/api/bots/${sessionId}/settings`, {
       method: 'POST',
@@ -443,14 +448,22 @@ async function toggleBotSetting(sessionId, key, value) {
         autoJoinFilterMode: 'Filter Auto Join',
         autoJoinOwnerNumber: 'Nomor Owner Notifikasi',
         autoJoinNotifyOwner: 'Notifikasi Owner',
-        autoJoinReplySender: 'Balas Pengirim Link'
+        autoJoinReplySender: 'Balas Pengirim Link',
+        autoJoinChannel: 'Auto Join Saluran WA',
+        autoJoinChannelFilterMode: 'Filter Auto Join Saluran'
       }
       let valStr = typeof value === 'boolean' ? (value ? 'AKTIF' : 'NONAKTIF') : value || '(dikosongkan)'
       Toast.success(`${labels[key] || key}: ${valStr}`)
     } else {
+      if (el && el.type === 'checkbox') el.checked = !value
+      if (subId) {
+        const subEl = document.getElementById(subId)
+        if (subEl) subEl.style.display = !value ? 'flex' : 'none'
+      }
       Toast.error(data.message || 'Gagal mengubah pengaturan')
     }
   } catch (err) {
+    if (el && el.type === 'checkbox') el.checked = !value
     Toast.error('Gagal menghubungi server')
   }
 }

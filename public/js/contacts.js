@@ -479,7 +479,7 @@ async function loadHistory() {
 
 function historyRow(h) {
   const typeLabel = { group: 'Grup', contact: 'Private' }[h.type] || h.type
-  const mediaIcon = { text:'Teks', image:'Foto', video:'Video', audio:'Audio', voice:'Voice', document:'Dok' }[h.mediaType] || 'Teks'
+  const mediaIcon = { text:'Teks', image:'Foto', video:'Video', ptv:'PTV', audio:'Audio', voice:'Voice', document:'Dok', poll:'Poll', event:'Event', album:'Album' }[h.mediaType] || 'Teks'
   const date = new Date(h.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
   const rate = h.total > 0 ? Math.round((h.sent || 0) / h.total * 100) : 0
   const status = h.status || 'completed'
@@ -568,9 +568,15 @@ window.deleteContactHistory = async function(historyId) {
 }
 
 // ── Media type switching ──────────────────────────────────────────────────────
+let albumItemsC = []
+
 document.querySelectorAll('#bc-type-tabs .bc-type-btn').forEach(btn => {
   if (btn.disabled) return
   btn.addEventListener('click', () => {
+    if (btn.dataset.locked === '1') {
+      Toast.warning(`Fitur ini membutuhkan paket ${btn.dataset.req || 'berbayar'}. Upgrade di menu Pilih Plan!`)
+      return
+    }
     document.querySelectorAll('#bc-type-tabs .bc-type-btn').forEach(b => b.classList.remove('active'))
     btn.classList.add('active')
     currentMediaType = btn.dataset.type
@@ -579,17 +585,37 @@ document.querySelectorAll('#bc-type-tabs .bc-type-btn').forEach(btn => {
 })
 
 function applyMediaType() {
-  const section  = document.getElementById('bc-media-section')
-  const msgLabel = document.getElementById('bc-msg-label')
-  const fileInput = document.getElementById('bc-file-input')
-  if (currentMediaType === 'text') {
-    if (section) section.style.display = 'none'
-    if (msgLabel) msgLabel.textContent = 'Pesan'
-  } else {
-    if (section) section.style.display = 'flex'
-    if (msgLabel) msgLabel.textContent = ['audio','voice'].includes(currentMediaType) ? 'Keterangan (opsional)' : 'Caption (opsional)'
+  const section      = document.getElementById('bc-media-section')
+  const mediaTitle   = document.getElementById('bc-media-title')
+  const pollSection  = document.getElementById('bc-poll-section')
+  const eventSection = document.getElementById('bc-event-section')
+  const albumSection = document.getElementById('bc-album-section')
+  const msgWrap      = document.getElementById('bc-msg-wrap')
+  const msgLabel     = document.getElementById('bc-msg-label')
+  const fileInput    = document.getElementById('bc-file-input')
+
+  const isSingleMedia = ['image', 'video', 'ptv', 'audio', 'voice', 'document'].includes(currentMediaType)
+
+  if (section)      section.style.display      = isSingleMedia ? 'flex' : 'none'
+  if (pollSection)  pollSection.style.display  = currentMediaType === 'poll' ? 'flex' : 'none'
+  if (eventSection) eventSection.style.display = currentMediaType === 'event' ? 'flex' : 'none'
+  if (albumSection) albumSection.style.display = currentMediaType === 'album' ? 'flex' : 'none'
+  if (msgWrap)      msgWrap.style.display      = ['poll', 'event'].includes(currentMediaType) ? 'none' : ''
+
+  if (mediaTitle) {
+    mediaTitle.innerHTML = currentMediaType === 'ptv'
+      ? 'Upload Video Bulat (PTV) <span style="color:var(--text-3);font-weight:400">(MP4 rasio 1:1 / vertikal, disarankan &le; 60 detik)</span>'
+      : 'Upload Media <span style="color:var(--text-3);font-weight:400">(upload ke CDN &rarr; kirim via URL)</span>'
   }
-  const accepts = { image:'image/*', video:'video/*', audio:'audio/*', voice:'audio/*', document:'.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar' }
+  if (msgLabel) {
+    if (currentMediaType === 'text') msgLabel.textContent = 'Pesan'
+    else if (currentMediaType === 'album') msgLabel.textContent = 'Caption Utama Album (opsional — tampil di media pertama)'
+    else if (currentMediaType === 'ptv') msgLabel.textContent = 'Catatan Internal (opsional — PTV tidak menampilkan caption di WA)'
+    else if (['audio','voice'].includes(currentMediaType)) msgLabel.textContent = 'Keterangan (opsional)'
+    else msgLabel.textContent = 'Caption (opsional)'
+  }
+
+  const accepts = { image:'image/*', video:'video/*', ptv:'video/mp4,video/*', audio:'audio/*', voice:'audio/*', document:'.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar' }
   if (fileInput) fileInput.accept = accepts[currentMediaType] || ''
   uploadedMediaUrl = ''; uploadedFilename = ''
   const status  = document.getElementById('bc-upload-status')
@@ -598,6 +624,195 @@ function applyMediaType() {
   if (status)  { status.textContent = 'Belum ada file'; status.style.color = '' }
   if (preview) { preview.style.display = 'none'; preview.innerHTML = '' }
   if (urlInput) urlInput.value = ''
+}
+
+// ── Album Media helpers (Pro+) ────────────────────────────────────────────────
+function renderAlbumListC() {
+  const list = document.getElementById('bc-album-list')
+  const cnt  = document.getElementById('bc-album-count')
+  if (cnt) cnt.textContent = `${albumItemsC.length} / 8 item`
+  if (!list) return
+  if (!albumItemsC.length) {
+    list.innerHTML = '<div style="font-size:12px;color:var(--text-3);padding:6px 0">Belum ada media di album (minimal 2 foto/video).</div>'
+    return
+  }
+  list.innerHTML = albumItemsC.map((it, idx) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:9px;flex-wrap:wrap">
+      <span class="badge" style="font-size:10px;background:${it.type === 'video' ? 'rgba(245,158,11,.15);color:#f59e0b' : 'rgba(0,122,255,.14);color:var(--blue)'}">${idx + 1}. ${it.type === 'video' ? 'Video' : 'Foto'}</span>
+      <input type="text" class="form-input" value="${escAttr(it.caption || '')}" placeholder="Caption item #${idx + 1} (opsional)" oninput="updateAlbumCaptionC(${idx}, this.value)" style="flex:1;min-width:140px;font-size:12px;padding:5px 8px" />
+      <a href="${escAttr(it.url)}" target="_blank" style="font-size:11px;color:var(--blue);text-decoration:none;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(it.name || 'Lihat')}</a>
+      <button type="button" class="btn btn-ghost btn-sm" style="color:var(--red);padding:3px 8px" onclick="removeAlbumItemC(${idx})">&times;</button>
+    </div>
+  `).join('')
+}
+window.updateAlbumCaptionC = (idx, val) => { if (albumItemsC[idx]) albumItemsC[idx].caption = val }
+window.removeAlbumItemC = (idx) => { albumItemsC.splice(idx, 1); renderAlbumListC() }
+
+document.getElementById('bc-album-file-input')?.addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || [])
+  if (!files.length) return
+  const statusEl = document.getElementById('bc-album-status')
+  for (const file of files) {
+    if (albumItemsC.length >= 8) { Toast.warning('Maksimal 8 foto/video per Album'); break }
+    if (statusEl) { statusEl.textContent = `Mengupload "${file.name}"…`; statusEl.style.color = 'var(--blue)' }
+    const form = new FormData()
+    form.append('file', file)
+    try {
+      const res  = await fetch('/api/upload/media', { method: 'POST', body: form })
+      const data = await res.json()
+      if (!data.ok) { Toast.error(`Gagal upload ${file.name}: ${data.message}`); continue }
+      const isVid = (file.type || '').startsWith('video/') || /\.(mp4|mov|mkv|webm)$/i.test(file.name)
+      albumItemsC.push({ type: isVid ? 'video' : 'image', url: data.url, caption: '', name: file.name })
+      renderAlbumListC()
+    } catch (err) {
+      Toast.error(`Error upload ${file.name}: ${err.message}`)
+    }
+  }
+  if (statusEl) { statusEl.textContent = `${albumItemsC.length} item siap dikirim`; statusEl.style.color = 'var(--green)' }
+  e.target.value = ''
+})
+
+document.getElementById('btn-add-album-url')?.addEventListener('click', () => {
+  if (albumItemsC.length >= 8) { Toast.warning('Maksimal 8 foto/video per Album'); return }
+  const urlEl  = document.getElementById('bc-album-url-input')
+  const typeEl = document.getElementById('bc-album-url-type')
+  const url = urlEl?.value.trim() || ''
+  if (!url) { Toast.warning('Masukkan URL foto/video terlebih dahulu'); return }
+  albumItemsC.push({ type: typeEl?.value === 'video' ? 'video' : 'image', url, caption: '', name: url.split('/').pop() || 'URL' })
+  if (urlEl) urlEl.value = ''
+  renderAlbumListC()
+})
+renderAlbumListC()
+
+// ── SpinText chips & Anti-Banned selector ─────────────────────────────────────
+document.querySelectorAll('.spin-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const chk = document.getElementById('chk-spintext')
+    if (chk && chk.disabled) {
+      Toast.warning('Fitur SpinText & Variabel membutuhkan paket Basic+. Upgrade di menu Pilih Plan!')
+      return
+    }
+    if (chk && !chk.checked) chk.checked = true
+    const ta = document.getElementById('bc-msg')
+    if (!ta) return
+    const ins = btn.dataset.insert || ''
+    const start = ta.selectionStart ?? ta.value.length
+    const end   = ta.selectionEnd ?? ta.value.length
+    ta.value = ta.value.slice(0, start) + ins + ta.value.slice(end)
+    ta.focus()
+    ta.selectionStart = ta.selectionEnd = start + ins.length
+  })
+})
+
+document.getElementById('bc-antibanned-mode')?.addEventListener('change', (e) => {
+  const extra = document.getElementById('bc-shield-extra')
+  if (extra) extra.style.display = e.target.value === 'shield' ? 'flex' : 'none'
+})
+
+// ── Smart WA Number Checker ───────────────────────────────────────────────────
+let _lastWaCheckActive = []
+
+window.runWaNumberChecker = async function() {
+  let rawList = []
+  if (activeTargetMode === 'manual') {
+    const ta = document.getElementById('bc-target-manual')
+    const extracted = extractAllTargets(ta ? ta.value : '')
+    rawList = extracted.numbers || []
+  } else {
+    const source = selectedJids.size > 0
+      ? allContacts.filter(c => selectedJids.has(c.jid))
+      : allContacts
+    rawList = source.map(c => c.phone || '').filter(Boolean)
+  }
+
+  if (!rawList.length) {
+    Toast.warning(activeTargetMode === 'manual'
+      ? 'Masukkan atau upload daftar nomor terlebih dahulu untuk dicek'
+      : 'Belum ada kontak dengan nomor HP yang bisa dicek')
+    return
+  }
+
+  const btn1 = document.getElementById('btn-check-wa')
+  const btn2 = document.getElementById('btn-check-wa-saved')
+  const orig1 = btn1 ? btn1.innerHTML : ''
+  const orig2 = btn2 ? btn2.innerHTML : ''
+  if (btn1) { btn1.disabled = true; btn1.textContent = `Mengecek ${rawList.length} nomor…` }
+  if (btn2) { btn2.disabled = true; btn2.textContent = `Mengecek ${rawList.length} nomor…` }
+
+  try {
+    const res = await fetch('/api/contacts/check-wa', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ numbers: rawList })
+    })
+    const data = await res.json()
+    if (!data.ok) {
+      Toast.error(data.message || 'Gagal mengecek nomor WA')
+      return
+    }
+
+    _lastWaCheckActive = data.active || []
+    const inactiveCount = (data.inactive || []).length
+    const activeCount = _lastWaCheckActive.length
+
+    const qBadge = document.getElementById('wa-check-quota-badge')
+    if (qBadge && data.quota) {
+      qBadge.textContent = data.quota.limit === -1
+        ? 'Kuota: Unlimited'
+        : `Kuota: ${data.quota.remaining}/${data.quota.limit} hari ini`
+    }
+
+    const box = document.getElementById('wa-check-result-box')
+    const summary = document.getElementById('wa-check-summary')
+    const applyBtn = document.getElementById('btn-apply-active-wa')
+    if (summary) {
+      const truncNote = data.truncatedByQuota
+        ? `<div style="font-size:11.5px;color:#f59e0b;margin-top:2px">Sebagian nomor terpotong batas kuota harian (dicek ${data.checkedCount} dari ${rawList.length}). Upgrade ke Pro untuk Unlimited!</div>`
+        : ''
+      summary.innerHTML = `<strong style="color:var(--green)">${activeCount} nomor AKTIF di WhatsApp</strong> · <span style="color:var(--red)">${inactiveCount} tidak terdaftar</span> (dari ${data.checkedCount} dicek)${truncNote}`
+    }
+    if (applyBtn) {
+      applyBtn.disabled = activeCount === 0
+      applyBtn.textContent = `Pakai Hanya Nomor Aktif (${activeCount})`
+    }
+    if (box) box.style.display = ''
+    Toast.success(`Selesai: ${activeCount} aktif, ${inactiveCount} tidak aktif`)
+  } catch (err) {
+    Toast.error('Gagal menghubungi server: ' + err.message)
+  } finally {
+    if (btn1) { btn1.disabled = false; btn1.innerHTML = orig1 }
+    if (btn2) { btn2.disabled = false; btn2.innerHTML = orig2 }
+  }
+}
+
+window.applyActiveWaNumbers = function() {
+  if (!_lastWaCheckActive.length) {
+    Toast.warning('Tidak ada nomor aktif untuk diterapkan')
+    return
+  }
+  if (activeTargetMode === 'manual') {
+    const ta = document.getElementById('bc-target-manual')
+    if (ta) {
+      ta.value = _lastWaCheckActive.map(x => x.phone).join('\n')
+      ta.dispatchEvent(new Event('input'))
+    }
+    Toast.success(`Daftar target diperbarui: ${_lastWaCheckActive.length} nomor WA aktif siap broadcast!`)
+  } else {
+    const activePhoneSet = new Set(_lastWaCheckActive.map(x => x.phone))
+    selectedJids.clear()
+    allContacts.forEach(c => {
+      if (c.phone && activePhoneSet.has(c.phone)) selectedJids.add(c.jid)
+    })
+    renderContacts()
+    Toast.success(`${selectedJids.size} kontak WA aktif terpilih untuk broadcast!`)
+  }
+}
+
+window.copyActiveWaNumbers = function() {
+  if (!_lastWaCheckActive.length) { Toast.warning('Tidak ada nomor aktif'); return }
+  const txt = _lastWaCheckActive.map(x => x.phone).join('\n')
+  navigator.clipboard?.writeText(txt).then(() => Toast.success(`${_lastWaCheckActive.length} nomor aktif disalin!`))
+    .catch(() => Toast.error('Gagal menyalin ke clipboard'))
 }
 
 // File upload
@@ -621,7 +836,7 @@ document.getElementById('bc-file-input')?.addEventListener('change', async (e) =
     if (urlInput) urlInput.value = data.url
     if (preview) {
       if (currentMediaType === 'image') preview.innerHTML = `<img src="${data.url}" style="max-width:240px;border-radius:8px;border:1px solid var(--border)">`
-      else if (currentMediaType === 'video') preview.innerHTML = `<video src="${data.url}" controls style="max-width:300px;border-radius:8px"></video>`
+      else if (currentMediaType === 'video' || currentMediaType === 'ptv') preview.innerHTML = `<video src="${data.url}" controls style="max-width:260px;border-radius:${currentMediaType === 'ptv' ? '50%' : '8px'}"></video>`
       else if (['audio','voice'].includes(currentMediaType)) preview.innerHTML = `<audio src="${data.url}" controls style="width:100%"></audio>`
       preview.style.display = preview.innerHTML ? '' : 'none'
     }
@@ -641,10 +856,37 @@ document.getElementById('btn-broadcast-c')?.addEventListener('click', async () =
   const delayMin  = parseInt(document.getElementById('bc-delay-min')?.value, 10) || 3
   const delayMax  = parseInt(document.getElementById('bc-delay-max')?.value, 10) || delayMin
   const finalUrl  = uploadedMediaUrl || document.getElementById('bc-media-url')?.value?.trim() || ''
+  const singleMediaTypes = ['image', 'video', 'ptv', 'audio', 'voice', 'document']
+
+  let pollName, pollOptions, pollMultiple
+  let eventName, eventDesc, eventStartTime, eventEndTime, eventLocation
 
   if (currentMediaType === 'text' && !msg.trim()) { Toast.warning('Ketik pesan terlebih dahulu'); return }
-  if (currentMediaType !== 'text' && !finalUrl)   { Toast.warning('Upload file atau masukkan URL media'); return }
-  if (selectedJids.size === 0) { Toast.warning('Pilih minimal 1 kontak'); return }
+  if (singleMediaTypes.includes(currentMediaType) && !finalUrl) { Toast.warning('Upload file atau masukkan URL media'); return }
+
+  if (currentMediaType === 'poll') {
+    pollName = document.getElementById('bc-poll-name')?.value.trim() || ''
+    pollOptions = (document.getElementById('bc-poll-options')?.value || '').split('\n').map(s => s.trim()).filter(Boolean)
+    pollMultiple = document.getElementById('bc-poll-multiple')?.checked || false
+    if (!pollName) { Toast.warning('Isi pertanyaan polling terlebih dahulu'); return }
+    if (new Set(pollOptions).size < 2 || new Set(pollOptions).size > 12) {
+      Toast.warning('Polling wajib memiliki 2 sampai 12 pilihan jawaban unik'); return
+    }
+  }
+  if (currentMediaType === 'event') {
+    eventName = document.getElementById('bc-event-name')?.value.trim() || ''
+    eventStartTime = document.getElementById('bc-event-start')?.value || ''
+    eventEndTime = document.getElementById('bc-event-end')?.value || ''
+    eventLocation = document.getElementById('bc-event-location')?.value.trim() || ''
+    eventDesc = document.getElementById('bc-event-desc')?.value.trim() || ''
+    if (!eventName) { Toast.warning('Nama acara/event wajib diisi'); return }
+    if (!eventStartTime) { Toast.warning('Waktu mulai acara wajib diisi'); return }
+  }
+  if (currentMediaType === 'album') {
+    if (albumItemsC.length < 2 || albumItemsC.length > 8) {
+      Toast.warning('Album Media wajib berisi 2 sampai 8 foto/video'); return
+    }
+  }
 
   let targetJids = [];
   if (activeTargetMode === 'manual') {
@@ -663,14 +905,46 @@ document.getElementById('btn-broadcast-c')?.addEventListener('click', async () =
     targetJids = [...selectedJids];
   }
 
-  const typeLabel = {text:'Teks',image:'Foto',video:'Video',audio:'Audio',voice:'Voice Note',document:'Dokumen'}[currentMediaType];
-  if (!await Dialog.confirm(`Broadcast Private [${typeLabel}] ke ${targetJids.length} nomor target\nDelay: ${delayMin}–${delayMax}s (random)`, { title: 'Kirim Broadcast?' })) return
+  const abMode = document.getElementById('bc-antibanned-mode')?.value || 'none'
+  const isWarmUp = abMode === 'warmup'
+  const isShield = abMode === 'shield'
+  const isBasicAB = abMode === 'basic'
+  const batchSize = parseInt(document.getElementById('bc-batch-size')?.value, 10) || 15
+  const batchRestSec = parseInt(document.getElementById('bc-batch-rest-sec')?.value, 10) || 40
+  const useSpintext = document.getElementById('chk-spintext')?.checked || false
+
+  const typeLabel = {
+    text:'Teks', image:'Foto', video:'Video', ptv:'Video Bulat (PTV)',
+    audio:'Audio', voice:'Voice Note', document:'Dokumen',
+    poll:'Polling', event:'Event', album:`Album (${albumItemsC.length} media)`
+  }[currentMediaType] || currentMediaType
+  const abLabel = { none:'Standar', basic:'Anti-Banned Basic', shield:'Full Shield', warmup:'Warm-Up (Maks 30)' }[abMode] || 'Standar'
+
+  if (!await Dialog.confirm(`Broadcast Private [${typeLabel}] ke ${isWarmUp && targetJids.length > 30 ? '30 (limit Warm-Up dari ' + targetJids.length + ')' : targetJids.length} nomor target\nDelay: ${delayMin}–${delayMax}s · Proteksi: ${abLabel}${useSpintext ? ' · SpinText Aktif' : ''}`, { title: 'Kirim Broadcast?' })) return
 
   const jids = targetJids;
   try {
     const res  = await fetch('/api/contacts/broadcast', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jids, message: msg, delay: delayMin, delayMax, mediaType: currentMediaType, mediaUrl: finalUrl || undefined, mediaFilename: uploadedFilename || undefined })
+      body: JSON.stringify({
+        jids, message: msg, delay: delayMin, delayMax,
+        mediaType: currentMediaType,
+        mediaUrl: finalUrl || undefined,
+        mediaFilename: uploadedFilename || undefined,
+        pollName, pollOptions, pollMultiple,
+        eventName, eventDesc,
+        eventStartTime: eventStartTime ? new Date(eventStartTime).toISOString() : undefined,
+        eventEndTime:   eventEndTime ? new Date(eventEndTime).toISOString() : undefined,
+        eventLocation,
+        albumItems: currentMediaType === 'album' ? albumItemsC.map(({ type, url, caption }) => ({ type, url, caption })) : undefined,
+        useSpintext,
+        antiBannedMode: isWarmUp ? 'shield' : abMode,
+        simulateTyping: isBasicAB || isShield || isWarmUp,
+        batchRest:      isShield || isWarmUp,
+        batchSize,
+        batchRestSec,
+        warmUp:         isWarmUp
+      })
     })
     const data = await res.json()
     if (!data.ok) { Toast.error(data.message || 'Gagal'); return }
@@ -773,7 +1047,7 @@ if (socket) {
     const sBtn   = document.getElementById('btn-bc-stop')
 
     // Pastikan progress container tampil jika sedang berjalan
-    if (data.type === 'sending' || data.type === 'sent' || data.type === 'failed' || data.type === 'start') {
+    if (data.type === 'sending' || data.type === 'sent' || data.type === 'failed' || data.type === 'start' || data.type === 'resting') {
       const progEl = document.getElementById('bc-progress')
       const formEl = document.getElementById('bc-form')
       if (progEl && progEl.style.display === 'none') {
@@ -794,6 +1068,10 @@ if (socket) {
     if (data.type === 'sending') {
       const label = jidLabel(data.jid)
       if (sub) sub.textContent = `[${data.current}/${data.total}] Mengirim ke ${label}…`
+    } else if (data.type === 'resting') {
+      const rMsg = data.reason || `Anti-Banned Shield: istirahat ${data.waitSec || 30} detik agar nomor aman…`
+      if (sub) sub.textContent = rMsg
+      appendLog(log, 'sent', `⏸ ${rMsg}`)
     } else if (data.type === 'sent') {
       appendLog(log, 'sent', `✓ ${jidLabel(data.jid)}`)
     } else if (data.type === 'failed') {

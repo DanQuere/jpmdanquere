@@ -1,8 +1,8 @@
 import { Router } from 'express'
-import { Users, Config, AdsDB, PaymentsDB, ContactsDB, BroadcastHistory, ReferralsDB, generateReferralCode } from '../database.js'
+import { Users, Config, AdsDB, PaymentsDB, ContactsDB, BroadcastHistory, ReferralsDB, AutoReplyDB, generateReferralCode } from '../database.js'
 import { requireAuth } from '../middleware/auth.js'
 import { getStatus, getSession, getAllBotsStatus } from '../bot/manager.js'
-import { getUserPlanConfig, getDailySearchQuota } from '../lib/plan.js'
+import { getUserPlanConfig, getDailySearchQuota, getUserCapabilities } from '../lib/plan.js'
 import { getUserActivities, getClientIp, parseUserAgent } from '../lib/activity.js'
 
 const router = Router()
@@ -47,9 +47,9 @@ router.get('/connect', (req, res) => {
   if (!user) return res.redirect('/login')
   const planCfg  = getUserPlanConfig(user)
   const allBots  = getAllBotsStatus(req.session.userId)
-  // backward compat — single-bot state for any code that still reads these
   const activeBot = allBots.find(b => b.status === 'connected' || b.status === 'connecting') || null
   const botStatus = activeBot ? activeBot.status : (allBots.find(b => b.status === 'stopped') ? 'stopped' : 'disconnected')
+  const capabilities = getUserCapabilities(user)
   res.render('connect', {
     title:      'Hubungkan Bot',
     user,
@@ -59,6 +59,7 @@ router.get('/connect', (req, res) => {
     planExpired: planCfg._expired || false,
     botStatus,
     activeBot,
+    capabilities,
     page: 'connect'
   })
 })
@@ -67,14 +68,50 @@ router.get('/groups', (req, res) => {
   const user      = Users.findById(req.session.userId)
   const activeBot = Users.getActiveBot(req.session.userId)
   const botStatus = getStatus(req.session.userId)
-  res.render('groups', { title: 'Grup WhatsApp', user, activeBot, botStatus, page: 'groups' })
+  const capabilities = getUserCapabilities(user)
+  res.render('groups', { title: 'Grup WhatsApp', user, activeBot, botStatus, capabilities, page: 'groups' })
 })
 
 router.get('/contacts', (req, res) => {
   const user      = Users.findById(req.session.userId)
   const activeBot = Users.getActiveBot(req.session.userId)
   const botStatus = getStatus(req.session.userId)
-  res.render('contacts', { title: 'Kontak & Broadcast Private', user, activeBot, botStatus, page: 'contacts' })
+  const capabilities = getUserCapabilities(user)
+  res.render('contacts', { title: 'Kontak & Broadcast Private', user, activeBot, botStatus, capabilities, page: 'contacts' })
+})
+
+router.get('/autoreply', (req, res) => {
+  const user = Users.findById(req.session.userId)
+  if (!user) return res.redirect('/login')
+  const activeBot = Users.getActiveBot(req.session.userId)
+  const botStatus = getStatus(req.session.userId)
+  const capabilities = getUserCapabilities(user)
+  const rules = AutoReplyDB.getByUserId(req.session.userId)
+  res.render('autoreply', {
+    title: 'Auto-Reply Keyword 24/7',
+    user,
+    activeBot,
+    botStatus,
+    capabilities,
+    rules,
+    page: 'autoreply'
+  })
+})
+
+router.get('/channels', (req, res) => {
+  const user = Users.findById(req.session.userId)
+  if (!user) return res.redirect('/login')
+  const activeBot = Users.getActiveBot(req.session.userId)
+  const botStatus = getStatus(req.session.userId)
+  const capabilities = getUserCapabilities(user)
+  res.render('channels', {
+    title: 'Saluran & Auto Join Channel WA',
+    user,
+    activeBot,
+    botStatus,
+    capabilities,
+    page: 'channels'
+  })
 })
 
 router.get('/group-finder', (req, res) => {

@@ -32,10 +32,26 @@ import crypto from 'crypto'
 import QRCode from 'qrcode'
 import { fileURLToPath } from 'url'
 import { v4 as uuidv4 } from 'uuid'
-import { Users, BroadcastHistory, ContactsDB } from '../database.js'
+import { Users, BroadcastHistory, ContactsDB, AutoReplyDB } from '../database.js'
 import { emitBotStatus, emitBroadcastProgress, emitAutoBCStatus } from '../socket.js'
 import handler from './handler.js'
-import { checkFeature, getDailyQuota, incrementDailyCount, needsWatermark, applyWatermark, getUserPlanConfig, getDailyHidetagQuota, incrementDailyHidetagCount, getDailyStoryQuota, incrementDailyStoryCount } from '../lib/plan.js'
+import {
+  checkFeature,
+  getDailyQuota,
+  incrementDailyCount,
+  needsWatermark,
+  applyWatermark,
+  getUserPlanConfig,
+  getDailyHidetagQuota,
+  incrementDailyHidetagCount,
+  getDailyStoryQuota,
+  incrementDailyStoryCount,
+  getDailyWaCheckQuota,
+  incrementDailyWaCheckCount,
+  getAutoReplyLimit,
+  getDailyChannelJoinQuota,
+  incrementDailyChannelJoinCount
+} from '../lib/plan.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname  = path.dirname(__filename)
@@ -385,6 +401,11 @@ export function getAllBotsStatus(userId) {
 
 /** Update settings bot berdasarkan sessionId */
 export async function updateBotSettingsById(userId, sessionId, newSettings) {
+  if (newSettings?.autoJoinChannel === true) {
+    const user = Users.findById(userId)
+    const fc = checkFeature(user, 'channel_join')
+    if (!fc.ok) return { ok: false, message: fc.message }
+  }
   const updated = Users.updateBotSettings(userId, sessionId, newSettings)
   if (!updated) return { ok: false, message: 'Bot tidak ditemukan' }
 
@@ -647,8 +668,77 @@ function _destroySession(sessionId, userId, dir, sock) {
   try { fs.rmSync(dir, { recursive: true, force: true }) } catch {}
 }
 
-// Recent joined invite codes cache to avoid join loops (5 minutes TTL per code)
+// Recent joined invite codes cache to avoid join loops (15 minutes TTL per code)
 const _recentJoinedCodes = new Set()
+// Anti-flood cooldown per session for auto join (min 12s between joins)
+const _lastAutoJoinAt = new Map()
+// Auto-reply anti-spam cooldown per session:sender:rule
+const _autoReplyCooldowns = new Map()
+
+/** Deteksi apakah teks memakai SpinText {a|b} atau variabel {{nama}} */
+export function hasSpinOrVars(text) {
+  if (!text || typeof text !== 'string') return false
+  return /\{[^{}|]+\|[^{}]+\}/.test(text) || /\{\{(nama|grup|tanggal|jam|kode)\}\}/i.test(text)
+}
+
+/** Resolve SpinText {a|b|c} + variabel dinamis {{nama}}, {{grup}}, {{tanggal}}, {{jam}}, {{kode}} */
+export function resolveSpinText(text, ctx = {}) {
+  if (!text || typeof text !== 'string') return ''
+  let out = text
+  // Resolve innermost {a|b|c} up to 10 passes safely
+  for (let pass = 0; pass < 10; pass++) {
+    const next = out.replace(/\{([^{}]+)\}/g, (full, inner) => {
+      if (!inner.includes('|')) return full
+      const opts = inner.split('|')
+      return opts[Math.floor(Math.random() * opts.length)]
+    })
+    if (next === out) break
+    out = next
+  }
+
+  const now = new Date()
+  const tanggal = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' })
+  const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+  const kode = crypto.randomBytes(2).toString('hex').toUpperCase()
+
+  out = out
+    .replace(/\{\{nama\}\}/gi, ctx.nama || 'Kak')
+    .replace(/\{\{grup\}\}/gi, ctx.grup || '')
+    .replace(/\{\{tanggal\}\}/gi, tanggal)
+    .replace(/\{\{jam\}\}/gi, jam)
+    .replace(/\{\{kode\}\}/gi, kode)
+
+  return out
+}
+
+/** Ekstrak seluruh invite code Saluran/Channel WhatsApp dari teks */
+export function extractAllChannelCodes(text) {
+  if (!text || typeof text !== 'string') return []
+  const regex = /(?:https?:\/\/)?(?:www\.)?(?:whatsapp\.com|wa\.me)\/channel\/([0-9A-Za-z_-]{15,40})/gi
+  const codes = []
+  let match
+  while ((match = regex.exec(text)) !== null) {
+    if (match[1] && !codes.includes(match[1])) {
+      codes.push(match[1])
+    }
+  }
+  return codes
+}
+
+function _extractMsgText(msg) {
+  const raw = msg?.message || {}
+  return (
+    raw.conversation ||
+    raw.extendedTextMessage?.text ||
+    raw.imageMessage?.caption ||
+    raw.videoMessage?.caption ||
+    raw.documentMessage?.caption ||
+    raw.buttonsResponseMessage?.selectedDisplayText ||
+    raw.buttonsResponseMessage?.selectedButtonId ||
+    raw.listResponseMessage?.title ||
+    ''
+  ).trim()
+}
 
 /** Ekstrak seluruh invite code WhatsApp dari string teks */
 export function extractAllInviteCodes(text) {
@@ -720,11 +810,19 @@ async function _handleAutoJoinGroup(sock, userId, sessionId, bot, settings, msg)
   }
 
   for (const code of inviteCodes) {
-    const cacheKey = `${sessionId}:${code}`
+    const cacheKey = `${sessionId}:grp:${code}`
     if (_recentJoinedCodes.has(cacheKey)) continue
 
+    // Anti-spam / anti-banned join rate limit (min 12 detik antar auto-join)
+    const lastAt = _lastAutoJoinAt.get(sessionId) || 0
+    const elapsed = Date.now() - lastAt
+    if (elapsed < 12000) {
+      await new Promise(r => setTimeout(r, 12000 - elapsed))
+    }
+    _lastAutoJoinAt.set(sessionId, Date.now())
+
     _recentJoinedCodes.add(cacheKey)
-    setTimeout(() => _recentJoinedCodes.delete(cacheKey), 5 * 60 * 1000)
+    setTimeout(() => _recentJoinedCodes.delete(cacheKey), 15 * 60 * 1000)
 
     console.log(`[AutoJoin] 🔗 Link terdeteksi: ${code} dari ${senderName} (${isGroup ? `Grup: ${sourceGroupName}` : 'Chat Pribadi'})`)
 
@@ -813,7 +911,151 @@ async function _handleAutoJoinGroup(sock, userId, sessionId, bot, settings, msg)
   }
 }
 
-/** Proses fitur otomatis bot (autoread, autotyping, autorecord, read status, auto join group) */
+/** Proses Auto Join Saluran (Channel) WhatsApp saat link channel terdeteksi */
+async function _handleAutoJoinChannel(sock, userId, sessionId, bot, settings, msg) {
+  if (!settings.autoJoinChannel) return
+  if (msg.key.fromMe) return
+
+  const jid = msg.key.remoteJid
+  if (!jid || jid === 'status@broadcast') return
+  const isGroup = jid.endsWith('@g.us')
+
+  const filterMode = settings.autoJoinChannelFilterMode || 'all'
+  if (filterMode === 'private_only' && isGroup) return
+  if (filterMode === 'group_only' && !isGroup) return
+
+  const text = _extractMsgText(msg)
+  const channelCodes = extractAllChannelCodes(text)
+  if (!channelCodes.length) return
+
+  const user = Users.findById(userId)
+  if (!user) return
+
+  const ownerNum = (settings.autoJoinOwnerNumber || '').replace(/[^0-9]/g, '') || bot?.phone || ''
+  const ownerJid = ownerNum ? (ownerNum.includes('@') ? ownerNum : `${ownerNum}@s.whatsapp.net`) : null
+  const shouldNotify = settings.autoJoinNotifyOwner !== false
+
+  for (const code of channelCodes) {
+    const cacheKey = `${sessionId}:ch:${code}`
+    if (_recentJoinedCodes.has(cacheKey)) continue
+
+    // Cek kuota plan Auto Join Saluran
+    const chQuota = getDailyChannelJoinQuota(Users.findById(userId))
+    if (!chQuota.ok) {
+      console.log(`[AutoJoinChannel] Skipped ${code} for user ${userId}: ${chQuota.message}`)
+      break
+    }
+
+    // Anti-spam / anti-banned delay 12 detik antar auto-join
+    const lastAt = _lastAutoJoinAt.get(sessionId) || 0
+    const elapsed = Date.now() - lastAt
+    if (elapsed < 12000) {
+      await new Promise(r => setTimeout(r, 12000 - elapsed))
+    }
+    _lastAutoJoinAt.set(sessionId, Date.now())
+
+    _recentJoinedCodes.add(cacheKey)
+    setTimeout(() => _recentJoinedCodes.delete(cacheKey), 30 * 60 * 1000)
+
+    try {
+      const meta = await sock.newsletterMetadata('invite', code)
+      if (!meta || !meta.id) continue
+      await sock.newsletterFollow(meta.id)
+      incrementDailyChannelJoinCount(userId, 1)
+      console.log(`[AutoJoinChannel] ✅ Berhasil follow saluran: "${meta.name || meta.id}" (${code})`)
+
+      if (shouldNotify && ownerJid) {
+        const notifMsg =
+          `📢 *[AUTO JOIN SALURAN WA]*\n` +
+          `✅ Berhasil mengikuti saluran baru!\n\n` +
+          `📌 *Nama:* ${meta.name || 'Saluran WhatsApp'}\n` +
+          `🆔 *ID:* \`${meta.id}\`\n` +
+          `👥 *Pengikut:* ${meta.subscribers || '-'}\n` +
+          `🔗 *Link:* https://whatsapp.com/channel/${code}`
+        await sock.sendMessage(ownerJid, { text: notifMsg }).catch(() => {})
+      }
+    } catch (chErr) {
+      console.warn(`[AutoJoinChannel] Gagal follow saluran ${code}:`, chErr.message)
+    }
+  }
+}
+
+/** Proses Auto-Reply Keyword 24/7 dengan proteksi anti-spam cooldown & plan gating */
+async function _handleAutoReply(sock, userId, sessionId, msg) {
+  if (msg.key.fromMe) return
+  const jid = msg.key.remoteJid
+  if (!jid || jid === 'status@broadcast' || jid.endsWith('@newsletter')) return
+
+  const text = _extractMsgText(msg)
+  if (!text) return
+
+  const user = Users.findById(userId)
+  if (!user) return
+  const arCheck = checkFeature(user, 'autoreply')
+  if (!arCheck.ok) return
+
+  const limit = getAutoReplyLimit(user)
+  if (limit === 0) return
+
+  const allRules = AutoReplyDB.getByUserId(userId).filter(r => r.enabled)
+  if (!allRules.length) return
+  const activeRules = limit === -1 ? allRules : allRules.slice(0, limit)
+
+  const isGroup = jid.endsWith('@g.us')
+  const lower = text.toLowerCase()
+  const senderJid = isGroup ? (msg.key.participant || jid) : jid
+  const senderPhone = (senderJid || '').replace(/@.*$/, '').replace(/:\d+$/, '')
+  const senderName = msg.pushName || senderPhone || 'Kak'
+
+  for (const rule of activeRules) {
+    if (rule.scope === 'private' && isGroup) continue
+    if (rule.scope === 'group' && !isGroup) continue
+
+    const kw = (rule.keyword || '').toLowerCase().trim()
+    if (!kw) continue
+
+    let matched = false
+    if (rule.matchType === 'exact') matched = lower === kw
+    else if (rule.matchType === 'startsWith') matched = lower.startsWith(kw)
+    else matched = lower.includes(kw)
+
+    if (!matched) continue
+
+    // Anti-spam cooldown per sender + rule (minimal 15 detik)
+    const cdKey = `${sessionId}:${senderJid}:${rule.id}`
+    const cdMs = Math.max(15, parseInt(rule.cooldownSec, 10) || 60) * 1000
+    const lastSent = _autoReplyCooldowns.get(cdKey) || 0
+    if (Date.now() - lastSent < cdMs) return
+
+    _autoReplyCooldowns.set(cdKey, Date.now())
+    if (_autoReplyCooldowns.size > 5000) {
+      const cutoff = Date.now() - 3600000
+      for (const [k, ts] of _autoReplyCooldowns) {
+        if (ts < cutoff) _autoReplyCooldowns.delete(k)
+      }
+    }
+
+    try {
+      // Simulasi mengetik alami sebelum membalas
+      await sock.sendPresenceUpdate('composing', jid).catch(() => {})
+      await new Promise(r => setTimeout(r, 900 + Math.floor(Math.random() * 700)))
+      await sock.sendPresenceUpdate('paused', jid).catch(() => {})
+
+      const canSpin = checkFeature(user, 'spintext').ok
+      const replyText = canSpin
+        ? resolveSpinText(rule.response, { nama: senderName })
+        : rule.response
+
+      await sock.sendMessage(jid, { text: replyText }, { quoted: msg })
+      AutoReplyDB.incrementHit(userId, rule.id)
+    } catch (arErr) {
+      console.warn(`[AutoReply] Gagal membalas ke ${jid}:`, arErr.message)
+    }
+    break // hanya eksekusi 1 aturan pertama yang cocok per pesan
+  }
+}
+
+/** Proses fitur otomatis bot (autoread, autotyping, autorecord, read status, auto join group/channel, auto-reply) */
 async function _processBotFeatures(sock, userId, sessionId, m) {
   const msg = m.messages[0]
   if (!msg?.message) return
@@ -830,6 +1072,24 @@ async function _processBotFeatures(sock, userId, sessionId, m) {
       await _handleAutoJoinGroup(sock, userId, sessionId, bot, settings, msg)
     } catch (ajErr) {
       console.error('[AutoJoin] Error running auto join:', ajErr.message)
+    }
+  }
+
+  // Auto Join Saluran / Channel WA
+  if (settings.autoJoinChannel && !isFromMe) {
+    try {
+      await _handleAutoJoinChannel(sock, userId, sessionId, bot, settings, msg)
+    } catch (chErr) {
+      console.error('[AutoJoinChannel] Error running auto join channel:', chErr.message)
+    }
+  }
+
+  // Auto-Reply Keyword 24/7
+  if (!isFromMe && jid !== 'status@broadcast') {
+    try {
+      await _handleAutoReply(sock, userId, sessionId, msg)
+    } catch (arErr) {
+      console.error('[AutoReply] Error:', arErr.message)
     }
   }
 
@@ -1226,10 +1486,87 @@ export async function broadcastToGroups(userId, jids, message, delayMs = 3000, o
   const mediaType = opts.mediaType || 'text'
   const mediaUrl  = opts.mediaUrl  || null
 
-  // Cek fitur media
-  if (mediaType !== 'text') {
+  // Cek fitur broadcast kontak (Khusus Basic+)
+  if (opts.broadcastType === 'contact') {
+    const fcContact = checkFeature(user, 'broadcast_contact')
+    if (!fcContact.ok) return { ok: false, message: fcContact.message }
+  }
+
+  // Cek fitur per tipe pesan
+  const standardMediaTypes = ['image', 'video', 'audio', 'voice', 'document']
+  if (standardMediaTypes.includes(mediaType)) {
     const fc = checkFeature(user, 'media')
     if (!fc.ok) return { ok: false, message: fc.message }
+  } else if (mediaType === 'poll') {
+    const fc = checkFeature(user, 'poll_broadcast')
+    if (!fc.ok) return { ok: false, message: fc.message }
+  } else if (mediaType === 'ptv') {
+    const fc = checkFeature(user, 'ptv_broadcast')
+    if (!fc.ok) return { ok: false, message: fc.message }
+  } else if (mediaType === 'event') {
+    const fc = checkFeature(user, 'event_broadcast')
+    if (!fc.ok) return { ok: false, message: fc.message }
+  } else if (mediaType === 'album') {
+    const fc = checkFeature(user, 'album_broadcast')
+    if (!fc.ok) return { ok: false, message: fc.message }
+  }
+
+  // Cek fitur SpinText & Variabel Dinamis
+  const albumCapTexts = Array.isArray(opts.albumItems) ? opts.albumItems.map(it => it?.caption || '') : []
+  const rawCheckText = [message, opts.pollName, opts.eventName, opts.eventDesc, ...albumCapTexts].filter(Boolean).join(' ')
+  const wantsSpin = Boolean(opts.useSpintext) || hasSpinOrVars(rawCheckText)
+  if (wantsSpin) {
+    const fcSpin = checkFeature(user, 'spintext')
+    if (!fcSpin.ok) return { ok: false, message: fcSpin.message }
+    opts = { ...opts, useSpintext: true }
+  }
+
+  // Cek fitur Anti-Banned & Anti-Spam Shield
+  if (opts.antiBannedMode === 'shield' || opts.batchRest || opts.warmUp) {
+    const fcShield = checkFeature(user, 'antibanned_shield')
+    if (!fcShield.ok) return { ok: false, message: fcShield.message }
+  } else if (opts.simulateTyping || opts.antiBannedMode === 'basic') {
+    const fcBasic = checkFeature(user, 'antibanned_basic')
+    if (!fcBasic.ok) return { ok: false, message: fcBasic.message }
+  }
+
+  // Validasi payload per tipe pesan
+  if (mediaType === 'poll') {
+    const pName = String(opts.pollName || message || '').trim()
+    const pOpts = Array.isArray(opts.pollOptions)
+      ? [...new Set(opts.pollOptions.map(s => String(s || '').trim()).filter(Boolean))]
+      : []
+    if (!pName) return { ok: false, message: 'Pertanyaan polling tidak boleh kosong' }
+    if (pOpts.length < 2 || pOpts.length > 12) return { ok: false, message: 'Polling harus memiliki 2 sampai 12 pilihan jawaban unik' }
+    opts = { ...opts, pollName: pName.slice(0, 255), pollOptions: pOpts, pollSelectableCount: opts.pollMultiple ? 0 : 1 }
+  } else if (mediaType === 'event') {
+    const evName = String(opts.eventName || message || '').trim()
+    const evStart = opts.eventStartTime ? new Date(opts.eventStartTime).getTime() : NaN
+    if (!evName) return { ok: false, message: 'Nama acara/event wajib diisi' }
+    if (!Number.isFinite(evStart)) return { ok: false, message: 'Waktu mulai event tidak valid' }
+    const evEnd = opts.eventEndTime ? new Date(opts.eventEndTime).getTime() : null
+    opts = {
+      ...opts,
+      eventName: evName.slice(0, 120),
+      eventDesc: String(opts.eventDesc || '').trim().slice(0, 500),
+      eventStartMs: evStart,
+      eventEndMs: (evEnd && Number.isFinite(evEnd) && evEnd > evStart) ? evEnd : null,
+      eventLocation: String(opts.eventLocation || '').trim().slice(0, 140)
+    }
+  } else if (mediaType === 'album') {
+    const items = Array.isArray(opts.albumItems)
+      ? opts.albumItems
+          .map(it => ({
+            type: it?.type === 'video' ? 'video' : 'image',
+            url: String(it?.url || '').trim(),
+            caption: String(it?.caption || '').trim()
+          }))
+          .filter(it => it.url)
+      : []
+    if (items.length < 2 || items.length > 8) {
+      return { ok: false, message: 'Album Media harus berisi 2 sampai 8 foto/video' }
+    }
+    opts = { ...opts, albumItems: items }
   }
 
   // Cek kuota harian
@@ -1241,6 +1578,10 @@ export async function broadcastToGroups(userId, jids, message, delayMs = 3000, o
   if (quota.limit !== -1 && jids.length > quota.remaining) {
     targetJids = jids.slice(0, quota.remaining)
     console.log(`[Broadcast] User ${userId} quota limited: ${quota.remaining}/${jids.length} targets`)
+  }
+  // Mode Warm-Up Nomor Baru: batasi maks 30 target per sesi agar aman
+  if (opts.warmUp && targetJids.length > 30) {
+    targetJids = targetJids.slice(0, 30)
   }
   if (targetJids.length === 0)
     return { ok: false, message: quota.message }
@@ -1261,18 +1602,38 @@ export async function broadcastToGroups(userId, jids, message, delayMs = 3000, o
   let finalMessage = message?.trim() || ''
   if (needsWatermark(user)) {
     finalMessage = applyWatermark(finalMessage)
-    // Untuk media, watermark ditambahkan ke opts agar bisa dipakai di caption
     opts = { ...opts, _watermark: true }
   }
   // ────────────────────────────────────────────────────────────────────────────
 
-  if (mediaType === 'text' && !finalMessage.replace(/\s/g,''))
+  if (mediaType === 'text' && !finalMessage.replace(/\s/g, ''))
     return { ok: false, message: 'Pesan tidak boleh kosong' }
-  if (mediaType !== 'text' && !mediaUrl)
+  if ((standardMediaTypes.includes(mediaType) || mediaType === 'ptv') && !mediaUrl)
     return { ok: false, message: 'URL media tidak boleh kosong' }
 
-  const delayMin = Math.min(Math.max(opts.delayMin || delayMs || 3000, 1000), 60000)
-  const delayMax = Math.min(Math.max(opts.delayMax || delayMin, delayMin), 60000)
+  let delayMin = Math.min(Math.max(opts.delayMin || delayMs || 3000, 1000), 60000)
+  let delayMax = Math.min(Math.max(opts.delayMax || delayMin, delayMin), 60000)
+
+  // Atur parameter aman Anti-Banned Shield & Warm-Up
+  if (opts.warmUp) {
+    delayMin = Math.max(delayMin, 8000)
+    delayMax = Math.max(delayMax, 15000)
+    opts = { ...opts, simulateTyping: true, batchRest: true, batchSize: 10, batchRestSec: 45 }
+  } else if (opts.antiBannedMode === 'shield' || opts.batchRest) {
+    delayMin = Math.max(delayMin, 3000)
+    delayMax = Math.max(delayMax, delayMin + 2500)
+    opts = {
+      ...opts,
+      simulateTyping: true,
+      batchRest: true,
+      batchSize: Math.min(50, Math.max(5, parseInt(opts.batchSize, 10) || 15)),
+      batchRestSec: Math.min(180, Math.max(15, parseInt(opts.batchRestSec, 10) || 40))
+    }
+  } else if (opts.antiBannedMode === 'basic' || opts.simulateTyping) {
+    delayMin = Math.max(delayMin, 2500)
+    delayMax = Math.max(delayMax, delayMin + 2000)
+    opts = { ...opts, simulateTyping: true }
+  }
 
   const originalTotal = opts.originalTotal || (opts.initialSent ? opts.initialSent + targetJids.length : targetJids.length)
   let historyId = opts.existingHistoryId || null
@@ -1286,6 +1647,13 @@ export async function broadcastToGroups(userId, jids, message, delayMs = 3000, o
         updatedAt: new Date().toISOString()
       })
     } else {
+      const historyPreviewSrc = mediaType === 'poll'
+        ? `[Polling] ${opts.pollName || finalMessage}`
+        : mediaType === 'event'
+          ? `[Event] ${opts.eventName || finalMessage}`
+          : mediaType === 'album'
+            ? `[Album ${(opts.albumItems || []).length} media] ${finalMessage || (opts.albumItems?.[0]?.caption || '')}`
+            : (finalMessage || '')
       const h = BroadcastHistory.add(userId, {
         type: opts.broadcastType || 'group',
         mode: 'normal',
@@ -1296,7 +1664,7 @@ export async function broadcastToGroups(userId, jids, message, delayMs = 3000, o
         mediaType,
         mediaUrl: opts.mediaUrl || null,
         mediaFilename: opts.mediaFilename || null,
-        messagePreview: finalMessage ? finalMessage.slice(0, 120) : '',
+        messagePreview: historyPreviewSrc.trim().slice(0, 120),
         rawMessage: message,
         jids: [...targetJids],
         remainingJids: [...targetJids],
@@ -1641,6 +2009,8 @@ function _buildMessage(text, opts, mentions = []) {
       return { ...msgObj, image: mediaSource, caption: text || '' }
     case 'video':
       return { ...msgObj, video: mediaSource, caption: text || '' }
+    case 'ptv':
+      return { ...msgObj, video: mediaSource, ptv: true, mimetype: 'video/mp4' }
     case 'audio':
       return { ...msgObj, audio: mediaSource, mimetype: 'audio/mpeg', ptt: false }
     case 'voice':
@@ -1650,6 +2020,41 @@ function _buildMessage(text, opts, mentions = []) {
       const ext   = fname.split('.').pop().toLowerCase()
       const mimes = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', zip: 'application/zip', rar: 'application/x-rar-compressed' }
       return { ...msgObj, document: mediaSource, fileName: fname, mimetype: mimes[ext] || 'application/octet-stream', caption: text || '' }
+    }
+    case 'poll': {
+      const pollTitle = opts._resolvedPollName || opts.pollName || text || 'Polling'
+      const pollValues = Array.isArray(opts.pollOptions) ? opts.pollOptions : []
+      return {
+        ...msgObj,
+        poll: {
+          name: pollTitle,
+          values: pollValues,
+          selectableCount: typeof opts.pollSelectableCount === 'number' ? opts.pollSelectableCount : 1
+        }
+      }
+    }
+    case 'event': {
+      const evPayload = {
+        name: opts._resolvedEventName || opts.eventName || text || 'Acara',
+        description: opts._resolvedEventDesc ?? opts.eventDesc ?? '',
+        startDate: new Date(opts.eventStartMs || (Date.now() + 3600000)),
+        extraGuestsAllowed: true
+      }
+      if (opts.eventEndMs) evPayload.endDate = new Date(opts.eventEndMs)
+      if (opts.eventLocation) {
+        evPayload.location = { name: opts.eventLocation, degreesLatitude: 0, degreesLongitude: 0 }
+      }
+      return { ...msgObj, event: evPayload }
+    }
+    case 'album': {
+      const prepared = Array.isArray(opts._preparedAlbum) ? opts._preparedAlbum : []
+      const albumPayload = prepared.map((item, idx) => {
+        const cap = idx === 0 ? (item.caption || text || '') : (item.caption || '')
+        return item.type === 'video'
+          ? { video: item.buffer || { url: item.url }, caption: cap }
+          : { image: item.buffer || { url: item.url }, caption: cap }
+      })
+      return { ...msgObj, albumMessage: albumPayload }
     }
     default:
       return { ...msgObj, text: text || '' }
@@ -2421,7 +2826,8 @@ async function _runBroadcast(userId, state) {
   const targetJids = [...state.jids]
 
   // Pre-fetch media buffer once so Baileys sends buffer directly and bypasses external TLS/host failures
-  if (state.opts.mediaType && state.opts.mediaType !== 'text' && state.opts.mediaUrl && !state.opts.mediaBuffer) {
+  const singleMediaTypes = ['image', 'video', 'ptv', 'audio', 'voice', 'document']
+  if (singleMediaTypes.includes(state.opts.mediaType) && state.opts.mediaUrl && !state.opts.mediaBuffer) {
     try {
       state.opts.mediaBuffer = await fetchMediaBuffer(state.opts.mediaUrl)
       console.log(`[Broadcast] Pre-fetched media (${state.opts.mediaBuffer.length} bytes) for user ${userId}`)
@@ -2448,6 +2854,58 @@ async function _runBroadcast(userId, state) {
       return
     }
   }
+
+  // Pre-fetch album items once before sending
+  if (state.opts.mediaType === 'album' && Array.isArray(state.opts.albumItems) && !state.opts._preparedAlbum) {
+    try {
+      const prepared = []
+      for (const item of state.opts.albumItems) {
+        const buf = await fetchMediaBuffer(item.url)
+        prepared.push({ ...item, buffer: buf })
+      }
+      state.opts._preparedAlbum = prepared
+      console.log(`[Broadcast] Pre-fetched ${prepared.length} album media items for user ${userId}`)
+    } catch (aErr) {
+      console.error(`[Broadcast] Pre-fetch album failed:`, aErr.message)
+      state.status = 'aborted'
+      emitBroadcastProgress(userId, {
+        type: 'aborted',
+        total: state.total,
+        sent: state.sent,
+        failed: state.failed,
+        reason: `Gagal memproses media album: ${aErr.message}`,
+        historyId: state.id
+      })
+      if (state.id) {
+        BroadcastHistory.update(userId, state.id, { status: 'aborted', sent: state.sent, failed: state.failed, remainingJids: targetJids })
+      }
+      _activeBroadcasts.delete(userId)
+      return
+    }
+  }
+
+  // Build quick lookup map for {{nama}} / {{grup}}
+  const contactNameMap = new Map()
+  try {
+    for (const c of (ContactsDB.getByUserId(userId) || [])) {
+      if (c.jid) contactNameMap.set(c.jid, c.name || c.phone || '')
+    }
+  } catch {}
+  const groupNameMap = new Map()
+  try {
+    const activeBot = Users.getActiveBot(userId)
+    const sessInit = getSession(userId)
+    const cacheKey = activeBot?.sessionId || sessInit?.sessionId
+    const cachedGroups = cacheKey ? _groupsCache.get(cacheKey)?.data : null
+    if (Array.isArray(cachedGroups)) {
+      for (const g of cachedGroups) {
+        const gJid = g.jid || g.id
+        const gName = g.name || g.subject || ''
+        if (gJid) groupNameMap.set(gJid, gName)
+      }
+    }
+  } catch {}
+  let sentSinceLastRest = 0
 
   for (let i = 0; i < targetJids.length; i++) {
     state.currentIdx = i
@@ -2553,12 +3011,34 @@ async function _runBroadcast(userId, state) {
     })
 
     try {
-      let finalOpts = state.opts
+      let finalOpts = { ...state.opts }
       if (state.opts._watermark && state.opts.mediaType !== 'text') {
-        finalOpts = { ...state.opts, _caption: (state.opts._caption || '') + (WATERMARK_CAPTION) }
+        finalOpts._caption = (state.opts._caption || '') + (WATERMARK_CAPTION)
       }
 
+      const targetPhone = jid.replace(/@.*$/, '').replace(/:\d+$/, '')
+      const targetName = jid.endsWith('@g.us')
+        ? (groupNameMap.get(jid) || 'Grup')
+        : (contactNameMap.get(jid) || targetPhone || 'Kak')
+      const targetGroup = jid.endsWith('@g.us') ? (groupNameMap.get(jid) || '') : ''
+
       let messageText = state.message
+      if (finalOpts.useSpintext) {
+        const spinCtx = { nama: targetName, grup: targetGroup }
+        messageText = resolveSpinText(messageText, spinCtx)
+        if (finalOpts.mediaType === 'poll') {
+          finalOpts._resolvedPollName = resolveSpinText(finalOpts.pollName || messageText, spinCtx)
+        } else if (finalOpts.mediaType === 'event') {
+          finalOpts._resolvedEventName = resolveSpinText(finalOpts.eventName || messageText, spinCtx)
+          finalOpts._resolvedEventDesc = resolveSpinText(finalOpts.eventDesc || '', spinCtx)
+        } else if (finalOpts.mediaType === 'album' && Array.isArray(finalOpts._preparedAlbum)) {
+          finalOpts._preparedAlbum = finalOpts._preparedAlbum.map(it => ({
+            ...it,
+            caption: it.caption ? resolveSpinText(it.caption, spinCtx) : ''
+          }))
+        }
+      }
+
       let groupMentions = []
       const sendOpts = {}
 
@@ -2584,9 +3064,20 @@ async function _runBroadcast(userId, state) {
         }
       }
 
+      // ── Anti-Banned Typing Simulation (Natural Human Rhythm) ──
+      if (finalOpts.simulateTyping && !state.stopped) {
+        try {
+          await sess.sock.sendPresenceUpdate('composing', jid)
+          const typingMs = 1100 + Math.floor(Math.random() * 1300)
+          await new Promise(r => setTimeout(r, typingMs))
+          await sess.sock.sendPresenceUpdate('paused', jid)
+        } catch {}
+      }
+
       const content = _buildMessage(messageText, finalOpts, groupMentions)
       await sess.sock.sendMessage(jid, content, sendOpts)
       state.sent++
+      sentSinceLastRest++
       incrementDailyCount(userId, 1)
       if (state.opts.hidetag) {
         incrementDailyHidetagCount(userId, 1)
@@ -2631,10 +3122,31 @@ async function _runBroadcast(userId, state) {
     }
 
     if (i < targetJids.length - 1 && !state.stopped) {
-      const min = state.delayMin
-      const max = state.delayMax
-      const wait = min === max ? min : Math.floor(Math.random() * (max - min + 1)) + min
-      await new Promise(r => setTimeout(r, wait))
+      // Anti-Banned Shield: Batch Cooldown Rest setiap N pesan terkirim
+      const batchSize = state.opts.batchSize || 15
+      const batchRestSec = state.opts.batchRestSec || 40
+      if (state.opts.batchRest && sentSinceLastRest >= batchSize) {
+        sentSinceLastRest = 0
+        const jitterSec = Math.max(15, batchRestSec + Math.floor(Math.random() * 15) - 5)
+        emitBroadcastProgress(userId, {
+          type: 'resting',
+          current: currentProgressIdx,
+          total: state.total,
+          sent: state.sent,
+          failed: state.failed,
+          waitSec: jitterSec,
+          reason: `Anti-Banned Shield: jeda istirahat ${jitterSec} detik setelah ${batchSize} pesan…`,
+          historyId: state.id
+        })
+        for (let s = 0; s < jitterSec && !state.stopped; s++) {
+          await new Promise(r => setTimeout(r, 1000))
+        }
+      } else {
+        const min = state.delayMin
+        const max = state.delayMax
+        const wait = min === max ? min : Math.floor(Math.random() * (max - min + 1)) + min
+        await new Promise(r => setTimeout(r, wait))
+      }
     }
   }
 
@@ -3093,5 +3605,261 @@ export async function startAdminBroadcast({
     broadcastId,
     total: uniqueJids.length,
     botCount: availableBots.length
+  }
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// V3.0 FEATURES: WA NUMBER CHECKER & WHATSAPP CHANNEL (NEWSLETTER) MANAGER
+// ═════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Cek nomor WhatsApp aktif secara massal (dengan batas kuota per plan & batching aman)
+ */
+export async function checkWhatsAppNumbers(userId, rawNumbers = []) {
+  const sess = getSession(userId)
+  if (!sess || sess.status !== 'connected') {
+    return { ok: false, message: 'Bot WhatsApp belum terhubung' }
+  }
+
+  const user = Users.findById(userId)
+  const quota = getDailyWaCheckQuota(user)
+  if (!quota.ok) return { ok: false, message: quota.message }
+
+  const uniqueNums = []
+  const seen = new Set()
+  for (const raw of (Array.isArray(rawNumbers) ? rawNumbers : [])) {
+    let clean = String(raw || '').replace(/\D/g, '')
+    if (clean.startsWith('08')) clean = '62' + clean.slice(1)
+    else if (clean.startsWith('8') && clean.length >= 9 && clean.length <= 13) clean = '62' + clean
+    if (clean.length < 9 || clean.length > 16 || seen.has(clean)) continue
+    seen.add(clean)
+    uniqueNums.push(clean)
+  }
+
+  if (uniqueNums.length === 0) {
+    return { ok: false, message: 'Tidak ada nomor valid untuk dicek' }
+  }
+
+  // Potong sesuai sisa kuota harian (dan batas maks 500 per request agar tidak timeout)
+  let toCheck = uniqueNums.slice(0, 500)
+  let truncatedByQuota = false
+  if (quota.limit !== -1 && toCheck.length > quota.remaining) {
+    toCheck = toCheck.slice(0, quota.remaining)
+    truncatedByQuota = true
+  }
+
+  const active = []
+  const inactive = []
+  const BATCH_SIZE = 25
+
+  try {
+    for (let i = 0; i < toCheck.length; i += BATCH_SIZE) {
+      const chunk = toCheck.slice(i, i + BATCH_SIZE)
+      const results = await sess.sock.onWhatsApp(...chunk.map(n => `${n}@s.whatsapp.net`))
+      const existsMap = new Map()
+      if (Array.isArray(results)) {
+        for (const r of results) {
+          const num = (r.jid || '').replace(/@.*$/, '').replace(/:\d+$/, '')
+          if (r.exists) existsMap.set(num, r.jid)
+        }
+      }
+      for (const n of chunk) {
+        if (existsMap.has(n)) {
+          active.push({ phone: n, jid: existsMap.get(n) })
+        } else {
+          inactive.push(n)
+        }
+      }
+      if (i + BATCH_SIZE < toCheck.length) {
+        await new Promise(r => setTimeout(r, 350))
+      }
+    }
+
+    incrementDailyWaCheckCount(userId, toCheck.length)
+    const updatedQuota = getDailyWaCheckQuota(Users.findById(userId))
+
+    return {
+      ok: true,
+      checkedCount: toCheck.length,
+      truncatedByQuota,
+      active,
+      inactive,
+      quota: updatedQuota
+    }
+  } catch (err) {
+    return { ok: false, message: 'Gagal mengecek nomor WA: ' + err.message }
+  }
+}
+
+/**
+ * Ambil daftar seluruh Saluran / Channel WhatsApp yang diikuti oleh bot
+ */
+export async function getSubscribedChannels(userId) {
+  const sess = getSession(userId)
+  if (!sess || sess.status !== 'connected') {
+    return { ok: false, message: 'Bot WhatsApp belum terhubung' }
+  }
+  try {
+    const raw = await sess.sock.newsletterFetchAllSubscribe()
+    const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.data) ? raw.data : [])
+    const channels = list.map(ch => {
+      const meta = ch.thread_metadata || ch
+      const viewer = ch.viewer_metadata || {}
+      return {
+        id: ch.id || meta.id || '',
+        name: meta.name?.text || meta.name || 'Saluran WhatsApp',
+        description: meta.description?.text || meta.description || '',
+        subscribers: Number(meta.subscribers_count ?? meta.subscribers ?? 0),
+        invite: meta.invite || '',
+        role: viewer.role || 'SUBSCRIBER',
+        muted: Boolean(viewer.mute === 'ON')
+      }
+    }).filter(c => c.id)
+
+    return { ok: true, channels }
+  } catch (err) {
+    return { ok: false, message: 'Gagal memuat daftar saluran: ' + err.message }
+  }
+}
+
+/**
+ * Join / Follow satu atau beberapa Saluran WA via link invite (enforces plan quota)
+ */
+export async function joinChannelsByLinks(userId, linksText) {
+  const sess = getSession(userId)
+  if (!sess || sess.status !== 'connected') {
+    return { ok: false, message: 'Bot WhatsApp belum terhubung' }
+  }
+
+  const user = Users.findById(userId)
+  const quota = getDailyChannelJoinQuota(user)
+  if (!quota.ok) return { ok: false, message: quota.message }
+
+  const rawText = Array.isArray(linksText) ? linksText.join('\n') : String(linksText || '')
+  const codes = extractAllChannelCodes(rawText)
+  if (!codes.length) {
+    return { ok: false, message: 'Link saluran tidak valid. Contoh: https://whatsapp.com/channel/0029Vb...' }
+  }
+
+  let targets = codes.slice(0, 20)
+  if (quota.limit !== -1 && targets.length > quota.remaining) {
+    targets = targets.slice(0, quota.remaining)
+  }
+
+  const results = []
+  let joinedCount = 0
+
+  for (let i = 0; i < targets.length; i++) {
+    const code = targets[i]
+    try {
+      const meta = await sess.sock.newsletterMetadata('invite', code)
+      if (!meta || !meta.id) {
+        results.push({ code, ok: false, message: 'Saluran tidak ditemukan' })
+        continue
+      }
+      await sess.sock.newsletterFollow(meta.id)
+      joinedCount++
+      incrementDailyChannelJoinCount(userId, 1)
+      results.push({
+        code,
+        ok: true,
+        id: meta.id,
+        name: meta.name || 'Saluran WhatsApp',
+        subscribers: Number(meta.subscribers || 0)
+      })
+    } catch (err) {
+      results.push({ code, ok: false, message: err.message || 'Gagal follow saluran' })
+    }
+    if (i < targets.length - 1) {
+      await new Promise(r => setTimeout(r, 2500))
+    }
+  }
+
+  const updatedQuota = getDailyChannelJoinQuota(Users.findById(userId))
+  return { ok: true, joinedCount, total: targets.length, results, quota: updatedQuota }
+}
+
+/**
+ * Kirim postingan (teks/foto/video/polling) ke Saluran WA milik sendiri (Pro+)
+ */
+export async function postToChannel(userId, channelJid, opts = {}) {
+  const sess = getSession(userId)
+  if (!sess || sess.status !== 'connected') {
+    return { ok: false, message: 'Bot WhatsApp belum terhubung' }
+  }
+  const user = Users.findById(userId)
+  const fc = checkFeature(user, 'channel_full')
+  if (!fc.ok) return { ok: false, message: fc.message }
+
+  if (!channelJid || !channelJid.endsWith('@newsletter')) {
+    return { ok: false, message: 'ID Saluran tidak valid (harus berakhiran @newsletter)' }
+  }
+
+  const mediaType = opts.mediaType || 'text'
+  let text = String(opts.message || '').trim()
+  if (text && checkFeature(user, 'spintext').ok) {
+    text = resolveSpinText(text, { nama: 'Pengikut' })
+  }
+
+  try {
+    let content
+    if (mediaType === 'poll') {
+      const pName = String(opts.pollName || text || '').trim()
+      const pOpts = Array.isArray(opts.pollOptions)
+        ? [...new Set(opts.pollOptions.map(s => String(s || '').trim()).filter(Boolean))]
+        : []
+      if (!pName || pOpts.length < 2) return { ok: false, message: 'Polling saluran butuh pertanyaan & minimal 2 pilihan' }
+      content = { poll: { name: pName, values: pOpts, selectableCount: opts.pollMultiple ? 0 : 1 } }
+    } else if (mediaType === 'image' || mediaType === 'video') {
+      if (!opts.mediaUrl) return { ok: false, message: 'URL media wajib diisi' }
+      const buf = await fetchMediaBuffer(opts.mediaUrl)
+      content = mediaType === 'video'
+        ? { video: buf, caption: text }
+        : { image: buf, caption: text }
+    } else {
+      if (!text) return { ok: false, message: 'Isi postingan saluran tidak boleh kosong' }
+      content = { text }
+    }
+
+    await sess.sock.sendMessage(channelJid, content)
+    return { ok: true, message: 'Postingan berhasil dikirim ke Saluran WhatsApp!' }
+  } catch (err) {
+    return { ok: false, message: 'Gagal mengirim ke saluran (pastikan bot adalah Admin/Owner saluran): ' + err.message }
+  }
+}
+
+/**
+ * Ambil pesan terbaru dari saluran + kirim reaksi emoji (Pro+)
+ */
+export async function fetchChannelMessages(userId, channelJid, count = 10) {
+  const sess = getSession(userId)
+  if (!sess || sess.status !== 'connected') return { ok: false, message: 'Bot belum terhubung' }
+  const user = Users.findById(userId)
+  const fc = checkFeature(user, 'channel_full')
+  if (!fc.ok) return { ok: false, message: fc.message }
+  if (!channelJid || !channelJid.endsWith('@newsletter')) return { ok: false, message: 'ID Saluran tidak valid' }
+
+  try {
+    const raw = await sess.sock.newsletterFetchMessages(channelJid, Math.min(25, Math.max(1, Number(count) || 10)), 0, 0)
+    const items = Array.isArray(raw) ? raw : (Array.isArray(raw?.messages) ? raw.messages : [])
+    return { ok: true, messages: items }
+  } catch (err) {
+    return { ok: false, message: 'Gagal memuat postingan saluran: ' + err.message }
+  }
+}
+
+export async function reactToChannelMessage(userId, channelJid, serverId, emoji = '❤️') {
+  const sess = getSession(userId)
+  if (!sess || sess.status !== 'connected') return { ok: false, message: 'Bot belum terhubung' }
+  const user = Users.findById(userId)
+  const fc = checkFeature(user, 'channel_full')
+  if (!fc.ok) return { ok: false, message: fc.message }
+  if (!channelJid || !serverId) return { ok: false, message: 'Channel JID dan Server ID pesan wajib diisi' }
+
+  try {
+    await sess.sock.newsletterReactMessage(channelJid, String(serverId), String(emoji || '❤️'))
+    return { ok: true, message: `Berhasil kirim reaksi ${emoji} ke postingan saluran!` }
+  } catch (err) {
+    return { ok: false, message: 'Gagal react postingan saluran: ' + err.message }
   }
 }
